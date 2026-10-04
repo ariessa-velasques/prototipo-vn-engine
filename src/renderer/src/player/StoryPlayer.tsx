@@ -1,10 +1,16 @@
 import { useState, type JSX } from 'react'
+import type { SaveJogo } from '../../../preload'
 import type { CharacterDefinition, ImageAsset, Story } from '../types'
 import { findCharacter, resolveStageCharacters } from '../characters'
 import { SceneStage } from '../components/SceneStage'
+import { SaveSlots, idDoSlot } from './SaveSlots'
 
 interface StoryPlayerProps {
   story: Story
+  /** Identidade do projeto: separa os saves de histórias diferentes. */
+  storyId: string
+  /** Ponto de partida vindo de um save (ADR-0025); ausente = do começo. */
+  inicio?: { sceneId: string; entryIndex: number } | null
   backgrounds: ImageAsset[]
   /** Elenco do projeto, já agrupado por identidade (ADR-0016). */
   characters: CharacterDefinition[]
@@ -31,14 +37,26 @@ interface StoryPlayerProps {
  */
 export function StoryPlayer({
   story,
+  storyId,
+  inicio,
   backgrounds,
   characters,
   onExit,
   exitLabel = 'Voltar ao editor'
 }: StoryPlayerProps): JSX.Element {
-  const [currentSceneId, setCurrentSceneId] = useState(story.startSceneId)
-  const [entryIndex, setEntryIndex] = useState(0)
+  // Um save aponta para ids de cena. Se a história mudou e a cena sumiu,
+  // a partida recomeça do início em vez de quebrar (ADR-0025).
+  const inicioValido =
+    inicio && story.scenes.some((s) => s.id === inicio.sceneId) ? inicio : null
+
+  const [currentSceneId, setCurrentSceneId] = useState(
+    inicioValido?.sceneId ?? story.startSceneId
+  )
+  const [entryIndex, setEntryIndex] = useState(inicioValido?.entryIndex ?? 0)
   const [finished, setFinished] = useState(false)
+  const [avisoSave, setAvisoSave] = useState('')
+  const [escolhendoSlot, setEscolhendoSlot] = useState(false)
+  const [saves, setSaves] = useState<SaveJogo[]>([])
 
   const scene =
     story.scenes.find((s) => s.id === currentSceneId) ?? story.scenes[0]
@@ -76,6 +94,31 @@ export function StoryPlayer({
     }
   }
 
+  /** Abre a tela dos cinco lotes, já com o que existe em cada um. */
+  async function abrirTelaDeSave(): Promise<void> {
+    const r = await window.api?.saves.listar(storyId)
+    setSaves(r?.ok ? (r.saves ?? []) : [])
+    setEscolhendoSlot(true)
+  }
+
+  /** ADR-0025/0028: grava o ponto atual no lote escolhido. Local (R3). */
+  async function salvarNoSlot(slot: number): Promise<void> {
+    const texto = entry?.text ?? ''
+    const save: SaveJogo = {
+      id: idDoSlot(slot),
+      slot,
+      sceneId: scene.id,
+      entryIndex,
+      cena: scene.title,
+      trecho: texto.length > 70 ? `${texto.slice(0, 70)}…` : texto,
+      salvoEm: new Date().toISOString()
+    }
+    const r = await window.api?.saves.gravar(storyId, save)
+    setEscolhendoSlot(false)
+    setAvisoSave(r?.ok ? `Partida salva no lote ${slot}.` : 'Não foi possível salvar.')
+    setTimeout(() => setAvisoSave(''), 2400)
+  }
+
   const showChoiceButtons = !finished && entry?.type === 'choice'
 
   return (
@@ -85,7 +128,11 @@ export function StoryPlayer({
         characters={stageCharacters}
         speakerName={finished ? '' : (speaker?.name ?? '')}
         dialogueText={finished ? '' : (entry?.text ?? '')}
+        advanceHint={!finished && entry?.type !== 'choice'}
       >
+        {/* Véu durante a decisão: separa os botões claros da arte da cena. */}
+        {showChoiceButtons && <div className="player-choice-veil" />}
+
         {showChoiceButtons && entry.type === 'choice' && (
           <div className="player-choices">
             {entry.options.map((option) => (
@@ -102,10 +149,6 @@ export function StoryPlayer({
               </button>
             ))}
           </div>
-        )}
-
-        {!finished && entry?.type !== 'choice' && (
-          <div className="player-advance-hint">clique para continuar</div>
         )}
 
         {finished && (
@@ -139,17 +182,57 @@ export function StoryPlayer({
         )}
       </SceneStage>
 
-      {onExit && !finished && (
-        <button
-          type="button"
-          className="player-exit"
+      {escolhendoSlot && (
+        <div
+          className="save-overlay"
           onClick={(e) => {
             e.stopPropagation()
-            onExit()
+            setEscolhendoSlot(false)
           }}
         >
-          ✕ Sair do jogo
-        </button>
+          <div className="save-painel" onClick={(e) => e.stopPropagation()}>
+            <h2 className="save-painel-titulo">Salvar partida</h2>
+            <p className="save-painel-hint">
+              Escolha um dos cinco lotes. Você volta a esta partida pelo
+              &quot;Continuar&quot; do menu.
+            </p>
+            <SaveSlots
+              saves={saves}
+              modo="salvar"
+              onEscolher={salvarNoSlot}
+              onFechar={() => setEscolhendoSlot(false)}
+            />
+          </div>
+        </div>
+      )}
+
+      {!finished && (
+        <div className="player-barra">
+          {avisoSave && <span className="player-aviso">{avisoSave}</span>}
+          <button
+            type="button"
+            className="player-exit"
+            title="Guarda este ponto da história para continuar depois"
+            onClick={(e) => {
+              e.stopPropagation()
+              abrirTelaDeSave()
+            }}
+          >
+            Salvar partida
+          </button>
+          {onExit && (
+            <button
+              type="button"
+              className="player-exit"
+              onClick={(e) => {
+                e.stopPropagation()
+                onExit()
+              }}
+            >
+              ✕ Sair do jogo
+            </button>
+          )}
+        </div>
       )}
     </div>
   )

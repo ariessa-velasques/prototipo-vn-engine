@@ -1,4 +1,5 @@
-import { useEffect, useState, type JSX } from 'react'
+import { useCallback, useEffect, useState, type JSX } from 'react'
+import type { SaveJogo } from '../../preload'
 import type { ProjectFile } from './types'
 import { BUILTIN_BACKGROUNDS, BUILTIN_CHARACTERS } from './assetCatalog'
 import { buildCharacterDefinitions } from './characters'
@@ -26,7 +27,9 @@ const characters = buildCharacterDefinitions([
 ])
 
 export function GameApp(): JSX.Element {
-  const [started, setStarted] = useState(false)
+  const [jogando, setJogando] = useState(false)
+  const [inicio, setInicio] = useState<{ sceneId: string; entryIndex: number } | null>(null)
+  const [saves, setSaves] = useState<SaveJogo[]>([])
 
   // O <title> do HTML é o da ferramenta de autoria; no jogo exportado a
   // janela leva o título da história. O efeito fica DENTRO do componente,
@@ -36,21 +39,53 @@ export function GameApp(): JSX.Element {
     document.title = story.title || 'Visual Novel'
   }, [])
 
+  /** ADR-0025: as partidas salvas ficam no disco, por projeto. */
+  const recarregarSaves = useCallback(async () => {
+    const r = await window.api?.saves.listar(project.id)
+    // Ignora saves do formato anterior aos lotes (sem `slot`).
+    if (r?.ok) setSaves((r.saves ?? []).filter((s) => typeof s.slot === 'number'))
+  }, [])
+
+  useEffect(() => {
+    recarregarSaves()
+  }, [recarregarSaves, jogando])
+
   return (
     <div className="game-app">
-      {started ? (
+      {jogando ? (
         <StoryPlayer
           story={story}
+          storyId={project.id}
+          inicio={inicio}
           backgrounds={backgrounds}
           characters={characters}
-          onExit={() => setStarted(false)}
+          onExit={() => setJogando(false)}
           exitLabel="Voltar ao menu"
         />
       ) : (
         <GameMenu
           title={story.title || 'Visual Novel'}
           about={story.about ?? ''}
-          onStart={() => setStarted(true)}
+          background={story.menuBackground ?? null}
+          saves={saves}
+          onStart={() => {
+            setInicio(null)
+            setJogando(true)
+          }}
+          onContinue={(save) => {
+            setInicio({ sceneId: save.sceneId, entryIndex: save.entryIndex })
+            setJogando(true)
+          }}
+          onLoadSlot={(slot) => {
+            const save = saves.find((s) => s.slot === slot)
+            if (!save) return
+            setInicio({ sceneId: save.sceneId, entryIndex: save.entryIndex })
+            setJogando(true)
+          }}
+          onDeleteSave={async (saveId) => {
+            await window.api?.saves.excluir(project.id, saveId)
+            recarregarSaves()
+          }}
           onQuit={() => window.close()}
         />
       )}
