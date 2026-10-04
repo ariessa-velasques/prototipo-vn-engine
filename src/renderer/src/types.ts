@@ -139,6 +139,11 @@ export interface Story {
   title: string
   /** Texto da tela "Sobre" do menu do jogo, escrito pelo escritor (R2). */
   about: string
+  /**
+   * Imagem de fundo do menu do jogo, enviada pelo escritor como data URL
+   * (ADR-0024). Ausente/null = fundo padrão de formas pastéis.
+   */
+  menuBackground?: string | null
   startSceneId: string
   scenes: Scene[]
 }

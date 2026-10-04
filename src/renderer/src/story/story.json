@@ -1,5 +1,6 @@
 {
-  "version": 2,
+  "version": 3,
+  "id": "exemplo-depois-da-aula",
   "story": {
     "title": "Depois da Aula",
     "about": "Depois da Aula — uma visual novel curta de demonstração.\n\nHistória e montagem: Ariessa Velasques.\nCriada com o protótipo de engine no-code desenvolvido no TCC (Unipampa).",
@@ -191,7 +192,8 @@
           "direita": null
         }
       }
-    ]
+    ],
+    "menuBackground": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjgwIDcyMCI+PHJlY3Qgd2lkdGg9IjEyODAiIGhlaWdodD0iNzIwIiBmaWxsPSIjZjZkOWI4Ii8+PGNpcmNsZSBjeD0iOTgwIiBjeT0iMTcwIiByPSI5MiIgZmlsbD0iI2ZkZjBkMiIvPjxwYXRoIGQ9Ik0wIDUyMCBMMjYwIDM2MCBMNTIwIDUyMCBMODIwIDM4MCBMMTI4MCA1NjAgTDEyODAgNzIwIEwwIDcyMCBaIiBmaWxsPSIjZThiNzhmIi8+PHBhdGggZD0iTTAgNjAwIEwzMjAgNDcwIEw2NDAgNjAwIEw5NjAgNDkwIEwxMjgwIDYyMCBMMTI4MCA3MjAgTDAgNzIwIFoiIGZpbGw9IiNjZjlhNzgiLz48L3N2Zz4="
   },
   "importedBackgrounds": [],
   "importedCharacters": []
