@@ -1,199 +1,1396 @@
 {
   "version": 3,
-  "id": "exemplo-depois-da-aula",
+  "id": "demo-tres-tardes",
   "story": {
-    "title": "Depois da Aula",
-    "about": "Depois da Aula — uma visual novel curta de demonstração.\n\nHistória e montagem: Ariessa Velasques.\nCriada com o protótipo de engine no-code desenvolvido no TCC (Unipampa).",
-    "startSceneId": "cena-convite",
+    "title": "Três Tardes",
+    "about": "Três Tardes — história de demonstração do protótipo.\n\nVinte e três cenas, três caminhos e seis finais, montadas para testar a engine de ponta a ponta: ramificações, expressões, elenco em cena, continuação automática entre cenas e as partidas salvas.\n\nConteúdo de teste escrito para exercitar a ferramenta — a engine não gera texto nenhum (R2).",
+    "menuBackground": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjgwIDcyMCI+PHJlY3Qgd2lkdGg9IjEyODAiIGhlaWdodD0iNzIwIiBmaWxsPSIjZjdkY2MwIi8+PGNpcmNsZSBjeD0iOTQwIiBjeT0iMjAwIiByPSIxMDQiIGZpbGw9IiNmZGYwZDgiLz48cGF0aCBkPSJNMCA0NzAgTDI1MCAzMzAgTDUwMCA0NzAgTDgwMCAzNTAgTDEyODAgNTIwIEwxMjgwIDcyMCBMMCA3MjAgWiIgZmlsbD0iI2U5Yjg5NCIvPjxwYXRoIGQ9Ik0wIDU3NSBMMzAwIDQ1MCBMNjIwIDU4MCBMOTQwIDQ3MCBMMTI4MCA2MDAgTDEyODAgNzIwIEwwIDcyMCBaIiBmaWxsPSIjY2Y5YTdhIi8+PHBhdGggZD0iTTAgNjYwIEwxMjgwIDY2MCBMMTI4MCA3MjAgTDAgNzIwIFoiIGZpbGw9IiNiNTgyNmEiLz48L3N2Zz4=",
+    "startSceneId": "s01",
     "scenes": [
       {
-        "id": "cena-convite",
-        "title": "Convite na sala",
+        "id": "s01",
+        "title": "Fim da aula",
         "backgroundId": "bg-sala-de-aula",
+        "characters": {
+          "esquerda": "bruno",
+          "centro": "aiko",
+          "direita": null
+        },
         "dialogue": [
           {
-            "id": "fala-convite-1",
+            "id": "s01-f0",
             "type": "line",
-            "text": "O sinal tocou faz tempo, mas a sala ainda não esvaziou por completo.",
             "speakerId": "",
-            "expression": ""
+            "expression": "",
+            "text": "O último sinal da sexta-feira tem um som diferente dos outros. Mais longo, ou talvez só mais aliviado."
           },
           {
-            "id": "fala-convite-bruno",
+            "id": "s01-f1",
             "type": "line",
-            "text": "Vou nessa, pessoal. Bom estudo pra vocês!",
+            "speakerId": "",
+            "expression": "",
+            "text": "A sala esvazia em menos de um minuto. Sobram três carteiras ocupadas e o barulho do ventilador."
+          },
+          {
+            "id": "s01-f2",
+            "type": "line",
             "speakerId": "bruno",
-            "expression": "neutro"
+            "expression": "neutro",
+            "text": "Alguém aí lembra quantas páginas ela mandou revisar?"
           },
           {
-            "id": "fala-convite-2",
+            "id": "s01-f3",
             "type": "line",
-            "text": "Ei! Achei que você já tinha ido embora.",
             "speakerId": "aiko",
-            "expression": "feliz"
+            "expression": "neutra",
+            "text": "Trinta e quatro. Eu contei duas vezes, achando que tinha lido errado."
           },
           {
-            "id": "fala-convite-3",
+            "id": "s01-f4",
             "type": "line",
-            "text": "Quer estudar comigo no parque depois da aula? A prova é sexta…",
-            "speakerId": "aiko",
-            "expression": "neutra"
+            "speakerId": "bruno",
+            "expression": "neutro",
+            "text": "Trinta e quatro. E o festival é domingo."
           },
           {
-            "id": "escolha-convite",
+            "id": "s01-f5",
+            "type": "line",
+            "speakerId": "aiko",
+            "expression": "triste",
+            "text": "Eu sei. Faz uma semana que eu só penso nisso."
+          },
+          {
+            "id": "s01-f6",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Lá fora, alguém já está montando as barracas na praça. Dá para ouvir o martelo daqui."
+          }
+        ],
+        "nextSceneId": "s02",
+        "graphPosition": {
+          "x": 0,
+          "y": 320
+        }
+      },
+      {
+        "id": "s02",
+        "title": "O convite",
+        "backgroundId": "bg-sala-de-aula",
+        "characters": {
+          "esquerda": "bruno",
+          "centro": "aiko",
+          "direita": null
+        },
+        "dialogue": [
+          {
+            "id": "s02-f0",
+            "type": "line",
+            "speakerId": "aiko",
+            "expression": "neutra",
+            "text": "Eu tive uma ideia. Em vez de cada um se enterrar no caderno sozinho…"
+          },
+          {
+            "id": "s02-f1",
+            "type": "line",
+            "speakerId": "aiko",
+            "expression": "feliz",
+            "text": "A gente podia estudar junto. Hoje à tarde."
+          },
+          {
+            "id": "s02-f2",
+            "type": "line",
+            "speakerId": "bruno",
+            "expression": "neutro",
+            "text": "Junto onde? Aqui não dá, o zelador fecha às cinco."
+          },
+          {
+            "id": "s02-f3",
+            "type": "line",
+            "speakerId": "aiko",
+            "expression": "feliz",
+            "text": "No parque. Tem aquela mesa embaixo da árvore grande, ninguém usa."
+          },
+          {
+            "id": "s02-f4",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Ela diz isso olhando para você, não para o Bruno. É um convite com endereço certo."
+          },
+          {
+            "id": "s02-escolha",
             "type": "choice",
-            "text": "O que responder?",
+            "text": "O que você responde?",
             "options": [
               {
-                "id": "opcao-aceitar",
-                "text": "Aceitar o convite",
-                "targetSceneId": "cena-parque"
+                "id": "s02-op1",
+                "text": "Topo. Vamos para o parque.",
+                "targetSceneId": "s10"
               },
               {
-                "id": "opcao-recusar",
-                "text": "Recusar educadamente",
-                "targetSceneId": "cena-sozinha"
+                "id": "s02-op2",
+                "text": "Prefiro estudar sozinha hoje.",
+                "targetSceneId": "s20"
+              },
+              {
+                "id": "s02-op3",
+                "text": "Venham estudar na minha casa.",
+                "targetSceneId": "s30"
               }
             ]
           }
         ],
         "nextSceneId": null,
         "graphPosition": {
-          "x": 80,
-          "y": 140
-        },
-        "characters": {
-          "esquerda": "bruno",
-          "centro": "aiko",
-          "direita": null
+          "x": 300,
+          "y": 320
         }
       },
       {
-        "id": "cena-parque",
-        "title": "Tarde no parque",
+        "id": "s10",
+        "title": "A caminho do parque",
         "backgroundId": "bg-parque",
-        "dialogue": [
-          {
-            "id": "fala-parque-1",
-            "type": "line",
-            "text": "Que bom que você veio! O pôr do sol daqui é o melhor da cidade.",
-            "speakerId": "aiko",
-            "expression": "feliz"
-          },
-          {
-            "id": "fala-parque-2",
-            "type": "line",
-            "text": "Tá, tá… eu prometo que a gente estuda de verdade. Depois do lanche.",
-            "speakerId": "aiko",
-            "expression": "neutra"
-          },
-          {
-            "id": "fala-parque-3",
-            "type": "line",
-            "text": "A tarde passou rápido entre exercícios, risadas e um caderno cheio de anotações.",
-            "speakerId": "",
-            "expression": ""
-          }
-        ],
-        "nextSceneId": "cena-fim-bom",
-        "graphPosition": {
-          "x": 480,
-          "y": 40
-        },
         "characters": {
           "esquerda": null,
           "centro": null,
           "direita": "aiko"
+        },
+        "dialogue": [
+          {
+            "id": "s10-f0",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "O caminho até o parque passa pela praça. As barracas do festival estão quase prontas."
+          },
+          {
+            "id": "s10-f1",
+            "type": "line",
+            "speakerId": "aiko",
+            "expression": "feliz",
+            "text": "Olha aquela ali, da esquerda. Todo ano é a mesma senhora, e todo ano o doce é melhor."
+          },
+          {
+            "id": "s10-f2",
+            "type": "line",
+            "speakerId": "aiko",
+            "expression": "neutra",
+            "text": "Minha mãe diz que ela não muda a receita faz trinta anos. Eu acho que ela muda sim, só não conta."
+          },
+          {
+            "id": "s10-f3",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Você percebe que ela está andando devagar de propósito, para o caminho durar mais."
+          },
+          {
+            "id": "s10-f4",
+            "type": "line",
+            "speakerId": "aiko",
+            "expression": "neutra",
+            "text": "Bruno disse que alcança a gente depois. Ele nunca alcança ninguém depois."
+          },
+          {
+            "id": "s10-f5",
+            "type": "line",
+            "speakerId": "aiko",
+            "expression": "feliz",
+            "text": "Mas tudo bem. A mesa cabe três, se ele resolver aparecer."
+          }
+        ],
+        "nextSceneId": "s11",
+        "graphPosition": {
+          "x": 620,
+          "y": 60
         }
       },
       {
-        "id": "cena-sozinha",
-        "title": "Sozinha na sala",
-        "backgroundId": "bg-sala-de-aula",
-        "dialogue": [
-          {
-            "id": "fala-sozinha-1",
-            "type": "line",
-            "text": "A sala foi esvaziando aos poucos, até sobrar só o barulho do ventilador.",
-            "speakerId": "",
-            "expression": ""
-          },
-          {
-            "id": "fala-sozinha-aiko",
-            "type": "line",
-            "speakerId": "aiko",
-            "expression": "triste",
-            "text": "Tudo bem… fica pra próxima, então."
-          },
-          {
-            "id": "fala-sozinha-2",
-            "type": "line",
-            "text": "Talvez amanhã fosse um bom dia para mudar de ideia.",
-            "speakerId": "",
-            "expression": ""
-          }
-        ],
-        "nextSceneId": "cena-fim-reflexivo",
-        "graphPosition": {
-          "x": 480,
-          "y": 300
-        },
+        "id": "s11",
+        "title": "A mesa sob a árvore",
+        "backgroundId": "bg-parque",
         "characters": {
           "esquerda": null,
           "centro": "aiko",
           "direita": null
-        }
-      },
-      {
-        "id": "cena-fim-bom",
-        "title": "Fim — uma nova amizade",
-        "backgroundId": "bg-quarto",
+        },
         "dialogue": [
           {
-            "id": "fala-fim-bom-1",
+            "id": "s11-f0",
             "type": "line",
-            "text": "Naquela noite, estudar pareceu bem menos solitário do que costumava ser.",
             "speakerId": "",
-            "expression": ""
+            "expression": "",
+            "text": "A mesa está onde ela disse que estaria, com a madeira quente de sol e uma inicial riscada no canto."
+          },
+          {
+            "id": "s11-f1",
+            "type": "line",
+            "speakerId": "aiko",
+            "expression": "feliz",
+            "text": "Viu? Ninguém usa. É praticamente nossa."
+          },
+          {
+            "id": "s11-f2",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Ela abre o caderno, alisa a página e para. Não começa."
+          },
+          {
+            "id": "s11-f3",
+            "type": "line",
+            "speakerId": "aiko",
+            "expression": "neutra",
+            "text": "Posso te perguntar uma coisa antes da gente estudar?"
+          },
+          {
+            "id": "s11-f4",
+            "type": "line",
+            "speakerId": "aiko",
+            "expression": "neutra",
+            "text": "Você fica nervosa com prova, ou é só comigo que isso acontece?"
+          },
+          {
+            "id": "s11-f5",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "O vento move as folhas acima de vocês. Dá para escolher por onde a conversa vai."
+          },
+          {
+            "id": "s11-escolha",
+            "type": "choice",
+            "text": "Sobre o que vocês conversam?",
+            "options": [
+              {
+                "id": "s11-op1",
+                "text": "Falar sério sobre a prova.",
+                "targetSceneId": "s12"
+              },
+              {
+                "id": "s11-op2",
+                "text": "Perguntar sobre o festival.",
+                "targetSceneId": "s13"
+              }
+            ]
           }
         ],
         "nextSceneId": null,
         "graphPosition": {
-          "x": 880,
-          "y": 40
+          "x": 940,
+          "y": 60
+        }
+      },
+      {
+        "id": "s12",
+        "title": "Estudo de verdade",
+        "backgroundId": "bg-parque",
+        "characters": {
+          "esquerda": null,
+          "centro": "aiko",
+          "direita": null
         },
+        "dialogue": [
+          {
+            "id": "s12-f0",
+            "type": "line",
+            "speakerId": "aiko",
+            "expression": "neutra",
+            "text": "Então vamos fazer assim: você lê em voz alta, eu resumo, e a gente troca a cada capítulo."
+          },
+          {
+            "id": "s12-f1",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Funciona melhor do que qualquer um dos dois esperava. Três capítulos somem sem vocês notarem."
+          },
+          {
+            "id": "s12-f2",
+            "type": "line",
+            "speakerId": "aiko",
+            "expression": "feliz",
+            "text": "Eu nunca tinha entendido essa parte. Sério, nunca."
+          },
+          {
+            "id": "s12-f3",
+            "type": "line",
+            "speakerId": "aiko",
+            "expression": "feliz",
+            "text": "Acho que eu passei dois anos fingindo que entendia."
+          },
+          {
+            "id": "s12-f4",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "O sol baixa um pouco. O caderno dela já tem mais anotação sua do que dela."
+          }
+        ],
+        "nextSceneId": "s14",
+        "graphPosition": {
+          "x": 1260,
+          "y": 0
+        }
+      },
+      {
+        "id": "s13",
+        "title": "Conversa de festival",
+        "backgroundId": "bg-parque",
+        "characters": {
+          "esquerda": null,
+          "centro": "aiko",
+          "direita": null
+        },
+        "dialogue": [
+          {
+            "id": "s13-f0",
+            "type": "line",
+            "speakerId": "aiko",
+            "expression": "feliz",
+            "text": "Eu vou todo ano. Todo ano eu digo que vou comer só uma coisa e volto para casa passando mal."
+          },
+          {
+            "id": "s13-f1",
+            "type": "line",
+            "speakerId": "aiko",
+            "expression": "feliz",
+            "text": "No ano passado eu ganhei um peixinho numa barraca. Ele durou três dias."
+          },
+          {
+            "id": "s13-f2",
+            "type": "line",
+            "speakerId": "aiko",
+            "expression": "triste",
+            "text": "Eu chorei mais do que eu gostaria de admitir."
+          },
+          {
+            "id": "s13-f3",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Ela ri de si mesma, meio sem graça, e volta a mexer no caderno sem ler nada."
+          },
+          {
+            "id": "s13-f4",
+            "type": "line",
+            "speakerId": "aiko",
+            "expression": "neutra",
+            "text": "Desculpa. A gente devia estar estudando."
+          },
+          {
+            "id": "s13-f5",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Mas nenhuma das duas abre o livro nos quinze minutos seguintes."
+          }
+        ],
+        "nextSceneId": "s14",
+        "graphPosition": {
+          "x": 1260,
+          "y": 170
+        }
+      },
+      {
+        "id": "s14",
+        "title": "Fim de tarde",
+        "backgroundId": "bg-parque",
+        "characters": {
+          "esquerda": null,
+          "centro": "aiko",
+          "direita": null
+        },
+        "dialogue": [
+          {
+            "id": "s14-f0",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "O parque muda de cor. Primeiro laranja, depois um rosa que não dura nada."
+          },
+          {
+            "id": "s14-f1",
+            "type": "line",
+            "speakerId": "aiko",
+            "expression": "neutra",
+            "text": "A gente fez menos do que planejou."
+          },
+          {
+            "id": "s14-f2",
+            "type": "line",
+            "speakerId": "aiko",
+            "expression": "feliz",
+            "text": "E mesmo assim eu sinto que rendeu mais do que a semana inteira."
+          },
+          {
+            "id": "s14-f3",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Ela fecha o caderno e segura as duas pontas dele, como quem segura coragem."
+          },
+          {
+            "id": "s14-f4",
+            "type": "line",
+            "speakerId": "aiko",
+            "expression": "neutra",
+            "text": "Domingo. O festival. Você vai?"
+          },
+          {
+            "id": "s14-escolha",
+            "type": "choice",
+            "text": "O que você diz?",
+            "options": [
+              {
+                "id": "s14-op1",
+                "text": "Combinar de ir junto com ela.",
+                "targetSceneId": "s40"
+              },
+              {
+                "id": "s14-op2",
+                "text": "Dizer que talvez apareça.",
+                "targetSceneId": "s41"
+              }
+            ]
+          }
+        ],
+        "nextSceneId": null,
+        "graphPosition": {
+          "x": 1580,
+          "y": 60
+        }
+      },
+      {
+        "id": "s20",
+        "title": "A sala vazia",
+        "backgroundId": "bg-sala-de-aula",
         "characters": {
           "esquerda": null,
           "centro": null,
           "direita": null
+        },
+        "dialogue": [
+          {
+            "id": "s20-f0",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Eles vão embora juntos, discutindo se a mesa do parque cabe três pessoas."
+          },
+          {
+            "id": "s20-f1",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "A porta bate. O ventilador continua."
+          },
+          {
+            "id": "s20-f2",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Você abre o caderno na página trinta e quatro e lê a mesma linha quatro vezes."
+          },
+          {
+            "id": "s20-f3",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "É mais fácil sozinha. Foi o que você disse. Em voz alta, inclusive."
+          },
+          {
+            "id": "s20-f4",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "O relógio da parede está quatro minutos adiantado desde o primeiro ano."
+          },
+          {
+            "id": "s20-f5",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Alguém para na porta."
+          }
+        ],
+        "nextSceneId": "s21",
+        "graphPosition": {
+          "x": 620,
+          "y": 340
         }
       },
       {
-        "id": "cena-fim-reflexivo",
-        "title": "Fim — quem sabe amanhã",
-        "backgroundId": "bg-quarto",
+        "id": "s21",
+        "title": "Visita inesperada",
+        "backgroundId": "bg-sala-de-aula",
+        "characters": {
+          "esquerda": null,
+          "centro": "sakura",
+          "direita": null
+        },
         "dialogue": [
           {
-            "id": "fala-fim-reflexivo-1",
+            "id": "s21-f0",
             "type": "line",
-            "text": "Deitada na cama, ela ficou pensando no convite. Amanhã, quem sabe, a resposta seria outra.",
+            "speakerId": "sakura",
+            "expression": "neutra",
+            "text": "Ué. Achei que não tivesse ninguém."
+          },
+          {
+            "id": "s21-f1",
+            "type": "line",
             "speakerId": "",
-            "expression": ""
+            "expression": "",
+            "text": "Sakura é da outra turma. Vocês nunca trocaram mais do que três frases seguidas."
+          },
+          {
+            "id": "s21-f2",
+            "type": "line",
+            "speakerId": "sakura",
+            "expression": "neutra",
+            "text": "Esqueci meu estojo na quarta-feira. Faz dois dias que eu escrevo com caneta emprestada."
+          },
+          {
+            "id": "s21-f3",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Ela acha o estojo embaixo de uma carteira, levanta, e não vai embora."
+          },
+          {
+            "id": "s21-f4",
+            "type": "line",
+            "speakerId": "sakura",
+            "expression": "neutra",
+            "text": "Trinta e quatro páginas, né? A minha turma também."
+          },
+          {
+            "id": "s21-f5",
+            "type": "line",
+            "speakerId": "sakura",
+            "expression": "neutra",
+            "text": "Eu ia estudar na biblioteca, mas fecharam para inventário."
+          },
+          {
+            "id": "s21-f6",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Ela espera. Não insiste, mas espera."
+          },
+          {
+            "id": "s21-escolha",
+            "type": "choice",
+            "text": "O que você faz?",
+            "options": [
+              {
+                "id": "s21-op1",
+                "text": "Convidar Sakura para estudar junto.",
+                "targetSceneId": "s22"
+              },
+              {
+                "id": "s21-op2",
+                "text": "Agradecer e continuar sozinha.",
+                "targetSceneId": "s23"
+              }
+            ]
           }
         ],
         "nextSceneId": null,
         "graphPosition": {
-          "x": 880,
+          "x": 940,
+          "y": 340
+        }
+      },
+      {
+        "id": "s22",
+        "title": "Dupla improvável",
+        "backgroundId": "bg-sala-de-aula",
+        "characters": {
+          "esquerda": "sakura",
+          "centro": "bruno",
+          "direita": null
+        },
+        "dialogue": [
+          {
+            "id": "s22-f0",
+            "type": "line",
+            "speakerId": "sakura",
+            "expression": "neutra",
+            "text": "Eu estudo escrevendo pergunta. Se eu não consigo escrever a pergunta, é porque eu não entendi."
+          },
+          {
+            "id": "s22-f1",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Em quarenta minutos vocês enchem uma folha inteira de perguntas. Metade vocês conseguem responder."
+          },
+          {
+            "id": "s22-f2",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Na metade da tarde, a porta abre de novo."
+          },
+          {
+            "id": "s22-f3",
+            "type": "line",
+            "speakerId": "bruno",
+            "expression": "neutro",
+            "text": "Eu sabia. Eu falei para a Aiko que você ia ficar aqui."
+          },
+          {
+            "id": "s22-f4",
+            "type": "line",
+            "speakerId": "bruno",
+            "expression": "neutro",
+            "text": "Ela me mandou vir buscar você. Eu disse que você não ia querer vir."
+          },
+          {
+            "id": "s22-f5",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Ele puxa uma carteira sem perguntar se pode, e senta."
+          }
+        ],
+        "nextSceneId": "s24",
+        "graphPosition": {
+          "x": 1260,
           "y": 300
+        }
+      },
+      {
+        "id": "s23",
+        "title": "Silêncio produtivo",
+        "backgroundId": "bg-sala-de-aula",
+        "characters": {
+          "esquerda": null,
+          "centro": "sakura",
+          "direita": null
         },
+        "dialogue": [
+          {
+            "id": "s23-f0",
+            "type": "line",
+            "speakerId": "sakura",
+            "expression": "neutra",
+            "text": "Tudo bem. Boa prova, então."
+          },
+          {
+            "id": "s23-f1",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Ela sai sem fazer cara feia, o que de certa forma é pior."
+          },
+          {
+            "id": "s23-f2",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Você estuda. Estuda de verdade, por três horas, sem interrupção nenhuma."
+          },
+          {
+            "id": "s23-f3",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Quando levanta a cabeça, a sala está escura e as trinta e quatro páginas acabaram."
+          },
+          {
+            "id": "s23-f4",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "É a tarde mais produtiva do semestre, e você não conta para ninguém."
+          }
+        ],
+        "nextSceneId": "s24",
+        "graphPosition": {
+          "x": 1260,
+          "y": 470
+        }
+      },
+      {
+        "id": "s24",
+        "title": "A noite cai",
+        "backgroundId": "bg-quarto",
         "characters": {
           "esquerda": null,
           "centro": null,
           "direita": null
+        },
+        "dialogue": [
+          {
+            "id": "s24-f0",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Em casa, o caderno continua aberto na mesa, mas você já não está lendo."
+          },
+          {
+            "id": "s24-f1",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "O celular acende: uma foto da mesa do parque, tirada de longe, meio torta."
+          },
+          {
+            "id": "s24-f2",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Embaixo, uma mensagem: “a mesa cabia três”."
+          },
+          {
+            "id": "s24-f3",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Você lê isso quatro vezes, do mesmo jeito que leu a página trinta e quatro."
+          },
+          {
+            "id": "s24-f4",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Domingo é o festival. Ainda dá tempo de responder."
+          },
+          {
+            "id": "s24-escolha",
+            "type": "choice",
+            "text": "O que você faz?",
+            "options": [
+              {
+                "id": "s24-op1",
+                "text": "Responder que vai no domingo.",
+                "targetSceneId": "s42"
+              },
+              {
+                "id": "s24-op2",
+                "text": "Deixar para responder amanhã.",
+                "targetSceneId": "s43"
+              }
+            ]
+          }
+        ],
+        "nextSceneId": null,
+        "graphPosition": {
+          "x": 1580,
+          "y": 340
+        }
+      },
+      {
+        "id": "s30",
+        "title": "Chegada em casa",
+        "backgroundId": "bg-quarto",
+        "characters": {
+          "esquerda": "bruno",
+          "centro": "aiko",
+          "direita": null
+        },
+        "dialogue": [
+          {
+            "id": "s30-f0",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Sua casa fica a oito minutos da escola, e nos oito minutos ninguém diz nada de útil."
+          },
+          {
+            "id": "s30-f1",
+            "type": "line",
+            "speakerId": "bruno",
+            "expression": "neutro",
+            "text": "Seu quarto é maior do que eu lembrava."
+          },
+          {
+            "id": "s30-f2",
+            "type": "line",
+            "speakerId": "aiko",
+            "expression": "neutra",
+            "text": "Você nunca veio aqui, Bruno."
+          },
+          {
+            "id": "s30-f3",
+            "type": "line",
+            "speakerId": "bruno",
+            "expression": "neutro",
+            "text": "Por isso que é maior do que eu lembrava."
+          },
+          {
+            "id": "s30-f4",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Aiko ri. É a primeira vez no dia que ela ri sem checar se pode."
+          },
+          {
+            "id": "s30-f5",
+            "type": "line",
+            "speakerId": "aiko",
+            "expression": "feliz",
+            "text": "Obrigada por chamar a gente. Sério."
+          },
+          {
+            "id": "s30-f6",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Vocês montam uma mesa improvisada com o que tem: duas almofadas e um banquinho."
+          }
+        ],
+        "nextSceneId": "s31",
+        "graphPosition": {
+          "x": 620,
+          "y": 620
+        }
+      },
+      {
+        "id": "s31",
+        "title": "Mesa improvisada",
+        "backgroundId": "bg-quarto",
+        "characters": {
+          "esquerda": "bruno",
+          "centro": "aiko",
+          "direita": "sakura"
+        },
+        "dialogue": [
+          {
+            "id": "s31-f0",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Meia hora depois, a campainha toca. É Sakura, com um estojo na mão e cara de quem se convidou."
+          },
+          {
+            "id": "s31-f1",
+            "type": "line",
+            "speakerId": "sakura",
+            "expression": "neutra",
+            "text": "O Bruno mandou o endereço no grupo da outra turma. Eu achei que era para todo mundo."
+          },
+          {
+            "id": "s31-f2",
+            "type": "line",
+            "speakerId": "bruno",
+            "expression": "neutro",
+            "text": "Era para todo mundo."
+          },
+          {
+            "id": "s31-f3",
+            "type": "line",
+            "speakerId": "aiko",
+            "expression": "neutra",
+            "text": "Era?"
+          },
+          {
+            "id": "s31-f4",
+            "type": "line",
+            "speakerId": "bruno",
+            "expression": "neutro",
+            "text": "Agora é."
+          },
+          {
+            "id": "s31-f5",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Quatro pessoas, trinta e quatro páginas e um ventilador velho que faz mais barulho que vento."
+          },
+          {
+            "id": "s31-escolha",
+            "type": "choice",
+            "text": "Como vocês conduzem a tarde?",
+            "options": [
+              {
+                "id": "s31-op1",
+                "text": "Estudar até tarde, sem parar.",
+                "targetSceneId": "s32"
+              },
+              {
+                "id": "s31-op2",
+                "text": "Fazer uma pausa longa.",
+                "targetSceneId": "s33"
+              }
+            ]
+          }
+        ],
+        "nextSceneId": null,
+        "graphPosition": {
+          "x": 940,
+          "y": 620
+        }
+      },
+      {
+        "id": "s32",
+        "title": "Madrugada adentro",
+        "backgroundId": "bg-quarto",
+        "characters": {
+          "esquerda": "bruno",
+          "centro": "aiko",
+          "direita": "sakura"
+        },
+        "dialogue": [
+          {
+            "id": "s32-f0",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Às dez da noite, as trinta e quatro páginas viraram um mapa na parede, feito de post-its."
+          },
+          {
+            "id": "s32-f1",
+            "type": "line",
+            "speakerId": "sakura",
+            "expression": "neutra",
+            "text": "Eu nunca estudei assim. Normalmente eu desisto na página doze."
+          },
+          {
+            "id": "s32-f2",
+            "type": "line",
+            "speakerId": "aiko",
+            "expression": "neutra",
+            "text": "A gente passou da doze faz três horas."
+          },
+          {
+            "id": "s32-f3",
+            "type": "line",
+            "speakerId": "bruno",
+            "expression": "neutro",
+            "text": "Eu passei da doze e não voltei mais. Alguém me explica a quatorze?"
+          },
+          {
+            "id": "s32-f4",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Alguém explica. Depois alguém explica a quinze, e a dezesseis."
+          },
+          {
+            "id": "s32-f5",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Quando eles vão embora, é quase meia-noite e vocês sabem a matéria inteira."
+          }
+        ],
+        "nextSceneId": "s34",
+        "graphPosition": {
+          "x": 1260,
+          "y": 580
+        }
+      },
+      {
+        "id": "s33",
+        "title": "A pausa que durou",
+        "backgroundId": "bg-quarto",
+        "characters": {
+          "esquerda": "bruno",
+          "centro": "aiko",
+          "direita": "sakura"
+        },
+        "dialogue": [
+          {
+            "id": "s33-f0",
+            "type": "line",
+            "speakerId": "aiko",
+            "expression": "feliz",
+            "text": "Quinze minutos. Só quinze."
+          },
+          {
+            "id": "s33-f1",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "A pausa dura duas horas e quarenta minutos."
+          },
+          {
+            "id": "s33-f2",
+            "type": "line",
+            "speakerId": "sakura",
+            "expression": "neutra",
+            "text": "Eu deveria estar com raiva de mim mesma agora."
+          },
+          {
+            "id": "s33-f3",
+            "type": "line",
+            "speakerId": "bruno",
+            "expression": "neutro",
+            "text": "Eu deveria estar com raiva de todo mundo. E estranhamente não estou."
+          },
+          {
+            "id": "s33-f4",
+            "type": "line",
+            "speakerId": "aiko",
+            "expression": "feliz",
+            "text": "A gente estuda amanhã. Amanhã rende mais."
+          },
+          {
+            "id": "s33-f5",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Nenhum dos quatro acredita nisso, e mesmo assim todo mundo concorda."
+          }
+        ],
+        "nextSceneId": "s34",
+        "graphPosition": {
+          "x": 1260,
+          "y": 760
+        }
+      },
+      {
+        "id": "s34",
+        "title": "Antes de dormir",
+        "backgroundId": "bg-quarto",
+        "characters": {
+          "esquerda": null,
+          "centro": "aiko",
+          "direita": null
+        },
+        "dialogue": [
+          {
+            "id": "s34-f0",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Sakura e Bruno vão embora juntos, discutindo qual barraca do festival abre primeiro."
+          },
+          {
+            "id": "s34-f1",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Aiko fica mais um pouco, catando post-it do chão que ninguém pediu para ela catar."
+          },
+          {
+            "id": "s34-f2",
+            "type": "line",
+            "speakerId": "aiko",
+            "expression": "neutra",
+            "text": "Eu ia perguntar uma coisa no parque hoje. Antes de você chamar a gente para cá."
+          },
+          {
+            "id": "s34-f3",
+            "type": "line",
+            "speakerId": "aiko",
+            "expression": "triste",
+            "text": "Agora parece bobagem perguntar com a casa cheia de post-it."
+          },
+          {
+            "id": "s34-f4",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Ela para na porta, com o casaco na mão."
+          },
+          {
+            "id": "s34-escolha",
+            "type": "choice",
+            "text": "O que você diz?",
+            "options": [
+              {
+                "id": "s34-op1",
+                "text": "Pedir para ela perguntar mesmo assim.",
+                "targetSceneId": "s44"
+              },
+              {
+                "id": "s34-op2",
+                "text": "Dizer que vocês conversam domingo.",
+                "targetSceneId": "s45"
+              }
+            ]
+          }
+        ],
+        "nextSceneId": null,
+        "graphPosition": {
+          "x": 1580,
+          "y": 620
+        }
+      },
+      {
+        "id": "s40",
+        "title": "Fim — Domingo combinado",
+        "backgroundId": "bg-parque",
+        "characters": {
+          "esquerda": null,
+          "centro": "aiko",
+          "direita": null
+        },
+        "dialogue": [
+          {
+            "id": "s40-f0",
+            "type": "line",
+            "speakerId": "aiko",
+            "expression": "feliz",
+            "text": "Combinado então. Domingo, na entrada, às seis."
+          },
+          {
+            "id": "s40-f1",
+            "type": "line",
+            "speakerId": "aiko",
+            "expression": "feliz",
+            "text": "E se você não aparecer eu vou saber, porque eu vou ficar lá até as sete esperando."
+          },
+          {
+            "id": "s40-f2",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Você aparece. Às cinco e quarenta, o que é cedo demais, e você espera vinte minutos fingindo que não."
+          },
+          {
+            "id": "s40-f3",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "O festival dura até meia-noite. A prova é na terça. Nenhum dos dois comenta isso."
+          }
+        ],
+        "nextSceneId": null,
+        "graphPosition": {
+          "x": 1900,
+          "y": 20
+        }
+      },
+      {
+        "id": "s41",
+        "title": "Fim — Um talvez",
+        "backgroundId": "bg-parque",
+        "characters": {
+          "esquerda": null,
+          "centro": "aiko",
+          "direita": null
+        },
+        "dialogue": [
+          {
+            "id": "s41-f0",
+            "type": "line",
+            "speakerId": "aiko",
+            "expression": "neutra",
+            "text": "Talvez. Tudo bem, talvez."
+          },
+          {
+            "id": "s41-f1",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Ela sorri do jeito que a gente sorri quando entende a resposta antes de ouvir o fim dela."
+          },
+          {
+            "id": "s41-f2",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "No domingo você vai ao festival. Ela está lá, com Bruno e com Sakura."
+          },
+          {
+            "id": "s41-f3",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Vocês se cumprimentam de longe. Foi uma boa tarde, aquela no parque."
+          }
+        ],
+        "nextSceneId": null,
+        "graphPosition": {
+          "x": 1900,
+          "y": 170
+        }
+      },
+      {
+        "id": "s42",
+        "title": "Fim — A resposta no mesmo dia",
+        "backgroundId": "bg-quarto",
+        "characters": {
+          "esquerda": null,
+          "centro": null,
+          "direita": null
+        },
+        "dialogue": [
+          {
+            "id": "s42-f0",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Você digita “vou sim” e apaga. Digita de novo. Manda."
+          },
+          {
+            "id": "s42-f1",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "A resposta chega em onze segundos, e é só um ponto de exclamação."
+          },
+          {
+            "id": "s42-f2",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "No domingo, a mesa do parque continua cabendo três. Vocês passam por ela a caminho da praça."
+          },
+          {
+            "id": "s42-f3",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "A prova é na terça. Você tirou nota melhor do que esperava, aliás."
+          }
+        ],
+        "nextSceneId": null,
+        "graphPosition": {
+          "x": 1900,
+          "y": 300
+        }
+      },
+      {
+        "id": "s43",
+        "title": "Fim — Amanhã",
+        "backgroundId": "bg-quarto",
+        "characters": {
+          "esquerda": null,
+          "centro": null,
+          "direita": null
+        },
+        "dialogue": [
+          {
+            "id": "s43-f0",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Você deixa para responder amanhã. Amanhã vira depois de amanhã."
+          },
+          {
+            "id": "s43-f1",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "No domingo, o festival acontece sem você. Dá para ouvir os fogos da janela do quarto."
+          },
+          {
+            "id": "s43-f2",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Na terça você vai bem na prova. Melhor que todo mundo, inclusive."
+          },
+          {
+            "id": "s43-f3",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Na quarta, a mesa do parque está vazia de novo, e alguém riscou outra inicial no canto."
+          }
+        ],
+        "nextSceneId": null,
+        "graphPosition": {
+          "x": 1900,
+          "y": 470
+        }
+      },
+      {
+        "id": "s44",
+        "title": "Fim — A pergunta feita",
+        "backgroundId": "bg-quarto",
+        "characters": {
+          "esquerda": null,
+          "centro": "aiko",
+          "direita": null
+        },
+        "dialogue": [
+          {
+            "id": "s44-f0",
+            "type": "line",
+            "speakerId": "aiko",
+            "expression": "neutra",
+            "text": "Tá. Então tá."
+          },
+          {
+            "id": "s44-f1",
+            "type": "line",
+            "speakerId": "aiko",
+            "expression": "triste",
+            "text": "Eu ia perguntar se você tinha chamado a gente, ou se você tinha chamado eu."
+          },
+          {
+            "id": "s44-f2",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "O ventilador faz mais barulho do que vento, e nenhum dos dois ajuda."
+          },
+          {
+            "id": "s44-f3",
+            "type": "line",
+            "speakerId": "aiko",
+            "expression": "feliz",
+            "text": "Mas eu acho que a casa cheia de post-it já respondeu."
+          },
+          {
+            "id": "s44-f4",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "No domingo vocês vão ao festival em quatro. Ela caminha do seu lado o tempo todo."
+          }
+        ],
+        "nextSceneId": null,
+        "graphPosition": {
+          "x": 1900,
+          "y": 580
+        }
+      },
+      {
+        "id": "s45",
+        "title": "Fim — Domingo, então",
+        "backgroundId": "bg-quarto",
+        "characters": {
+          "esquerda": null,
+          "centro": "aiko",
+          "direita": null
+        },
+        "dialogue": [
+          {
+            "id": "s45-f0",
+            "type": "line",
+            "speakerId": "aiko",
+            "expression": "neutra",
+            "text": "Domingo. Pode ser domingo."
+          },
+          {
+            "id": "s45-f1",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Ela sai, e você fica com a sensação de ter adiado alguma coisa que não era sobre a prova."
+          },
+          {
+            "id": "s45-f2",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "No domingo, entre a terceira barraca e a quarta, ela pergunta."
+          },
+          {
+            "id": "s45-f3",
+            "type": "line",
+            "speakerId": "",
+            "expression": "",
+            "text": "Mas isso é outra tarde, e essa aqui já acabou."
+          }
+        ],
+        "nextSceneId": null,
+        "graphPosition": {
+          "x": 1900,
+          "y": 760
         }
       }
-    ],
-    "menuBackground": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjgwIDcyMCI+PHJlY3Qgd2lkdGg9IjEyODAiIGhlaWdodD0iNzIwIiBmaWxsPSIjZjZkOWI4Ii8+PGNpcmNsZSBjeD0iOTgwIiBjeT0iMTcwIiByPSI5MiIgZmlsbD0iI2ZkZjBkMiIvPjxwYXRoIGQ9Ik0wIDUyMCBMMjYwIDM2MCBMNTIwIDUyMCBMODIwIDM4MCBMMTI4MCA1NjAgTDEyODAgNzIwIEwwIDcyMCBaIiBmaWxsPSIjZThiNzhmIi8+PHBhdGggZD0iTTAgNjAwIEwzMjAgNDcwIEw2NDAgNjAwIEw5NjAgNDkwIEwxMjgwIDYyMCBMMTI4MCA3MjAgTDAgNzIwIFoiIGZpbGw9IiNjZjlhNzgiLz48L3N2Zz4="
+    ]
   },
   "importedBackgrounds": [],
   "importedCharacters": []
