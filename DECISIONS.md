@@ -65,10 +65,6 @@ sem mudar o modelo.
 
 ## ADR-0004 — Galeria genérica reutilizada + importação local de imagens (2026-09-03)
 
-> **Nota (2026-09-15):** funcionalidade **adicionada depois** da
-> implementação básica de R1–R4; não deriva de requisito do mapeamento.
-> Ver ADR-0018.
-
 > **Nota (2026-09-03):** o mecanismo de importação foi atualizado pela
 > ADR-0014 — de `URL.createObjectURL` (blob em memória, não persistível)
 > para data URLs, o que tornou as imagens importadas salváveis no projeto
@@ -306,6 +302,11 @@ rastreabilidade R1–R4; o preview reutiliza o componente real do jogo
 
 ## ADR-0014 — Persistência via IPC + arquivo de projeto autocontido (2026-09-03)
 
+> **Nota (2026-10-04):** os diálogos nativos de "Abrir"/"Salvar" descritos
+> aqui foram substituídos pela biblioteca de projetos e pelo salvamento
+> automático (ADR-0023, ADR-0026). O formato `ProjectFile` e a regra "o
+> renderer pede, o processo principal grava" seguem valendo.
+
 > **Nota (2026-09-15):** funcionalidade **adicionada depois** da
 > implementação básica de R1–R4; não deriva de requisito do mapeamento.
 > Ver ADR-0018.
@@ -341,10 +342,6 @@ de produção reavaliaria (ex.: pasta de projeto com assets separados).
 
 ## ADR-0015 — Múltiplos personagens por cena via lugares fixos do palco (2026-09-03)
 
-> **Nota (2026-09-15):** funcionalidade **adicionada depois** da
-> implementação básica de R1–R4; não deriva de requisito do mapeamento.
-> Ver ADR-0018.
-
 **Decisão:** a cena passa de um personagem único (`characterId` +
 `characterPosition`) para três **lugares fixos** do palco —
 `characters: { esquerda, centro, direita }`, cada um com um sprite ou
@@ -368,10 +365,6 @@ cena — narrador e vozes fora de quadro seguem possíveis.
 ---
 
 ## ADR-0016 — Personagem fixo por cena, expressão por fala; sprites agrupados por convenção de nome (2026-09-03)
-
-> **Nota (2026-09-15):** funcionalidade **adicionada depois** da
-> implementação básica de R1–R4; não deriva de requisito do mapeamento.
-> Ver ADR-0018.
 
 **Decisão:** três mudanças ligadas entre si.
 
@@ -435,10 +428,6 @@ para `version: 2`.
 
 ## ADR-0017 — Geração do executável disparada pela própria ferramenta (2026-09-03)
 
-> **Nota (2026-09-15):** refinamento **adicionado depois** — o requisito
-> básico de R3 (exportar como executável) já era atendido pela ADR-0010.
-> Ver ADR-0018.
-
 **Estende a ADR-0010.**
 
 **Decisão:** a exportação do jogo deixa de ser um procedimento manual de
@@ -489,49 +478,370 @@ toca o disco — ele pede, o main executa.
 
 ## ADR-0018 — Registro explícito das funcionalidades além dos requisitos básicos (2026-09-15)
 
-**Decisão:** separar, na documentação, o que deriva diretamente de R1–R4
-(na forma mínima descrita no artigo do TCC) do que foi **adicionado
-depois** por necessidade de demonstração ou de uso realista da
-ferramenta. As funcionalidades adicionadas ganham uma seção própria no
-README e no ARCHITECTURE.md ("Funcionalidades adicionadas além dos
+**Decisão:** separar, na documentação, o que deriva de R1–R4 do que foi
+**adicionado depois** por necessidade de demonstração ou de uso realista
+da ferramenta. As funcionalidades adicionadas ganham uma seção própria
+no README e no ARCHITECTURE.md ("Funcionalidades adicionadas além dos
 requisitos básicos"), com a relação de cada uma com os requisitos, e as
 ADRs correspondentes recebem uma nota de cabeçalho. A tabela de
-rastreabilidade requisito → código passa a listar apenas a implementação
-básica de cada requisito.
+rastreabilidade requisito → código lista só o que atende aos requisitos.
 
-Classificação adotada:
+Classificação adotada (alinhada ao artigo do TCC, seção
+"Desenvolvimento", parágrafo "Funcionalidades além dos requisitos"):
 
 | Funcionalidade | Classificação | ADR |
 | --- | --- | --- |
 | Menu inicial do jogo + editor de menu | Adicional, sem relação com R1–R4 | ADR-0011, ADR-0013 |
-| Importação de imagens do escritor | Extensão de R1 | ADR-0004, ADR-0014 |
-| Persistência de projetos (`.vnproj`) | Adicional, sem relação com R1–R4 | ADR-0014 |
-| Múltiplos personagens por cena | Extensão de R1 | ADR-0015 |
-| Expressões por fala | Extensão de R1 | ADR-0016 |
-| Geração do executável pela interface | Refinamento de R3 (básico: ADR-0010) | ADR-0017 |
-| Exportar .json | Ponte manual anterior à ADR-0017 | ADR-0010 |
+| Persistência de projetos (`.vnproj`) | Adicional, sem relação com R1–R4 (respeita R3 por ser local) | ADR-0014 |
+| Exportar .json | Apoio: ponte manual anterior à ADR-0017, conservada | ADR-0010 |
+| Importação de imagens do escritor | Parte do básico de R1 | ADR-0004 |
+| Múltiplos personagens por cena | Parte do básico de R1 | ADR-0015 |
+| Expressões por fala | Parte do básico de R1 | ADR-0016 |
+| Geração do executável pela interface | Parte do básico de R3 | ADR-0017 |
 
-**Contexto:** o protótipo cresceu além do escopo mínimo de R1–R4 durante
-o desenvolvimento (ADR-0011 em diante). O artigo do TCC descreve os
-requisitos de forma enxuta — "escolhe o *background*, escolhe o
-personagem e define os diálogos" (R1), "exportado como executável" (R3)
-— e, sem essa separação, a documentação sugeria que persistência,
-elenco múltiplo, expressões e exportação pela interface eram parte do
-atendimento aos requisitos. Até aqui só o menu do jogo (ADR-0011) estava
-marcado como adicional.
+**Contexto:** o protótipo cresceu além do escopo de R1–R4 durante o
+desenvolvimento (ADR-0011 em diante). Até aqui só o menu do jogo
+(ADR-0011) estava marcado como adicional; a persistência (ADR-0014) era
+descrita junto de R3 sem ressalva.
 
 **Justificativa:** a rastreabilidade requisito → código é o argumento
 central de que o protótipo materializa os requisitos derivados do
-mapeamento sistemático. Misturar extras nessa evidência enfraquece o
-argumento e dificulta, na avaliação do TCC2, distinguir o que os
-participantes usam por causa dos requisitos e o que usam por causa das
-adições. Marcar explicitamente o que veio depois também deixa
-registrado que essas adições são candidatas a revisão dos requisitos —
-o artigo prevê que os resultados da avaliação sirvam para "revisar e
-refinar os requisitos".
+mapeamento sistemático. Misturar nessa evidência funcionalidades que não
+vieram do mapeamento enfraquece o argumento e dificulta, na avaliação do
+TCC2, distinguir o que os participantes usam por causa dos requisitos e
+o que usam por causa das adições.
 
-**Critério usado:** uma funcionalidade é "básica" quando é o mínimo
-necessário para a frase do requisito no artigo ser verdadeira; é
-"extensão" quando amplia um requisito existente (mais personagens,
-expressões, arte própria, ação na interface em vez de linha de comando);
-é "adicional" quando nenhum requisito a menciona (menu, salvar/abrir).
+**Critério usado:** uma funcionalidade conta como atendimento ao
+requisito quando é a forma pela qual o escritor exerce, na interface, o
+que a frase do requisito descreve. Usar a própria arte, compor o elenco
+da cena com expressões e gerar o executável sem terminal são o modo
+concreto de "escolher o background, escolher o personagem e definir os
+diálogos" (R1) e de "exportar como executável" (R3) para um
+não-programador. Uma funcionalidade é "adicional" quando nenhum
+requisito a menciona (menu, salvar/abrir).
+
+---
+
+## ADR-0019 — Efeitos colaterais vivem no componente, não no módulo (2026-09-07)
+
+*Registrada retroativamente, junto da ADR-0020.*
+
+**Decisão:** o título da janela do jogo passa a ser definido num
+`useEffect` dentro de `GameApp`, nunca no escopo do módulo.
+
+**Contexto:** `App.tsx` importa `GameApp` estaticamente para escolher a
+raiz conforme o modo de build (ADR-0010). Com `document.title =
+story.title` no topo do módulo, o efeito rodava **também no editor** — o
+módulo é avaliado mesmo quando o componente não é renderizado — e a
+janela da ferramenta de autoria aparecia com o nome da história de
+exemplo ("Depois da Aula") em vez do seu próprio.
+
+**Justificativa:** num build duplo, qualquer efeito colateral em escopo
+de módulo vaza para o outro artefato. Amarrar o efeito ao ciclo de vida
+do componente faz o título depender do que está em tela, que é a
+intenção. **Consequência verificada:** sem o efeito de módulo, o bundler
+passou a descartar o `GameApp` inteiro do build do editor — a história de
+exemplo deixou de ser embutida na ferramenta de autoria (busca no bundle:
+de 1 para 0 ocorrências de "Depois da Aula"), o que também reduz o
+artefato. Regra que fica: no build duplo, efeito colateral mora em
+componente.
+
+---
+
+## ADR-0020 — Indicador de avanço: seta piscante na caixa de diálogo (2026-10-03)
+
+**Decisão:** o indicador de "há mais adiante" é uma seta piscante no
+canto inferior direito da **própria caixa de diálogo**, renderizada pelo
+`SceneStage` sob a prop `advanceHint`. Substitui a pílula "clique para
+continuar", que flutuava solta sobre o palco.
+
+**Contexto:** no tema escuro o indicador era texto branco com sombra; ao
+migrar para a base clara (ADR-0021) ele virou uma pílula clara, que
+resolvia o contraste mas competia com a arte e ficava deslocada do texto
+que qualifica. A convenção do gênero é um marcador no canto da caixa.
+
+**Justificativa:** dentro da caixa, o indicador herda o fundo claro que a
+caixa já garante sobre qualquer arte — o problema de contraste
+**desaparece por construção**, em vez de ser resolvido com mais uma
+superfície própria. Ancorá-lo na caixa também o coloca junto da fala a
+que se refere, e não num canto arbitrário da tela.
+
+**Detalhes de acessibilidade:** a seta é `aria-hidden` — é decorativa, já
+que o avanço é por clique em qualquer lugar do palco e não depende de
+enxergá-la; e `prefers-reduced-motion: reduce` desliga a animação
+mantendo a seta visível, em vez de simplesmente removê-la.
+
+**Escopo:** aparece no modo de jogo (e no jogo exportado), não no preview
+do editor — é uma affordance de reprodução, não conteúdo da cena.
+
+---
+
+## ADR-0021 — Identidade visual: base branca com acentos pastéis (2026-10-03)
+
+> **Nota (2026-10-03):** a pílula "clique para continuar" citada no item 1
+> das decisões de implementação foi substituída pela seta piscante dentro
+> da caixa de diálogo (ADR-0020). O princípio que a motivou — não depender
+> da arte para garantir contraste — permanece.
+
+**Decisão:** substituir o tema escuro (roxo-escuro) por uma base branca
+com paleta pastel, definida como tokens em `assets/base.css` e aplicada
+em `assets/main.css`. A regra que organiza a paleta: **os tons pastéis
+são sempre superfície, borda ou destaque; o texto usa a "tinta" escura do
+mesmo matiz**. Cada par superfície/tinta tem contraste medido sobre
+branco — lavanda 7,2:1, azul 6,3:1, rosa 5,6:1, menta 5,2:1, pêssego
+5,0:1 — e os três níveis de texto ficam em 14,2:1, 7,3:1 e 4,8:1.
+
+**Contexto:** o protótipo nasceu com tema escuro por conveniência do
+template. O trabalho pede uma ferramenta que pareça acolhedora a
+escritores não-programadores, e o estudo de acessibilidade do TCC avalia
+justamente esse público.
+
+**Justificativa do pastel como superfície, nunca como texto:** branco com
+pastel é a combinação mais fácil de errar em acessibilidade — texto
+pastel sobre branco costuma ficar perto de 2:1, menos da metade do mínimo
+AA. Amarrar cada matiz a um par (superfície clara + tinta escura) torna
+impossível produzir uma combinação reprovada usando os tokens, o que
+transforma a exigência de contraste em propriedade da paleta, não em
+disciplina de quem escreve CSS.
+
+**Decisões de implementação que o tema claro forçou:**
+
+1. **Caixa de diálogo:** superfície branca a 94% com desfoque, não um
+   retângulo translúcido. Ela fica sobre a arte que o escritor escolheu —
+   que pode ser clara ou escura — então o contraste do texto não pode
+   depender da imagem. Mesma razão para a dica "clique para continuar",
+   que virou uma pílula clara em vez de texto branco com sombra.
+2. **Véu na decisão:** com fundo claro, botões brancos sobre arte clara
+   perdem separação. Durante uma escolha o palco recebe um véu leve
+   (16%), abaixo da caixa de diálogo e acima dos personagens — a ordem de
+   camadas é explícita em `z-index`.
+3. **Grafo (R4):** React Flow passou a `colorMode="light"`, e suas cores
+   vêm de variáveis próprias (`--xy-edge-stroke` e afins), sobrescritas
+   em `.branch-canvas`. As duas espécies de aresta continuam distintas
+   **por padrão, não por matiz**: escolha é sólida e rotulada,
+   continuação automática é tracejada — critério de acessibilidade que
+   sobrevive a daltonismo e a impressão em tons de cinza.
+
+**Tipografia — por que não há webfont:** o design previa Fraunces e
+Figtree via Google Fonts. Isso foi descartado: a CSP da aplicação bloqueia
+origens externas e R3 exige que nada seja carregado da rede — baixar
+fontes de um CDN quebraria a propriedade "sem internet" que torna R2/R3
+verificáveis (ADR-0006). Em vez disso, `--fonte-display` e `--fonte-ui`
+são pilhas locais do sistema, com um serifado para os títulos do jogo e
+um sem-serifa para a interface. Trade-off assumido: menos controle
+tipográfico em troca de manter a garantia que o trabalho defende.
+
+---
+
+## ADR-0022 — Campos de escrita que quebram linha, com limite visível (2026-10-04)
+
+**Decisão:** o texto da fala passa a ser um `<textarea>` que cresce com o
+conteúdo até quatro linhas e depois rola por dentro, com contador de
+caracteres que aparece só perto do limite. O componente `CampoTexto`
+concentra esse comportamento e é usado também na pergunta da escolha.
+Limites: **280** caracteres por fala, 160 na pergunta, 80 por opção. A
+caixa de diálogo do palco ganhou teto de altura com rolagem interna.
+
+**Contexto:** o campo era um `<input type="text">` com `maxLength={400}`.
+Por ser de uma linha, o texto rolava para fora da vista enquanto o
+escritor digitava, e o limite — que existia — era invisível, então
+parecia não haver limite nenhum.
+
+**Justificativa dos números:** 280 é o que cabe em cerca de três linhas
+na caixa de diálogo do jogo sem rolagem, medido no palco 16:9 com o
+tamanho de fonte real. O critério é o da ferramenta, não o do banco de
+dados: o limite existe para que a fala caiba na tela do jogador, então
+foi derivado da tela, não escolhido por conveniência. O contador só
+aparece nos últimos 12% para não vigiar quem está escrevendo à vontade.
+
+**Efeito colateral corrigido junto:** a caixa de diálogo é posicionada
+por `bottom` e cresce para cima — com fala longa, transbordava o palco.
+Agora tem altura máxima e rola por dentro, no preview e no jogo.
+
+---
+
+## ADR-0023 — Biblioteca de projetos e salvamento automático (2026-10-04)
+
+> **Funcionalidade adicional:** não deriva de R1–R4 (apoia R3 por ser
+> inteiramente local). Classificada conforme a ADR-0018.
+
+**Decisão:** a ferramenta abre numa **biblioteca de projetos**, que lista
+pelo nome tudo o que o escritor já criou, com a opção de continuar o mais
+recente, criar, duplicar, excluir e importar um `.vnproj` de fora. Os
+projetos passam a viver numa pasta do próprio aplicativo
+(`userData/projetos`), e o trabalho é **salvo automaticamente** 1,2 s
+depois da última alteração. Os botões "Abrir", "Salvar" e "Exportar
+.json" saíram do cabeçalho (ver ADR-0026); no lugar ficaram "← Projetos"
+e um indicador discreto de salvamento.
+
+**Contexto:** a ferramenta abria num projeto vazio e o trabalho só
+sobrevivia se o escritor lembrasse de salvar um arquivo e de onde o
+colocou — para um não-programador, um convite a perder trabalho.
+
+**Justificativa do salvamento automático:** o custo de esquecer de salvar
+recai inteiramente sobre o usuário e é irreversível; o custo de salvar
+sozinho é perder a possibilidade de descartar alterações. Para o público
+do estudo, o primeiro risco é muito pior. A mitigação do segundo é
+"Duplicar" na biblioteca: quem quer experimentar sem medo cria uma cópia
+antes. O salvamento é **atômico** (grava num arquivo temporário e
+renomeia), para que uma interrupção não deixe o projeto pela metade.
+
+**Identidade do projeto:** o nome é editável, então não serve de chave. O
+arquivo guarda um `id` estável (`ProjectFile.id`), que nomeia o arquivo e
+também separa os saves do jogo (ADR-0025). O nome exibido na biblioteca é
+o título da história — um nome só, que o escritor edita num lugar só.
+
+**Segurança:** ids vêm do renderer, então o processo principal os
+higieniza antes de montar qualquer caminho — um id malformado nunca vira
+travessia de diretório.
+
+---
+
+## ADR-0024 — Imagem de fundo do menu, com legibilidade garantida (2026-10-04)
+
+> **Funcionalidade adicional:** o menu do jogo não deriva de R1–R4
+> (ADR-0011); esta é uma extensão dele. Classificada conforme a ADR-0018.
+
+**Decisão:** o escritor pode enviar uma imagem de fundo para o menu do
+jogo, guardada em `Story.menuBackground` como data URL. Com imagem, o
+conteúdo do menu (título, botões, rodapé) passa a ficar sobre uma
+**superfície própria** — faixa clara translúcida com desfoque — em vez de
+flutuar direto sobre a arte.
+
+**Contexto:** o menu tinha fundo fixo. Era o único lugar do jogo em que o
+escritor não podia usar a própria arte.
+
+**Justificativa:** a imagem é arbitrária — pode ser clara, escura ou
+cheia de detalhe no centro. Colocar o conteúdo sobre superfície própria
+faz a legibilidade deixar de depender da imagem, pelo mesmo princípio já
+usado na caixa de diálogo (ADR-0021): o contraste é garantido por
+construção, não por sorte na escolha da arte. Sem imagem, o menu mantém o
+fundo padrão de formas pastéis.
+
+**Formato:** data URL, como as demais imagens importadas (ADR-0014), para
+viajar no projeto salvo E no executável exportado. O arquivo de projeto
+subiu para `version: 3`, que também passou a carregar o `id` do projeto.
+
+---
+
+## ADR-0025 — Partidas salvas no jogo exportado (2026-10-04)
+
+> **Funcionalidade adicional:** não deriva de R1–R4. Classificada
+> conforme a ADR-0018.
+>
+> **Nota (2026-10-04):** o gravar-direto com id aleatório descrito aqui foi
+> substituído pelos cinco lotes fixos (ADR-0028). O canal IPC, o local dos
+> arquivos e o conteúdo do save seguem valendo.
+
+**Decisão:** o jogo ganha "Salvar partida" durante a leitura e, no menu,
+**Continuar** (retoma a mais recente) e **Carregar jogo** (lista as
+partidas com cena, trecho da fala e data). Os saves ficam em
+`userData/saves/<id do projeto>`, um arquivo JSON por partida.
+
+**Armadilha resolvida:** o processo principal registrava os canais IPC
+apenas quando **não** era o build de jogo, então o executável exportado
+não tinha canal nenhum. O canal de saves é registrado nos **dois** builds
+— sem isso, salvar funcionaria em desenvolvimento e falharia em silêncio
+justamente no artefato distribuído.
+
+**O que entra num save:** cena, índice da fala, mais nome da cena, trecho
+do texto e data/hora. Os três últimos são redundantes para a execução,
+mas são o que permite ao jogador **reconhecer** a partida na lista sem
+abri-la — a lista é para gente, não para a máquina.
+
+**História que mudou:** um save aponta para um id de cena. Se o escritor
+reeditar a história e a cena sumir, a partida recomeça do início em vez
+de quebrar. Excluir um projeto na biblioteca apaga junto os saves dele.
+
+**Escopo:** o modo "Jogar" do editor também salva, usando o mesmo canal;
+como os saves são separados pelo id do projeto, partidas de histórias
+diferentes nunca se misturam.
+
+---
+
+## ADR-0026 — Ações de arquivo substituídas pela biblioteca (2026-10-04)
+
+**Decisão:** os botões "Abrir", "Salvar" e "Exportar .json" foram
+removidos do cabeçalho. "Abrir" virou "← Projetos" (volta à biblioteca),
+"Salvar" foi substituído pelo salvamento automático com indicador de
+estado, e "Exportar .json" foi **eliminado**. Ficaram duas ações de
+natureza clara: voltar aos projetos e "⤓ Gerar executável".
+
+**Contexto:** os três rótulos eram opacos para quem não programa — não
+diziam o que faziam nem para que serviam, e nada distinguia a ação que
+preserva o trabalho da que produz o jogo.
+
+**Justificativa:** o problema não era de rótulo, era de modelo. Com a
+biblioteca (ADR-0023) e o salvamento automático, duas das três ações
+deixam de ter motivo para existir — renomeá-las seria maquiar uma
+confusão que a mudança de modelo elimina. "Exportar .json" já estava
+classificado na ADR-0018 como ponte manual anterior à ADR-0017: desde que
+"Gerar executável" existe, ele só oferecia ao escritor um arquivo que ele
+não sabe o que fazer com. Quem precisar do `.json` cru ainda o obtém pelo
+arquivo de projeto na pasta da biblioteca.
+
+**Limitação assumida:** não há aviso de "alterações não salvas" ao fechar
+a janela, porque com salvamento automático ele perde sentido na maior
+parte dos casos; a janela de risco é só o intervalo de 1,2 s após a
+última tecla. Registrado como limitação conhecida.
+
+---
+
+## ADR-0027 — Controles da partida no rodapé, abaixo da caixa de diálogo (2026-10-04)
+
+**Decisão:** "Salvar partida" e "✕ Sair do jogo" saem do canto superior
+direito e passam para o rodapé do palco, **abaixo da caixa de diálogo**,
+alinhados à direita. A caixa subiu de 5% para 7% da altura do palco para
+abrir essa faixa — no preview do editor também, para que o enquadramento
+continue idêntico ao do jogo (ADR-0009).
+
+**Contexto:** no topo, os dois botões cobriam a arte justamente onde ela
+costuma ter o céu, o rosto do personagem ou o cenário — a parte da cena
+que o escritor escolheu mostrar.
+
+**Justificativa:** são controles **da partida**, não da cena. O rodapé já
+é a faixa de instrumentos do jogo (é onde fica a caixa de diálogo), e
+agrupá-los ali separa o que é história do que é ferramenta. A arte fica
+livre na metade superior, que é onde ela acontece.
+
+**Defeito corrigido junto:** `.player-exit` ainda tinha
+`position: absolute` com `top`/`right` próprios de quando era o único
+botão. Dentro da barra flex criada na ADR-0025, os dois botões ficavam
+**empilhados no mesmo ponto** — "Salvar partida" por baixo de "Sair do
+jogo". Agora o botão é um item normal da barra, e só a barra se posiciona.
+Verificado por geometria em execução: os dois retângulos não se
+intersectam, a barra fica 6 px abaixo da caixa e 12 px acima da base do
+palco.
+
+---
+
+## ADR-0028 — Cinco lotes de save, em tela própria (2026-10-04)
+
+**Decisão:** "Salvar partida" deixa de gravar direto e passa a abrir uma
+tela com **cinco lotes fixos**, numerados de 1 a 5. O jogador escolhe
+onde gravar; salvar de novo no mesmo lote substitui o anterior, mediante
+confirmação. A mesma tela (`player/SaveSlots.tsx`) serve ao "Carregar
+jogo" do menu, em modo de leitura. O id do arquivo passa a ser o próprio
+lote (`slot-N.json`), e `SaveJogo` ganhou o campo `slot`.
+
+**Contexto:** antes, cada clique em salvar criava um save novo com id
+aleatório. A lista crescia sem limite e sem ordem que o jogador
+controlasse — ele não tinha como dizer "guarda aqui" nem como voltar a um
+ponto específico com intenção.
+
+**Justificativa:** lotes numerados são a convenção do gênero e dão ao
+jogador um mapa estável: o lote 2 é sempre o lote 2, na mesma posição da
+lista, antes e depois de salvar. Isso troca uma pilha cronológica (que
+exige ler datas para se orientar) por posições que ele escolhe e lembra.
+O limite de cinco é deliberado: suficiente para guardar ramos diferentes
+da história, pequeno o bastante para caber na tela sem rolagem — o que
+foi verificado em execução no jogo empacotado.
+
+**Substituição com confirmação:** gravar por cima apaga uma partida, e o
+clique errado custaria caro. O lote ocupado pede um segundo clique, mesmo
+padrão já usado para excluir projetos na biblioteca (ADR-0023) —
+confirmação no lugar, sem diálogo separado.
+
+**Limitação assumida:** saves gravados antes desta mudança não têm lote e
+deixam de aparecer; o formato anterior não foi migrado, por ser um
+protótipo e os saves serem descartáveis.

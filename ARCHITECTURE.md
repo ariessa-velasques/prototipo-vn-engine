@@ -42,10 +42,15 @@ responsabilidades, ambas pela ponte segura do preload (`contextBridge`,
 com `contextIsolation`) — o renderer nunca acessa o disco nem executa
 processos: ele pede, o processo principal executa.
 
-- **Persistência de projetos** (ADR-0014): `projeto:salvar` /
-  `projeto:abrir` — diálogos nativos e leitura/escrita do arquivo
+- **Biblioteca de projetos** (ADR-0014, ADR-0023): `biblioteca:listar`,
+  `ler`, `gravar`, `excluir`, `importar` e a preferência de último
+  projeto — os projetos vivem em `userData/projetos` como arquivos
   `.vnproj` (JSON no formato `ProjectFile`: história + imagens
-  importadas como data URLs, autocontido e 100% local).
+  importadas como data URLs, autocontido e 100% local), gravados de
+  forma atômica.
+- **Partidas salvas** (ADR-0025): `saves:listar`, `gravar`, `excluir` em
+  `userData/saves/<id do projeto>` — único canal registrado **também** no
+  build de jogo, já que o executável exportado precisa salvar.
 - **Geração do executável do jogo** (ADR-0017): `jogo:exportar` —
   escolha da pasta de destino, gravação da história atual num arquivo
   temporário (apontado ao build pelo alias `@story` via `VN_STORY_PATH`,
@@ -68,7 +73,11 @@ Todo o restante do editor e do jogo é autocontido no renderer.
 | **@electron-toolkit/utils / preload** | Utilitários Electron | Auxiliares do template (atalhos de janela, ponte de preload segura). Mantidos por serem pequenos e padrão do ecossistema electron-vite. |
 
 O estado usa React puro (`useState` no topo, fluxo unidirecional — ADR-0002)
-e o estilo usa CSS puro (ADR-0005).
+e o estilo usa CSS puro (ADR-0005). A identidade visual — base branca com
+acentos pastéis, pares superfície/tinta com contraste WCAG AA — vive como
+tokens em `assets/base.css` e é aplicada em `assets/main.css` (ADR-0021);
+não há webfont, porque a CSP e o R3 proíbem carregar qualquer coisa da
+rede.
 
 **Nenhuma dependência de IA generativa** (R2): não há SDKs de LLM,
 chamadas de API externas ou qualquer mecanismo de geração de conteúdo —
@@ -82,19 +91,21 @@ qualquer origem externa, o que torna a propriedade verificável.
 App (App.tsx) — escolhe a raiz pelo modo de build (ADR-0010)
 │
 ├── EditorApp (ferramenta de autoria; dona do estado: Story + assets + modo)
+│   ├── ProjectLibrary ─ primeira tela sem projeto aberto (ADR-0023)
 │   ├── SceneEditor  ─ modo "Editor de cena" (R1)
 │   │   ├── BackgroundPanel ── AssetGallery (galeria genérica + importar)
 │   │   ├── CharacterPanel  (elenco da cena: três lugares do palco — ADR-0015;
 │   │   │     galeria por PERSONAGEM, expressões agrupadas — ADR-0016)
 │   │   ├── ScenePreview ── SceneStage (palco compartilhado)
 │   │   └── DialogueEditor (sequência de falas + escolha + próxima cena — ADR-0012)
+│   │         └── CampoTexto (quebra linha, limite visível — ADR-0022)
 │   ├── BranchEditor ─ modo "Ramificações" (R4; React Flow)
 │   ├── MenuEditor   ─ modo "Menu do jogo" (título + texto "Sobre"; preview do GameMenu)
 │   ├── StoryPlayer  ─ modo "Jogar" (percorre a história)
 │   └── ExportDialog ─ gerar executável: sistema operacional, destino, progresso (R3)
 │
 └── GameApp (jogo exportado; usado só no build --mode player)
-    ├── GameMenu    (menu inicial — adicional de demonstração, fora de R1–R4)
+    ├── GameMenu    (menu inicial, Continuar/Carregar — adicional, fora de R1–R4)
     └── StoryPlayer ── SceneStage
 ```
 
@@ -118,6 +129,8 @@ Princípios:
   jogo nunca divergem porque leem a mesma fonte.
 - **Palco único (ADR-0009):** `SceneStage` renderiza a cena tanto no
   preview do editor quanto no jogo — fidelidade WYSIWYG sem duplicação.
+  A seta de avanço do modo de jogo vive dentro da caixa de diálogo do
+  próprio palco, sob a prop `advanceHint` (ADR-0020).
 - **Player desacoplado da edição (ADR-0009):** `StoryPlayer` recebe a
   `Story` pronta e apenas a percorre; é isso que permite empacotar o jogo
   sem o editor.
@@ -126,30 +139,32 @@ Princípios:
 
 | Requisito | Onde está implementado |
 | --- | --- |
-| **R1 — Edição visual direta** | Modo "Editor de cena": `src/renderer/src/components/SceneEditor.tsx` (layout), com seleção de fundo em `BackgroundPanel.tsx` (sobre `AssetGallery.tsx`), seleção de personagem em `CharacterPanel.tsx`, a sequência de falas em `DialogueEditor.tsx` (texto por formulário) e o resultado em tempo real em `ScenePreview.tsx`/`SceneStage.tsx`. Não existe nenhum campo de código ou script na interface. *Elenco múltiplo por lugar do palco, expressões por fala e importação de imagens são extensões posteriores de R1 — ver seção seguinte.* |
+| **R1 — Edição visual direta** | Modo "Editor de cena": `src/renderer/src/components/SceneEditor.tsx` (layout), com seleção de fundo em `BackgroundPanel.tsx` (sobre `AssetGallery.tsx`, que também importa imagens do próprio escritor — ADR-0004), elenco por lugar do palco em `CharacterPanel.tsx` (ADR-0015) com os sprites agrupados por personagem em `characters.ts` (convenção `identidade_expressao`, ADR-0016), a sequência de falas em `DialogueEditor.tsx` (falante e expressão escolhidos em seletores; texto por formulário) e o resultado em tempo real em `ScenePreview.tsx`/`SceneStage.tsx` (a fala selecionada define o texto e a expressão exibidos). Não existe nenhum campo de código ou script na interface. |
 | **R2 — Controle autoral** | Propriedade transversal, verificável por ausência: os únicos pontos de entrada de texto narrativo são `DialogueEditor.tsx` (falas, pergunta e opções de escolha; falante e expressão são seleção, não geração), o título da cena (`SceneEditor.tsx`) e o título/texto "Sobre" do jogo (`MenuEditor.tsx`) — todos digitação manual. Não há dependência nem chamada de IA no projeto (ver tabela de dependências); a CSP (`src/renderer/index.html`) bloqueia qualquer origem externa. |
-| **R3 — Execução desktop** | `src/main/index.ts` cria a janela nativa (mesmo processo principal para editor e jogo). Exportação como executável **pela própria interface**: `components/ExportDialog.tsx` (escolha do sistema operacional e da pasta, progresso ao vivo) sobre o IPC `jogo:exportar` em `src/main/index.ts`, que roda o build dedicado do jogo (`App.tsx` + `GameApp.tsx` + história pelo alias `@story` em `electron.vite.config.ts`) e o electron-builder — ADR-0017. Verificado: o artefato roda noutra máquina sem a engine, carregando de `file://` dentro do próprio `app.asar`, e não contém as telas de edição (ADR-0010). O modo "Jogar" do editor e o jogo exportado usam o mesmo `player/StoryPlayer.tsx`. *A ação de gerar o executável pela interface (ADR-0017) é um refinamento posterior: o requisito básico já era atendido pelo build de linha de comando (ADR-0010). Persistência de projetos e importação de imagens não derivam de R3 — ver seção seguinte.* |
+| **R3 — Execução desktop** | `src/main/index.ts` cria a janela nativa (mesmo processo principal para editor e jogo). Exportação como executável **pela própria interface**: `components/ExportDialog.tsx` (escolha do sistema operacional e da pasta, progresso ao vivo) sobre o IPC `jogo:exportar` em `src/main/index.ts`, que roda o build dedicado do jogo (`App.tsx` + `GameApp.tsx` + história pelo alias `@story` em `electron.vite.config.ts`) e o electron-builder — ADR-0017. Verificado: o artefato roda noutra máquina sem a engine, carregando de `file://` dentro do próprio `app.asar`, e não contém as telas de edição (ADR-0010). O modo "Jogar" do editor e o jogo exportado usam o mesmo `player/StoryPlayer.tsx`. Importação de imagens 100% local como data URLs (`AssetGallery.tsx`). *Persistência de projetos não deriva de R3 — ver seção seguinte.* |
 | **R4 — Edição visual de ramificações** | Modelo de dados em `types.ts` (`DialogueChoice` com `ChoiceOption[]`, `Scene.nextSceneId`, `Scene.graphPosition` — ADR-0012). Criação/edição da escolha e das opções (com destino escolhido ou criado na hora) em `DialogueEditor.tsx`. Modo "Ramificações": `BranchEditor.tsx` (grafo React Flow — cada `Scene` é um nó; aresta rotulada por opção de escolha, aresta tracejada para `nextSceneId`; conectar por arrasto, duplo clique abre a cena). No jogo, a escolha vira botões em `player/StoryPlayer.tsx`. |
 
 ## Funcionalidades adicionadas além dos requisitos básicos
 
-A tabela acima cobre apenas o que deriva dos requisitos do mapeamento
-sistemático, na forma mínima descrita no artigo. As funcionalidades a
-seguir foram **adicionadas depois** da implementação básica de R1–R4 e
-**não derivam de nenhum requisito** — surgiram da necessidade de
-demonstrar e usar a ferramenta de forma realista. Ficam deliberadamente
-fora da tabela de rastreabilidade para não inflar a evidência de
-atendimento aos requisitos (ADR-0018).
+A tabela acima cobre o que deriva dos requisitos do mapeamento
+sistemático. Duas funcionalidades foram **adicionadas depois** da
+implementação básica de R1–R4 e **não derivam de nenhum requisito**:
+surgiram da necessidade de demonstrar e usar a ferramenta de forma
+realista. Ficam deliberadamente fora da tabela de rastreabilidade para
+não inflar a evidência de atendimento aos requisitos (ADR-0018).
 
 | Funcionalidade | Onde está | Relação com R1–R4 | ADR |
 | --- | --- | --- | --- |
 | Menu inicial do jogo e editor de menu | `player/GameMenu.tsx`, `components/MenuEditor.tsx`, campos `title`/`about` em `types.ts` | Nenhuma; adicional de demonstração. | ADR-0011, ADR-0013 |
-| Importação de imagens do escritor | `AssetGallery.tsx` (leitura como data URL), `CharacterPanel.tsx` (importação múltipla de sprites) | Extensão de R1; o princípio "100% local" é coerente com R3. | ADR-0004, ADR-0014 |
-| Persistência de projetos (`.vnproj`) | IPC `projeto:salvar`/`projeto:abrir` em `src/main/index.ts`, ponte em `src/preload/index.ts`, tipo `ProjectFile` em `types.ts` | Nenhuma; o mapeamento não trata de salvar/abrir. | ADR-0014 |
-| Múltiplos personagens por cena | `Scene.characters = {esquerda, centro, direita}` em `types.ts`; `CharacterPanel.tsx`; `SceneStage.tsx` | Extensão de R1 (requisito fala em *o* personagem). | ADR-0015 |
-| Expressões por fala | `characters.ts` (convenção `identidade_expressao`, agrupamento); `DialogueLine.speakerId`/`expression` em `types.ts`; seletores em `DialogueEditor.tsx` | Extensão de R1. | ADR-0016 |
-| Geração do executável pela interface | `components/ExportDialog.tsx`; IPC `jogo:exportar` em `src/main/index.ts`; alias `@story` em `electron.vite.config.ts` | Refinamento posterior de R3 (o básico era o build por linha de comando, ADR-0010). | ADR-0017 |
-| Exportar .json | `EditorApp.tsx` | Ponte manual anterior à ADR-0017; mantida como apoio. | ADR-0010 |
+| Imagem de fundo do menu | `MenuEditor.tsx` (envio), `GameMenu.tsx` (superfície de leitura), `Story.menuBackground` | Nenhuma; extensão do menu, que já é adicional. | ADR-0024 |
+| Persistência de projetos (`.vnproj`) | Tipo `ProjectFile` em `types.ts`, gravação atômica no processo principal | Nenhuma; o mapeamento não trata de salvar/abrir. Respeita R3 por ser 100% local. | ADR-0014 |
+| Biblioteca de projetos e salvamento automático | `components/ProjectLibrary.tsx`, IPC `biblioteca:*` em `src/main/index.ts`, ponte em `src/preload/index.ts` | Nenhuma; é o que permite ao escritor voltar ao próprio trabalho. Respeita R3 por ser 100% local. | ADR-0023, ADR-0026 |
+| Partidas salvas no jogo | IPC `saves:*` em `src/main/index.ts` (registrado também no build de jogo), `player/SaveSlots.tsx` (os cinco lotes, tela compartilhada entre salvar e carregar), `StoryPlayer.tsx` (salvar), `GameMenu.tsx` (Continuar / Carregar jogo) | Nenhuma; o mapeamento não trata de saves. Respeita R3 por ser 100% local. | ADR-0025, ADR-0028 |
+
+Importação de imagens do escritor (ADR-0004), múltiplos personagens por
+cena (ADR-0015), expressões por fala (ADR-0016) e geração do executável
+pela interface (ADR-0017) são parte do atendimento básico a R1 e R3 e
+constam na tabela de rastreabilidade.
 
 ## Limites conhecidos desta etapa
 
