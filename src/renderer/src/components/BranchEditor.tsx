@@ -81,7 +81,7 @@ export function BranchEditor({
             source: scene.id,
             target: option.targetSceneId,
             label: option.text,
-            markerEnd: { type: MarkerType.ArrowClosed },
+            markerEnd: { type: MarkerType.ArrowClosed, color: '#5b46a8' },
             className: option.id === selectedEdgeId ? 'story-edge--selected' : ''
           })
         }
@@ -92,9 +92,9 @@ export function BranchEditor({
           id,
           source: scene.id,
           target: scene.nextSceneId,
-          markerEnd: { type: MarkerType.ArrowClosed },
+          markerEnd: { type: MarkerType.ArrowClosed, color: '#8c837c' },
           style: { strokeDasharray: '6 4' },
-          className: id === selectedEdgeId ? 'story-edge--selected' : ''
+          className: `story-edge--auto ${id === selectedEdgeId ? 'story-edge--selected' : ''}`
         })
       }
     }
@@ -268,7 +268,7 @@ export function BranchEditor({
         <ReactFlow
           nodes={nodes}
           edges={edges}
-          colorMode="dark"
+          colorMode="light"
           fitView={story.scenes.length > 1}
           onNodesChange={handleNodesChange}
           onConnect={handleConnect}

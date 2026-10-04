@@ -10,6 +10,8 @@ interface SceneStageProps {
   speakerName?: string
   /** Texto exibido na caixa de diálogo (fala ou pergunta da escolha). */
   dialogueText?: string
+  /** Mostra a seta de "há mais adiante" no canto da caixa (ADR-0020). */
+  advanceHint?: boolean
   /** Conteúdo extra sobreposto ao palco (ex.: botões de escolha no jogo). */
   children?: ReactNode
 }
@@ -32,6 +34,7 @@ export function SceneStage({
   characters,
   speakerName = '',
   dialogueText = '',
+  advanceHint = false,
   children
 }: SceneStageProps): JSX.Element {
   const hasDialogue = speakerName.trim() !== '' || dialogueText.trim() !== ''
@@ -62,6 +65,22 @@ export function SceneStage({
           )}
           {dialogueText.trim() !== '' && (
             <p className="dialogue-box-text">{dialogueText}</p>
+          )}
+          {/* Seta de avanço: convenção do gênero para "clique para continuar".
+              Decorativa — o avanço é por clique em qualquer lugar (ADR-0020). */}
+          {advanceHint && (
+            <span className="dialogue-advance" aria-hidden="true">
+              <svg viewBox="0 0 12 8" width="12" height="8" focusable="false">
+                <path
+                  d="M1 1.5 L6 6.5 L11 1.5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
           )}
         </div>
       )}

@@ -1,19 +1,73 @@
-/* Tokens de cor e reset básico da interface do editor. */
+/*
+ * Tokens de cor, tipografia e reset da interface (ADR-0021).
+ *
+ * Base branca com acentos pastéis. Regra que organiza a paleta: os tons
+ * claros são SEMPRE superfície, borda ou destaque; o texto usa a "tinta"
+ * escura do mesmo matiz. Os pares abaixo trazem a razão de contraste
+ * medida sobre branco — todos passam em WCAG AA (4,5:1), exigência do
+ * estudo de acessibilidade com escritores não-programadores.
+ */
 :root {
-  --bg-app: #16151d;
-  --bg-panel: #201f2b;
-  --bg-panel-soft: #2a2938;
-  --bg-input: #16151d;
+  /* Neutros — a base branca */
+  --bg-app: #f6f4f1;
+  --bg-panel: #ffffff;
+  --bg-panel-soft: #faf8f5;
+  --bg-input: #ffffff;
 
-  --border: #38364a;
-  --border-strong: #4a4862;
+  --border: #e8e2db;
+  --border-strong: #d2c9c0;
 
-  --text-1: rgba(245, 243, 255, 0.92);
-  --text-2: rgba(225, 222, 245, 0.62);
-  --text-3: rgba(225, 222, 245, 0.4);
+  --text-1: #2a2622; /* 14,2:1 */
+  --text-2: #5c5450; /* 7,3:1  */
+  --text-3: #7a716b; /* 4,8:1  */
+  --text-disabled: #a79e97; /* só em controles inativos */
 
-  --accent: #8a76d6;
-  --accent-soft: rgba(138, 118, 214, 0.18);
+  /* Acento principal — lavanda */
+  --accent: #5b46a8; /* 7,2:1 */
+  --accent-strong: #42317d;
+  --accent-soft: #ede7fb;
+  --accent-border: #d9cdf6;
+
+  /* Acentos pastéis: superfície + tinta */
+  --rosa: #fbe7ef;
+  --rosa-ink: #b03e6b; /* 5,6:1 */
+  --menta: #e3f4ec;
+  --menta-ink: #2f7a5a; /* 5,2:1 */
+  --pessego: #fdeee3;
+  --pessego-ink: #a85b28; /* 5,0:1 */
+  --azul: #e4effa;
+  --azul-ink: #2c6394; /* 6,3:1 */
+
+  /* Estados */
+  --sucesso: var(--menta);
+  --sucesso-ink: var(--menta-ink);
+  --perigo: #fce8ea;
+  --perigo-border: #f3cdd2;
+  --perigo-ink: #b23a4e; /* 5,9:1 */
+
+  /* Foco: borda sólida + halo, nunca só a cor */
+  --foco-halo: 0 0 0 4px rgba(91, 70, 168, 0.18);
+
+  /* Raios e sombras */
+  --raio-campo: 9px;
+  --raio-cartao: 12px;
+  --raio-painel: 16px;
+  --sombra-sm: 0 1px 2px rgba(42, 38, 34, 0.05);
+  --sombra-md: 0 8px 24px rgba(42, 38, 34, 0.08);
+  --sombra-lg: 0 16px 48px rgba(42, 38, 34, 0.12);
+
+  /*
+   * Tipografia: pilhas locais do sistema, sem webfont.
+   * A engine não carrega nada da rede (R3) e a CSP bloqueia origens
+   * externas — por isso o display é um serifado do sistema, e não uma
+   * fonte do Google Fonts (ADR-0021).
+   */
+  --fonte-ui:
+    'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Ubuntu, Cantarell,
+    'Helvetica Neue', sans-serif;
+  --fonte-display:
+    'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
+  --fonte-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
 }
 
 *,
@@ -32,10 +86,10 @@ select {
 }
 
 /* As opções do dropdown são pintadas pelo sistema: sem cores explícitas
-   elas caem no preto padrão, ilegível sobre o tema escuro. */
+   elas podem cair no esquema escuro do sistema operacional. */
 option {
   color: var(--text-1);
-  background: var(--bg-panel-soft);
+  background: var(--bg-panel);
 }
 
 body {
@@ -43,16 +97,7 @@ body {
   color: var(--text-1);
   background: var(--bg-app);
   line-height: 1.5;
-  font-family:
-    Inter,
-    -apple-system,
-    BlinkMacSystemFont,
-    'Segoe UI',
-    Roboto,
-    Ubuntu,
-    Cantarell,
-    'Helvetica Neue',
-    sans-serif;
+  font-family: var(--fonte-ui);
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -62,4 +107,15 @@ body {
 input,
 textarea {
   user-select: text;
+}
+
+/* Foco visível em todo controle, em qualquer tela. */
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  box-shadow: var(--foco-halo);
 }
