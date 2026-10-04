@@ -150,7 +150,13 @@ export interface Story {
  * único, autocontido e 100% local (R3).
  */
 export interface ProjectFile {
-  version: 2
+  version: 3
+  /**
+   * Identidade estável do projeto: não muda quando o escritor renomeia a
+   * história, e é a chave da biblioteca (ADR-0023) e dos saves do jogo
+   * (ADR-0025).
+   */
+  id: string
   story: Story
   importedBackgrounds: ImageAsset[]
   /**
@@ -167,7 +173,8 @@ export function isProjectFile(value: unknown): value is ProjectFile {
   const p = value as Record<string, unknown>
   const story = p['story'] as Record<string, unknown> | undefined
   return (
-    p['version'] === 2 &&
+    p['version'] === 3 &&
+    typeof p['id'] === 'string' &&
     typeof story === 'object' &&
     story !== null &&
     Array.isArray(story['scenes']) &&
@@ -216,5 +223,23 @@ export function lineToChoice(line: DialogueLine): DialogueChoice {
     type: 'choice',
     text: line.text,
     options: [createOption()]
+  }
+}
+
+/** Cria um projeto vazio com uma primeira cena, pronto para a biblioteca. */
+export function createProject(nome: string): ProjectFile {
+  const primeira = createScene({ x: 80, y: 120 })
+  return {
+    version: 3,
+    id: crypto.randomUUID(),
+    story: {
+      title: nome,
+      about: '',
+      menuBackground: null,
+      startSceneId: primeira.id,
+      scenes: [primeira]
+    },
+    importedBackgrounds: [],
+    importedCharacters: []
   }
 }

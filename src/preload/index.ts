@@ -3,31 +3,93 @@ import { electronAPI } from '@electron-toolkit/preload'
 
 /**
  * Ponte segura entre o renderer e o processo principal (contextIsolation).
- * A interface nunca toca o disco diretamente: salvar/abrir projeto passa
- * por aqui e é resolvido pelo processo principal (ADR-0014).
+ * A interface nunca toca o disco nem executa processos: pede por aqui e o
+ * processo principal resolve (ADR-0014).
  */
 const api = {
-  /** Abre o diálogo nativo de salvar e grava o projeto. */
-  salvarProjeto: (conteudo: string): Promise<SalvarResultado> =>
-    ipcRenderer.invoke('projeto:salvar', conteudo),
-  /** Abre o diálogo nativo de abrir e devolve o conteúdo do projeto. */
-  abrirProjeto: (): Promise<AbrirResultado> => ipcRenderer.invoke('projeto:abrir'),
+  /** Biblioteca de projetos (ADR-0023) — só na ferramenta de autoria. */
+  biblioteca: {
+    listar: (): Promise<ListarProjetosResultado> => ipcRenderer.invoke('biblioteca:listar'),
+    ler: (id: string): Promise<LerResultado> => ipcRenderer.invoke('biblioteca:ler', id),
+    gravar: (id: string, conteudo: string): Promise<GravarResultado> =>
+      ipcRenderer.invoke('biblioteca:gravar', id, conteudo),
+    excluir: (id: string): Promise<SimplesResultado> =>
+      ipcRenderer.invoke('biblioteca:excluir', id),
+    importar: (): Promise<ImportarResultado> => ipcRenderer.invoke('biblioteca:importar'),
+    ultimoAberto: (): Promise<{ ok: boolean; id: string | null }> =>
+      ipcRenderer.invoke('biblioteca:ultimoAberto'),
+    definirUltimo: (id: string | null): Promise<SimplesResultado> =>
+      ipcRenderer.invoke('biblioteca:definirUltimo', id)
+  },
 
-  /** R3: informa se a geração de executável está disponível (ADR-0017). */
+  /** Saves do jogo (ADR-0025) — existe também no executável exportado. */
+  saves: {
+    listar: (storyId: string): Promise<ListarSavesResultado> =>
+      ipcRenderer.invoke('saves:listar', storyId),
+    gravar: (storyId: string, save: SaveJogo): Promise<{ ok: boolean; id?: string }> =>
+      ipcRenderer.invoke('saves:gravar', storyId, save),
+    excluir: (storyId: string, saveId: string): Promise<SimplesResultado> =>
+      ipcRenderer.invoke('saves:excluir', storyId, saveId)
+  },
+
+  /** R3: geração do executável do jogo (ADR-0017). */
   exportarDisponivel: (): Promise<{ ok: boolean; motivo?: string }> =>
     ipcRenderer.invoke('jogo:exportar-disponivel'),
-  /** R3: gera o executável do jogo para o sistema escolhido. */
   exportarJogo: (alvo: ExportTarget, conteudo: string): Promise<ExportarResultado> =>
     ipcRenderer.invoke('jogo:exportar', alvo, conteudo),
-  /** Assina o progresso do build; devolve a função para cancelar a assinatura. */
   aoProgredirExport: (callback: (linha: string) => void): (() => void) => {
     const handler = (_event: unknown, linha: string): void => callback(linha)
     ipcRenderer.on('jogo:exportar-progresso', handler)
     return () => ipcRenderer.removeListener('jogo:exportar-progresso', handler)
   },
-  /** Abre a pasta do executável gerado no gerenciador de arquivos. */
   abrirPasta: (caminho: string): Promise<void> =>
     ipcRenderer.invoke('jogo:abrir-pasta', caminho)
+}
+
+export interface ProjetoResumo {
+  id: string
+  nome: string
+  cenas: number
+  atualizadoEm: string
+}
+
+/** Um ponto salvo da partida (ADR-0025), num dos lotes fixos (ADR-0028). */
+export interface SaveJogo {
+  id: string
+  /** Lote de 1 a 5; salvar no mesmo lote substitui a partida anterior. */
+  slot: number
+  sceneId: string
+  entryIndex: number
+  /** Para o jogador reconhecer o save sem abrir. */
+  cena: string
+  trecho: string
+  salvoEm: string
+}
+
+export interface SimplesResultado {
+  ok: boolean
+  error?: string
+}
+
+export interface ListarProjetosResultado extends SimplesResultado {
+  projetos?: ProjetoResumo[]
+}
+
+export interface ListarSavesResultado extends SimplesResultado {
+  saves?: SaveJogo[]
+}
+
+export interface LerResultado extends SimplesResultado {
+  conteudo?: string
+}
+
+export interface GravarResultado extends SimplesResultado {
+  salvoEm?: string
+}
+
+export interface ImportarResultado extends SimplesResultado {
+  id?: string
+  canceled?: boolean
 }
 
 export type ExportTarget = 'windows' | 'linux' | 'mac'
@@ -35,21 +97,6 @@ export type ExportTarget = 'windows' | 'linux' | 'mac'
 export interface ExportarResultado {
   ok: boolean
   path?: string
-  canceled?: boolean
-  error?: string
-}
-
-export interface SalvarResultado {
-  ok: boolean
-  path?: string
-  canceled?: boolean
-  error?: string
-}
-
-export interface AbrirResultado {
-  ok: boolean
-  path?: string
-  conteudo?: string
   canceled?: boolean
   error?: string
 }

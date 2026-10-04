@@ -1,6 +1,7 @@
 import { app, shell, dialog, ipcMain, BrowserWindow } from 'electron'
-import { readFile, writeFile, mkdtemp } from 'fs/promises'
+import { readFile, writeFile, mkdtemp, mkdir, readdir, rename, rm, stat } from 'fs/promises'
 import { existsSync } from 'fs'
+import { randomUUID } from 'crypto'
 import { spawn } from 'child_process'
 import { tmpdir } from 'os'
 import { join } from 'path'
@@ -11,38 +12,189 @@ const PROJECT_FILTERS = [
   { name: 'Projeto de Visual Novel', extensions: ['vnproj', 'json'] }
 ]
 
+/** Pasta dos projetos da biblioteca, dentro dos dados do aplicativo. */
+function pastaProjetos(): string {
+  return join(app.getPath('userData'), 'projetos')
+}
+
+/** Pasta dos saves de uma história (uma por projeto, nunca se misturam). */
+function pastaSaves(storyId: string): string {
+  return join(app.getPath('userData'), 'saves', sanitizarId(storyId))
+}
+
+/** Arquivo de preferências (último projeto aberto). */
+function arquivoPreferencias(): string {
+  return join(app.getPath('userData'), 'preferencias.json')
+}
+
+/** Ids vêm do renderer: nunca deixe um id virar travessia de diretório. */
+function sanitizarId(id: string): string {
+  return id.replace(/[^A-Za-z0-9_-]/g, '')
+}
+
+/** Grava primeiro num temporário e renomeia: um salvamento interrompido
+ *  não deixa o projeto do escritor pela metade. */
+async function gravarAtomico(caminho: string, conteudo: string): Promise<void> {
+  const temporario = `${caminho}.tmp`
+  await writeFile(temporario, conteudo, 'utf-8')
+  await rename(temporario, caminho)
+}
+
 /**
- * Persistência de projetos (ADR-0014): o renderer não acessa disco — ele
- * envia/recebe o conteúdo do projeto por IPC, e o processo principal cuida
- * dos diálogos nativos de salvar/abrir e da leitura/escrita do arquivo.
- * Tudo local (R3): nenhum dado sai da máquina do escritor.
+ * Biblioteca de projetos (ADR-0023): os projetos vivem numa pasta
+ * gerenciada pelo aplicativo, e o escritor nunca precisa escolher caminho
+ * nem lembrar onde salvou. Tudo local, sem rede (R3); o renderer não toca
+ * o disco, pede por aqui (ADR-0014).
  */
-function registerProjectIpc(): void {
-  ipcMain.handle('projeto:salvar', async (_event, conteudo: string) => {
-    const { canceled, filePath } = await dialog.showSaveDialog({
-      title: 'Salvar projeto',
-      defaultPath: 'minha-visual-novel.vnproj',
-      filters: PROJECT_FILTERS
-    })
-    if (canceled || !filePath) return { ok: false, canceled: true }
+function registerBibliotecaIpc(): void {
+  ipcMain.handle('biblioteca:listar', async () => {
     try {
-      await writeFile(filePath, conteudo, 'utf-8')
-      return { ok: true, path: filePath }
+      const pasta = pastaProjetos()
+      await mkdir(pasta, { recursive: true })
+      const arquivos = (await readdir(pasta)).filter((f) => f.endsWith('.vnproj'))
+      const projetos: { id: string; nome: string; cenas: number; atualizadoEm: string }[] = []
+      for (const arquivo of arquivos) {
+        const caminho = join(pasta, arquivo)
+        try {
+          const dados = JSON.parse(await readFile(caminho, 'utf-8'))
+          const info = await stat(caminho)
+          projetos.push({
+            id: arquivo.replace(/\.vnproj$/, ''),
+            nome: String(dados?.story?.title ?? 'Projeto sem nome'),
+            cenas: Array.isArray(dados?.story?.scenes) ? dados.story.scenes.length : 0,
+            atualizadoEm: info.mtime.toISOString()
+          })
+        } catch {
+          // Um arquivo ilegível não pode derrubar a listagem inteira.
+        }
+      }
+      projetos.sort((a, b) => b.atualizadoEm.localeCompare(a.atualizadoEm))
+      return { ok: true, projetos }
     } catch (error) {
       return { ok: false, error: String(error) }
     }
   })
 
-  ipcMain.handle('projeto:abrir', async () => {
-    const { canceled, filePaths } = await dialog.showOpenDialog({
-      title: 'Abrir projeto',
+  ipcMain.handle('biblioteca:ler', async (_e, id: string) => {
+    try {
+      const conteudo = await readFile(join(pastaProjetos(), `${sanitizarId(id)}.vnproj`), 'utf-8')
+      return { ok: true, conteudo }
+    } catch (error) {
+      return { ok: false, error: String(error) }
+    }
+  })
+
+  ipcMain.handle('biblioteca:gravar', async (_e, id: string, conteudo: string) => {
+    try {
+      await mkdir(pastaProjetos(), { recursive: true })
+      await gravarAtomico(join(pastaProjetos(), `${sanitizarId(id)}.vnproj`), conteudo)
+      return { ok: true, salvoEm: new Date().toISOString() }
+    } catch (error) {
+      return { ok: false, error: String(error) }
+    }
+  })
+
+  ipcMain.handle('biblioteca:excluir', async (_e, id: string) => {
+    try {
+      await rm(join(pastaProjetos(), `${sanitizarId(id)}.vnproj`), { force: true })
+      await rm(pastaSaves(id), { recursive: true, force: true })
+      return { ok: true }
+    } catch (error) {
+      return { ok: false, error: String(error) }
+    }
+  })
+
+  // Importar um .vnproj de fora: copia para a biblioteca com id próprio,
+  // em vez de abrir um arquivo solto que o escritor teria de rastrear.
+  ipcMain.handle('biblioteca:importar', async () => {
+    const escolha = await dialog.showOpenDialog({
+      title: 'Importar projeto',
       properties: ['openFile'],
       filters: PROJECT_FILTERS
     })
-    if (canceled || filePaths.length === 0) return { ok: false, canceled: true }
+    if (escolha.canceled || escolha.filePaths.length === 0) return { ok: false, canceled: true }
     try {
-      const conteudo = await readFile(filePaths[0], 'utf-8')
-      return { ok: true, path: filePaths[0], conteudo }
+      const bruto = await readFile(escolha.filePaths[0], 'utf-8')
+      const dados = JSON.parse(bruto)
+      if (!dados?.story || !Array.isArray(dados.story.scenes)) {
+        return { ok: false, error: 'O arquivo escolhido não é um projeto válido.' }
+      }
+      const id = randomUUID()
+      dados.id = id
+      await mkdir(pastaProjetos(), { recursive: true })
+      await gravarAtomico(
+        join(pastaProjetos(), `${id}.vnproj`),
+        JSON.stringify(dados, null, 2)
+      )
+      return { ok: true, id }
+    } catch (error) {
+      return { ok: false, error: String(error) }
+    }
+  })
+
+  ipcMain.handle('biblioteca:ultimoAberto', async () => {
+    try {
+      const dados = JSON.parse(await readFile(arquivoPreferencias(), 'utf-8'))
+      return { ok: true, id: typeof dados?.ultimoProjeto === 'string' ? dados.ultimoProjeto : null }
+    } catch {
+      return { ok: true, id: null }
+    }
+  })
+
+  ipcMain.handle('biblioteca:definirUltimo', async (_e, id: string | null) => {
+    try {
+      await gravarAtomico(arquivoPreferencias(), JSON.stringify({ ultimoProjeto: id }, null, 2))
+      return { ok: true }
+    } catch (error) {
+      return { ok: false, error: String(error) }
+    }
+  })
+}
+
+/**
+ * Saves do jogo (ADR-0025). Registrado TAMBÉM no build de jogo — o
+ * executável exportado não tem nenhum outro canal IPC, e sem este o
+ * salvamento funcionaria só em desenvolvimento. Os saves ficam em
+ * `userData/saves/<id da história>`, local e sem rede (R3).
+ */
+function registerSavesIpc(): void {
+  ipcMain.handle('saves:listar', async (_e, storyId: string) => {
+    try {
+      const pasta = pastaSaves(storyId)
+      await mkdir(pasta, { recursive: true })
+      const arquivos = (await readdir(pasta)).filter((f) => f.endsWith('.json'))
+      const saves: Record<string, unknown>[] = []
+      for (const arquivo of arquivos) {
+        try {
+          saves.push(JSON.parse(await readFile(join(pasta, arquivo), 'utf-8')))
+        } catch {
+          // Save corrompido é ignorado, não derruba a lista.
+        }
+      }
+      saves.sort((a, b) => String(b['salvoEm']).localeCompare(String(a['salvoEm'])))
+      return { ok: true, saves }
+    } catch (error) {
+      return { ok: false, error: String(error) }
+    }
+  })
+
+  ipcMain.handle('saves:gravar', async (_e, storyId: string, save: unknown) => {
+    try {
+      const dados = save as { id?: string }
+      const id = sanitizarId(String(dados?.id ?? randomUUID()))
+      const pasta = pastaSaves(storyId)
+      await mkdir(pasta, { recursive: true })
+      await gravarAtomico(join(pasta, `${id}.json`), JSON.stringify(save, null, 2))
+      return { ok: true, id }
+    } catch (error) {
+      return { ok: false, error: String(error) }
+    }
+  })
+
+  ipcMain.handle('saves:excluir', async (_e, storyId: string, saveId: string) => {
+    try {
+      await rm(join(pastaSaves(storyId), `${sanitizarId(saveId)}.json`), { force: true })
+      return { ok: true }
     } catch (error) {
       return { ok: false, error: String(error) }
     }
@@ -257,8 +409,11 @@ app.whenReady().then(() => {
 
   // O jogo exportado não salva nem abre projetos — o IPC de persistência
   // existe só na ferramenta de autoria.
+  // O jogo exportado só precisa dos saves; biblioteca e exportação são
+  // da ferramenta de autoria.
+  registerSavesIpc()
   if (!isPlayerBuild) {
-    registerProjectIpc()
+    registerBibliotecaIpc()
     registerExportIpc()
   }
 
