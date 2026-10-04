@@ -2,6 +2,15 @@ import type { JSX } from 'react'
 import type { CharacterDefinition, DialogueChoice, DialogueEntry, Scene } from '../types'
 import { createLine, createOption, lineToChoice } from '../types'
 import { findCharacter } from '../characters'
+import { CampoTexto } from './CampoTexto'
+
+/**
+ * Limites de escrita, medidos pelo que cabe na caixa de diálogo do jogo
+ * sem rolagem (ADR-0022).
+ */
+export const LIMITE_FALA = 280
+export const LIMITE_PERGUNTA = 160
+export const LIMITE_OPCAO = 80
 
 const NEW_SCENE_VALUE = '__nova__'
 
@@ -104,23 +113,25 @@ export function DialogueEditor({
             ✕
           </button>
         </div>
-        <input
-          type="text"
+        <CampoTexto
           className="choice-question"
           value={entry.text}
           placeholder="Pergunta ou gancho (ex.: O que fazer agora?)"
-          maxLength={200}
-          onChange={(e) => patchEntry(entry.id, { text: e.target.value })}
+          ariaLabel="Pergunta da escolha"
+          limite={LIMITE_PERGUNTA}
+          linhasMax={3}
+          onChange={(valor) => patchEntry(entry.id, { text: valor })}
         />
         <ul className="option-list">
           {entry.options.map((option) => (
             <li key={option.id} className="option-row">
-              <input
-                type="text"
+              <CampoTexto
+                className="option-text"
                 value={option.text}
-                maxLength={80}
-                aria-label="Texto da opção"
-                onChange={(e) => patchOption(option.id, { text: e.target.value })}
+                ariaLabel="Texto da opção"
+                limite={LIMITE_OPCAO}
+                multilinha={false}
+                onChange={(valor) => patchOption(option.id, { text: valor })}
               />
               <span className="option-arrow">→</span>
               <select
@@ -238,13 +249,14 @@ export function DialogueEditor({
                   </select>
                 )
               })()}
-              <input
-                type="text"
+              <CampoTexto
                 className="entry-text"
                 value={entry.text}
                 placeholder="Texto da fala…"
-                maxLength={400}
-                onChange={(e) => patchEntry(entry.id, { text: e.target.value })}
+                ariaLabel="Texto da fala"
+                limite={LIMITE_FALA}
+                linhasMax={4}
+                onChange={(valor) => patchEntry(entry.id, { text: valor })}
               />
               <button
                 type="button"
