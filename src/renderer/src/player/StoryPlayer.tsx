@@ -1,9 +1,19 @@
-import { useState, type JSX } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type JSX } from 'react'
 import type { SaveJogo } from '../../../preload'
 import type { CharacterDefinition, ImageAsset, Story } from '../types'
 import { findCharacter, resolveStageCharacters } from '../characters'
 import { SceneStage } from '../components/SceneStage'
 import { SaveSlots, idDoSlot } from './SaveSlots'
+
+/** ADR-0032: tamanhos de fonte do jogo, como multiplicador do tamanho base. */
+const ESCALAS_FONTE = [1, 1.2, 1.4, 1.65]
+const CHAVE_FONTE = 'vn-jogo-tamanho-fonte'
+
+/** Lê a preferência guardada; qualquer valor estranho volta ao padrão. */
+function lerNivelFonte(): number {
+  const n = Number(window.localStorage?.getItem(CHAVE_FONTE))
+  return Number.isInteger(n) && n >= 0 && n < ESCALAS_FONTE.length ? n : 0
+}
 
 interface StoryPlayerProps {
   story: Story
@@ -34,6 +44,9 @@ interface StoryPlayerProps {
  * escolha (R4) mostra as opções como botões — escolher navega para a cena
  * de destino, do início da sequência dela. Ao terminar a sequência sem
  * escolha, segue para `nextSceneId`; sem próxima cena, fim da história.
+ *
+ * Espaço e Enter também avançam (ADR-0030); "← Voltar" refaz o caminho
+ * percorrido, inclusive para antes de uma escolha (ADR-0030).
  */
 export function StoryPlayer({
   story,
@@ -57,6 +70,18 @@ export function StoryPlayer({
   const [avisoSave, setAvisoSave] = useState('')
   const [escolhendoSlot, setEscolhendoSlot] = useState(false)
   const [saves, setSaves] = useState<SaveJogo[]>([])
+  // ADR-0032: tamanho da fonte escolhido pelo jogador, lembrado entre
+  // partidas (localStorage, local à máquina — R3).
+  const [nivelFonte, setNivelFonte] = useState(lerNivelFonte)
+
+  function mudarFonte(delta: number): void {
+    const novo = Math.min(ESCALAS_FONTE.length - 1, Math.max(0, nivelFonte + delta))
+    setNivelFonte(novo)
+    window.localStorage?.setItem(CHAVE_FONTE, String(novo))
+  }
+  // ADR-0030: caminho percorrido, um ponto por avanço. "Voltar" desempilha.
+  // Guarda posições, não cenas: voltar atravessa cenas e desfaz escolhas.
+  const [historico, setHistorico] = useState<{ sceneId: string; entryIndex: number }[]>([])
 
   const scene =
     story.scenes.find((s) => s.id === currentSceneId) ?? story.scenes[0]
@@ -65,7 +90,13 @@ export function StoryPlayer({
   const entry = scene.dialogue[entryIndex] ?? null
   const speaker = entry?.type === 'line' ? findCharacter(characters, entry.speakerId) : null
 
+  /** Marca o ponto atual no caminho antes de sair dele. */
+  function registrarPasso(): void {
+    setHistorico((h) => [...h, { sceneId: scene.id, entryIndex }])
+  }
+
   function goToScene(targetSceneId: string | null | undefined): void {
+    registrarPasso()
     // Destino vazio ou removido do grafo conta como fim da história.
     if (!targetSceneId || !story.scenes.some((s) => s.id === targetSceneId)) {
       setFinished(true)
@@ -79,6 +110,17 @@ export function StoryPlayer({
     setCurrentSceneId(story.startSceneId)
     setEntryIndex(0)
     setFinished(false)
+    setHistorico([])
+  }
+
+  /** ADR-0030: volta ao ponto anterior do caminho (também a partir do Fim). */
+  function voltar(): void {
+    const anterior = historico[historico.length - 1]
+    if (!anterior) return
+    setHistorico(historico.slice(0, -1))
+    setCurrentSceneId(anterior.sceneId)
+    setEntryIndex(anterior.entryIndex)
+    setFinished(false)
   }
 
   // Clique em qualquer lugar do palco: avança uma entrada da sequência.
@@ -87,12 +129,47 @@ export function StoryPlayer({
     // Numa escolha, o avanço acontece apenas pelos botões (R4).
     if (entry?.type === 'choice') return
     if (entryIndex + 1 < scene.dialogue.length) {
+      registrarPasso()
       setEntryIndex(entryIndex + 1)
     } else {
       // Fim da sequência sem escolha: continuação linear ou fim (ADR-0012).
       goToScene(scene.nextSceneId)
     }
   }
+
+  // ADR-0030: Espaço e Enter avançam como o clique. Com a tela de save
+  // aberta, o teclado é dela. Um botão do jogo focado PELO TECLADO (Tab)
+  // continua respondendo a Enter/Espaço — é assim que se escolhe uma opção
+  // sem mouse. Já o foco deixado por um clique (ex.: em "← Voltar") não
+  // pode capturar a tecla, senão Espaço voltaria em vez de avançar.
+  // (`:focus-visible` não serve: o Chromium o liga em qualquer tecla.)
+  const focoPorTeclado = useRef(false)
+  useEffect(() => {
+    function aoTeclar(e: KeyboardEvent): void {
+      if (e.key === 'Tab') focoPorTeclado.current = true
+      if (e.key !== ' ' && e.key !== 'Enter') return
+      if (escolhendoSlot) return
+      const foco = document.activeElement
+      if (
+        focoPorTeclado.current &&
+        foco instanceof HTMLButtonElement &&
+        foco.closest('.player-root')
+      )
+        return
+      e.preventDefault()
+      if (e.repeat || finished || entry?.type === 'choice') return
+      handleStageClick()
+    }
+    function aoClicar(): void {
+      focoPorTeclado.current = false
+    }
+    window.addEventListener('mousedown', aoClicar, true)
+    window.addEventListener('keydown', aoTeclar)
+    return () => {
+      window.removeEventListener('keydown', aoTeclar)
+      window.removeEventListener('mousedown', aoClicar, true)
+    }
+  })
 
   /** Abre a tela dos cinco lotes, já com o que existe em cada um. */
   async function abrirTelaDeSave(): Promise<void> {
@@ -122,7 +199,11 @@ export function StoryPlayer({
   const showChoiceButtons = !finished && entry?.type === 'choice'
 
   return (
-    <div className="player-root" onClick={handleStageClick}>
+    <div
+      className="player-root"
+      style={{ '--escala-fonte': ESCALAS_FONTE[nivelFonte] } as CSSProperties}
+      onClick={handleStageClick}
+    >
       <SceneStage
         background={background}
         characters={stageCharacters}
@@ -155,6 +236,18 @@ export function StoryPlayer({
           <div className="player-end">
             <p className="player-end-title">Fim</p>
             <div className="player-end-actions">
+              {historico.length > 0 && (
+                <button
+                  type="button"
+                  className="player-choice-button"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    voltar()
+                  }}
+                >
+                  ← Voltar
+                </button>
+              )}
               <button
                 type="button"
                 className="player-choice-button"
@@ -209,6 +302,47 @@ export function StoryPlayer({
       {!finished && (
         <div className="player-barra">
           {avisoSave && <span className="player-aviso">{avisoSave}</span>}
+          {/* ADR-0032: ajuste do tamanho do texto, para quem joga. */}
+          <div className="player-fonte" role="group" aria-label="Tamanho do texto">
+            <button
+              type="button"
+              className="player-exit player-fonte-botao"
+              title="Diminuir o texto"
+              aria-label="Diminuir o texto"
+              disabled={nivelFonte === 0}
+              onClick={(e) => {
+                e.stopPropagation()
+                mudarFonte(-1)
+              }}
+            >
+              A−
+            </button>
+            <button
+              type="button"
+              className="player-exit player-fonte-botao player-fonte-botao--maior"
+              title="Aumentar o texto"
+              aria-label="Aumentar o texto"
+              disabled={nivelFonte === ESCALAS_FONTE.length - 1}
+              onClick={(e) => {
+                e.stopPropagation()
+                mudarFonte(1)
+              }}
+            >
+              A+
+            </button>
+          </div>
+          <button
+            type="button"
+            className="player-exit"
+            title="Volta à fala anterior"
+            disabled={historico.length === 0}
+            onClick={(e) => {
+              e.stopPropagation()
+              voltar()
+            }}
+          >
+            ← Voltar
+          </button>
           <button
             type="button"
             className="player-exit"

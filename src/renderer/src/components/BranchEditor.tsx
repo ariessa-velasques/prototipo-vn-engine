@@ -1,4 +1,4 @@
-import { useMemo, useState, type JSX } from 'react'
+import { useEffect, useMemo, useState, type JSX } from 'react'
 import {
   ReactFlow,
   Background,
@@ -39,6 +39,9 @@ interface BranchEditorProps {
  * Tudo é feito graficamente — o escritor nunca representa o fluxo em
  * texto ou código.
  */
+/** Quantas ações do grafo o "Desfazer" guarda (ADR-0031). */
+const LIMITE_DESFAZER = 50
+
 export function BranchEditor({
   story,
   onStoryChange,
@@ -47,6 +50,41 @@ export function BranchEditor({
 }: BranchEditorProps): JSX.Element {
   const [selectedSceneId, setSelectedSceneId] = useState<string | null>(null)
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null)
+  // ADR-0029: excluir cena pede confirmação. Guarda o id da cena em
+  // confirmação; trocar a seleção cancela sozinho (o id deixa de bater).
+  const [confirmarExclusao, setConfirmarExclusao] = useState<string | null>(null)
+  // ADR-0031: desfazer no grafo. Cada ação guarda a Story de antes dela;
+  // como a Story é imutável (ADR-0002), a versão anterior é só uma
+  // referência — não há cópia. A pilha vive enquanto a aba está aberta.
+  const [anteriores, setAnteriores] = useState<Story[]>([])
+
+  /** Guarda a versão atual antes de uma ação que muda o grafo. */
+  function registrar(): void {
+    setAnteriores((pilha) => [...pilha.slice(-(LIMITE_DESFAZER - 1)), story])
+  }
+
+  function desfazer(): void {
+    const anterior = anteriores[anteriores.length - 1]
+    if (!anterior) return
+    setAnteriores(anteriores.slice(0, -1))
+    onStoryChange(anterior)
+    setSelectedSceneId(null)
+    setSelectedEdgeId(null)
+    setConfirmarExclusao(null)
+  }
+
+  // Ctrl+Z (Cmd+Z no macOS), fora de campos de texto.
+  useEffect(() => {
+    function aoTeclar(e: KeyboardEvent): void {
+      if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.key.toLowerCase() !== 'z') return
+      const alvo = e.target as HTMLElement | null
+      if (alvo?.closest('input, textarea, select, [contenteditable="true"]')) return
+      e.preventDefault()
+      desfazer()
+    }
+    window.addEventListener('keydown', aoTeclar)
+    return () => window.removeEventListener('keydown', aoTeclar)
+  })
 
   // R4: cada Scene vira um nó do grafo, na posição escolhida pelo escritor.
   const nodes: Node[] = useMemo(
@@ -124,6 +162,7 @@ export function BranchEditor({
   // nextSceneId — a manipulação direta substitui a aresta anterior.
   function handleConnect(connection: Connection): void {
     if (!connection.source || !connection.target) return
+    registrar()
     onStoryChange({
       ...story,
       scenes: story.scenes.map((s) => {
@@ -144,6 +183,7 @@ export function BranchEditor({
   }
 
   function addScene(): void {
+    registrar()
     const scene = onAddScene()
     setSelectedSceneId(scene.id)
     setSelectedEdgeId(null)
@@ -152,6 +192,9 @@ export function BranchEditor({
   // Transforma o fecho da cena selecionada em escolha (atalho do grafo).
   function endSelectedSceneWithChoice(): void {
     if (!selectedSceneId) return
+    const cena = story.scenes.find((s) => s.id === selectedSceneId)
+    if (cena?.dialogue[cena.dialogue.length - 1]?.type === 'choice') return
+    registrar()
     onStoryChange({
       ...story,
       scenes: story.scenes.map((s) => {
@@ -170,6 +213,7 @@ export function BranchEditor({
 
   function removeSelectedScene(): void {
     if (!selectedSceneId || selectedSceneId === story.startSceneId) return
+    registrar()
     onStoryChange({
       ...story,
       scenes: story.scenes
@@ -195,6 +239,7 @@ export function BranchEditor({
   // Remove a conexão selecionada: opção de escolha ou continuação linear.
   function removeSelectedEdge(): void {
     if (!selectedEdgeId) return
+    registrar()
     if (selectedEdgeId.startsWith(NEXT_EDGE_PREFIX)) {
       const sceneId = selectedEdgeId.slice(NEXT_EDGE_PREFIX.length)
       onStoryChange({
@@ -219,12 +264,38 @@ export function BranchEditor({
 
   const canRemoveScene =
     selectedSceneId !== null && selectedSceneId !== story.startSceneId
+  const confirmandoExclusao = canRemoveScene && confirmarExclusao === selectedSceneId
+  const cenaSelecionada = story.scenes.find((s) => s.id === selectedSceneId)
+  // Quantas continuações e opções de escolha apontam para a cena selecionada.
+  const ligacoesParaCena = story.scenes.reduce(
+    (total, s) =>
+      total +
+      (s.nextSceneId === selectedSceneId ? 1 : 0) +
+      s.dialogue.reduce(
+        (n, e) =>
+          n +
+          (e.type === 'choice'
+            ? e.options.filter((o) => o.targetSceneId === selectedSceneId).length
+            : 0),
+        0
+      ),
+    0
+  )
 
   return (
     <div className="branch-editor">
       <div className="branch-toolbar">
         <button type="button" className="toolbar-button" onClick={addScene}>
           + Nova cena
+        </button>
+        <button
+          type="button"
+          className="toolbar-button"
+          disabled={anteriores.length === 0}
+          title="Desfaz a última mudança no grafo (Ctrl+Z)"
+          onClick={desfazer}
+        >
+          ↶ Desfazer
         </button>
         <button
           type="button"
@@ -242,14 +313,38 @@ export function BranchEditor({
         >
           Terminar cena com escolha
         </button>
-        <button
-          type="button"
-          className="toolbar-button toolbar-button--danger"
-          disabled={!canRemoveScene}
-          onClick={removeSelectedScene}
-        >
-          Excluir cena
-        </button>
+        {confirmandoExclusao ? (
+          <>
+            <span className="branch-confirmar">
+              Excluir &quot;{cenaSelecionada?.title}&quot;?
+              {ligacoesParaCena > 0 &&
+                ` ${ligacoesParaCena} ${ligacoesParaCena === 1 ? 'ligação chega' : 'ligações chegam'} nela e ${ligacoesParaCena === 1 ? 'ficará' : 'ficarão'} sem destino.`}
+            </span>
+            <button
+              type="button"
+              className="toolbar-button toolbar-button--danger"
+              onClick={removeSelectedScene}
+            >
+              Excluir mesmo
+            </button>
+            <button
+              type="button"
+              className="toolbar-button"
+              onClick={() => setConfirmarExclusao(null)}
+            >
+              Cancelar
+            </button>
+          </>
+        ) : (
+          <button
+            type="button"
+            className="toolbar-button toolbar-button--danger"
+            disabled={!canRemoveScene}
+            onClick={() => setConfirmarExclusao(selectedSceneId)}
+          >
+            Excluir cena
+          </button>
+        )}
         <button
           type="button"
           className="toolbar-button toolbar-button--danger"
@@ -272,6 +367,8 @@ export function BranchEditor({
           fitView={story.scenes.length > 1}
           onNodesChange={handleNodesChange}
           onConnect={handleConnect}
+          // Arrastar um nó é UMA ação de desfazer, não uma por movimento.
+          onNodeDragStart={registrar}
           onNodeClick={(_, node) => {
             setSelectedSceneId(node.id)
             setSelectedEdgeId(null)

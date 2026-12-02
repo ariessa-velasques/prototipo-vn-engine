@@ -50,14 +50,20 @@ pelas abas do topo:
    = opção de escolha; aresta tracejada = continuação automática
    (`nextSceneId`). "+ Nova cena" cria um nó; arrastar do conector de um
    nó até outro conecta cenas; duplo clique abre a cena no editor.
+   Excluir uma cena pede confirmação e avisa quantas ligações ficarão
+   sem destino (ADR-0029). "↶ Desfazer" (ou Ctrl+Z) desfaz as ações do grafo
+   (ADR-0031).
 3. **Menu do jogo:** edita o título do jogo e o texto da tela "Sobre"
    (autoria, créditos), com preview ao vivo do menu (estrutura fixa:
    Jogar, Sobre, Sair — **adicional de demonstração, adicionado depois
    e fora do escopo formal R1–R4**, ADR-0011/0013).
 4. **Jogar:** percorre a história em tela cheia — cada clique avança uma
    fala, e uma seta piscante no canto da caixa de diálogo indica que há
-   mais adiante; a escolha mostra as opções como botões; sem escolha e
-   sem próxima cena, fim.
+   mais adiante; Espaço e Enter também avançam, e "← Voltar" retorna à
+   fala anterior, inclusive para antes de uma escolha (ADR-0030); A− e
+   A+ ajustam o tamanho do texto (ADR-0032); a
+   escolha mostra as opções como botões; sem escolha e sem próxima
+   cena, fim.
 
 A ferramenta abre numa **biblioteca de projetos**: a lista do que você já
 criou, pelo nome, para continuar de onde parou (**adicional, fora de

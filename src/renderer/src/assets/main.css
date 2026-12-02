@@ -935,6 +935,13 @@
   flex-wrap: wrap;
 }
 
+/* ADR-0029: pergunta de confirmação antes de excluir uma cena. */
+.branch-confirmar {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-1);
+}
+
 .branch-hint {
   margin-left: auto;
   font-size: 12px;
@@ -1202,6 +1209,41 @@
 .player-exit:hover {
   background: #ffffff;
   color: var(--text-1);
+}
+
+/* ADR-0032: tamanho do texto escolhido pelo jogador. A escala vem do
+   StoryPlayer por variável; o preview do editor fica no tamanho base. */
+.player-root .dialogue-box-text {
+  font-size: calc(16px * var(--escala-fonte, 1));
+}
+
+.player-root .player-choice-button {
+  font-size: calc(16.5px * var(--escala-fonte, 1));
+}
+
+.player-fonte {
+  display: flex;
+  gap: 4px;
+}
+
+.player-fonte-botao {
+  padding: 0 11px;
+  font-weight: 600;
+}
+
+.player-fonte-botao--maior {
+  font-size: 15px;
+}
+
+/* ADR-0030: "Voltar" sem nada para trás fica apagado, não some. */
+.player-exit:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.player-exit:disabled:hover {
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--text-2);
 }
 
 /* ============================================================

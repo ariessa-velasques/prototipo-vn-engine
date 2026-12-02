@@ -845,3 +845,143 @@ confirmação no lugar, sem diálogo separado.
 **Limitação assumida:** saves gravados antes desta mudança não têm lote e
 deixam de aparecer; o formato anterior não foi migrado, por ser um
 protótipo e os saves serem descartáveis.
+
+---
+
+## ADR-0029 — Excluir cena pede confirmação (2026-12-02)
+
+**Decisão:** o botão "Excluir cena" da aba Ramificações deixa de excluir
+direto e passa a pedir confirmação na própria barra de ferramentas:
+`Excluir "<título da cena>"? N ligações chegam nela e ficarão sem destino.`,
+com "Excluir mesmo" e "Cancelar". Trocar a cena selecionada cancela a
+confirmação sozinho (o estado guarda o id da cena em confirmação, que
+deixa de bater com a seleção).
+
+**Contexto:** com o salvamento automático (ADR-0023), um clique errado em
+"Excluir cena" virava perda permanente em pouco mais de um segundo, e o
+protótipo não tem desfazer. Excluir **projeto** já pedia confirmação; excluir
+cena não — uma inconsistência que a própria avaliação de IHC apontaria
+(heurística de controle e liberdade do usuário).
+
+**Justificativa:** confirmação no lugar, no mesmo padrão da biblioteca de
+projetos, em vez de diálogo nativo. A contagem de ligações que chegam na
+cena mostra a consequência que não aparece no grafo: escolhas e
+continuações que apontavam para ela ficam sem destino (ver
+`removeSelectedScene` em `BranchEditor.tsx`; no jogo, opção sem destino
+leva ao Fim, sem travar).
+
+**Alternativa descartada:** só desfazer (Ctrl+Z), sem confirmação. O
+desfazer veio logo depois, no grafo (ADR-0031), e os dois convivem: a
+confirmação evita o erro, o desfazer conserta o que passou.
+
+**Verificado no app:** confirmação aparece com o título e a contagem
+corretos (3 ligações para "Cinco horas", 1 para "A revelação"); Cancelar
+mantém a cena; trocar a seleção cancela; "Excluir mesmo" remove; a cena
+inicial continua sem poder ser excluída.
+
+---
+
+## ADR-0030 — Jogo: Espaço/Enter avançam e botão "Voltar" (2026-12-02)
+
+**Decisão:** no `StoryPlayer` (modo Jogar e jogo exportado):
+
+1. **Espaço e Enter avançam** a fala, como o clique. Não avançam numa
+   escolha, na tela de Fim nem com a tela de save aberta.
+2. **"← Voltar"** no rodapé da partida (ao lado de "Salvar partida") e na
+   tela de Fim. Volta ao ponto anterior do caminho percorrido, inclusive
+   atravessando cenas e para antes de uma escolha, que pode então ser
+   refeita. Desabilitado (apagado, não oculto) quando não há para onde
+   voltar.
+
+**Modelo:** o player guarda um histórico de posições
+(`{ sceneId, entryIndex }`), um ponto por avanço; "Voltar" desempilha.
+Recomeçar limpa o histórico; uma partida carregada de um save começa com
+histórico vazio (o save guarda o ponto, não o caminho).
+
+**Detalhe de teclado:** um botão focado deixa Enter/Espaço "clicarem" nele.
+Depois de clicar "← Voltar" com o mouse, Espaço numa escolha voltava de
+novo em vez de não fazer nada — o defeito apareceu no teste. A regra
+final: o jogo só deixa a tecla para o botão quando o foco veio do
+**teclado** (Tab), que é como se escolhe uma opção sem mouse; foco deixado
+por clique não captura a tecla. `:focus-visible` não serve para distinguir:
+o Chromium passa a considerá-lo verdadeiro em qualquer tecla.
+
+**Contexto:** o jogo só avançava por clique — barreira para quem joga pelo
+teclado e a primeira coisa que um jogador procura numa visual novel; sem
+"Voltar", uma fala lida rápido demais estava perdida.
+
+**Verificado no app:** Espaço e Enter avançam; com a tela de save aberta
+não avançam; Espaço numa escolha não pula; Tab até uma opção + Enter
+escolhe; Voltar volta fala a fala, desfaz a escolha e sai da tela de Fim
+para a última fala.
+
+**Fora daqui:** ajuste de tamanho de fonte — ADR-0032.
+
+---
+
+## ADR-0031 — Desfazer no editor de ramificações (2026-12-02)
+
+**Decisão:** a aba Ramificações ganha **"↶ Desfazer"** na barra de
+ferramentas e o atalho **Ctrl+Z** (Cmd+Z no macOS). Desfaz, uma a uma, as
+ações do grafo: nova cena, conectar cenas, arrastar nó, terminar cena com
+escolha, excluir cena e remover conexão. Guarda até 50 ações. O botão
+fica desabilitado quando não há o que desfazer.
+
+**Modelo:** antes de cada ação, o `BranchEditor` empilha a `Story` atual;
+desfazer desempilha e devolve essa versão ao editor. Como a `Story` é
+imutável (ADR-0002), empilhar é guardar uma referência — sem cópia, sem
+diferença calculada. Arrastar um nó registra **um** passo no início do
+arraste (`onNodeDragStart`), não um por movimento do mouse; clicar num nó
+sem arrastar não registra nada.
+
+**Escopo deliberado:**
+- **Só o grafo.** A pilha vive no `BranchEditor` e some quando o escritor
+  troca de aba. Assim, desfazer no grafo nunca apaga uma edição feita
+  depois no Editor de cena (a versão empilhada não a conteria). Desfazer
+  nos campos de texto continua sendo o do próprio campo, e o atalho não é
+  capturado dentro de `input`/`textarea`.
+- **Sem refazer.** Fica como próximo passo, com uma segunda pilha.
+
+**Contexto:** com o salvamento automático, um erro no grafo (uma conexão
+removida, uma cena arrastada para longe, uma exclusão confirmada por
+engano) era permanente. Controle e liberdade do usuário (Nielsen) — e era
+a lacuna mais provável de ser apontada na avaliação de IHC.
+
+**Verificado no app:** excluir cena → Desfazer devolve a cena e as 5
+ligações que dependiam dela (15 nós/18 arestas → 14/13 → 15/18);
+remover conexão → Ctrl+Z devolve a aresta; nova cena + arrastar → Ctrl+Z
+desfaz o arraste inteiro de uma vez, Ctrl+Z de novo remove a cena; trocar
+de aba zera a pilha.
+
+---
+
+## ADR-0032 — Tamanho do texto ajustável no jogo (2026-12-02)
+
+**Decisão:** o rodapé da partida ganha **A−** e **A+**, que ajustam o
+tamanho do texto em quatro níveis (100%, 120%, 140%, 165%). Valem para a
+caixa de diálogo e para os botões de escolha. A escolha fica guardada no
+`localStorage` e vale para as próximas partidas.
+
+**Contexto:** o texto do jogo era fixo em 16 px. É a primeira coisa que um
+jogador com baixa visão procura, e era uma das lacunas de acessibilidade
+assumidas na preparação da avaliação.
+
+**Implementação:** o `StoryPlayer` publica o multiplicador numa variável
+CSS (`--escala-fonte`) na raiz do jogo; o CSS multiplica os tamanhos base
+por ela, só dentro de `.player-root`. O preview do Editor de cena
+continua no tamanho base, e por isso o limite de 280 caracteres
+(ADR-0022) continua calibrado para o tamanho padrão.
+
+**Consequência assumida:** num nível maior, uma fala longa ocupa mais
+linhas do que a caixa comporta e **rola por dentro dela** (o teto de
+altura da ADR-0022) — nada é cortado, mas o jogador pode precisar rolar.
+A alternativa, deixar a caixa crescer, cobriria a arte da cena.
+
+**Por que `localStorage`:** é preferência do jogador, não dado da
+história nem da partida — não entra no `.vnproj` nem nos saves. Fica na
+máquina (R3), e no jogo exportado vale para aquele jogo.
+
+**Verificado no app:** 16 px → 19,2 → 26,4 px no máximo, com A+ desabilitado
+no topo e A− na base; clicar nos botões não avança a fala; o tamanho é
+lembrado ao sair e voltar; os botões de escolha acompanham (27,2 px no
+máximo).
