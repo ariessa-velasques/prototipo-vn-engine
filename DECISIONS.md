@@ -985,3 +985,39 @@ máquina (R3), e no jogo exportado vale para aquele jogo.
 no topo e A− na base; clicar nos botões não avança a fala; o tamanho é
 lembrado ao sair e voltar; os botões de escolha acompanham (27,2 px no
 máximo).
+
+---
+
+## ADR-0033 — Galeria ampliada, desenhada em código (2026-12-23)
+
+**Decisão:** a galeria embutida passa a ter mais 12 personagens, com seis
+expressões cada (normal, feliz, triste, brava, surpresa, envergonhada), e
+mais 12 cenários. São SVGs gerados por `ferramentas/arte/gerar.py`.
+
+**Contexto:** com três personagens simples, e só um deles com mais de uma
+expressão, o escritor não conseguia experimentar a troca de expressão por
+fala (ADR-0016) sem antes importar imagens próprias.
+
+**Por que em código:** os desenhos são reproduzíveis e editáveis, todos
+seguem o mesmo traço, não há arte de terceiros e o arquivo é pequeno
+(cerca de 810 KB no total). O código dos desenhos foi escrito com apoio do
+Claude Code; nenhum gerador de imagem foi usado e nada roda em tempo de
+execução (R2 e R3 inalterados).
+
+**Classificação:** adicional, fora de R1–R4 (ADR-0018). É conteúdo de
+exemplo: o R1 já era atendido pela seleção e pela importação de imagens.
+
+**Compatibilidade:** os desenhos da primeira versão continuam no catálogo,
+no fim da lista, porque os projetos salvos guardam os ids. O catálogo usa
+`import.meta.glob` em vez de um `import` por arquivo.
+
+**Empacotamento:** `ferramentas/` fica de fora do executável
+(`electron-builder.yml`); só os SVGs prontos entram.
+
+**Alternativas descartadas:** gerador de imagem por IA (traço inconstante
+entre expressões do mesmo personagem e origem da arte difícil de
+explicar) e pacotes de sprites de terceiros (licenças a conferir uma a
+uma, já que a arte segue dentro do jogo exportado).
+
+**Pendente:** typecheck, build e teste no aplicativo. Até aqui foram conferidos os
+desenhos num navegador e a correspondência entre catálogo e arquivos.

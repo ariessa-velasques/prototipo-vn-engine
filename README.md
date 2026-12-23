@@ -31,7 +31,7 @@ ao final da sequência, e cenas podem se encadear automaticamente
 (`nextSceneId`). A ferramenta de autoria tem quatro modos, navegáveis
 pelas abas do topo:
 
-1. **Editor de cena (R1):** galeria de fundos; elenco pelos três lugares
+1. **Editor de cena (R1):** galeria de fundos (15 embutidos); elenco pelos três lugares
    do palco (esquerda/centro/direita — escolha o lugar, clique no
    personagem; até três em cena, fixos durante toda a cena); preview em
    tempo real no estilo visual novel clássico e, abaixo do palco, a
@@ -40,7 +40,8 @@ pelas abas do topo:
    a última fala numa escolha (pergunta + opções, cada uma apontando para
    uma cena existente ou criada na hora), definir a próxima cena ou criar
    uma com "+ Criar próxima cena". A fala selecionada aparece no palco.
-   Importação de imagens do computador do escritor (salvas junto com o
+   A galeria traz 15 personagens embutidos, 12 deles com seis
+   expressões (ADR-0033). Importação de imagens do computador do escritor (salvas junto com o
    projeto). **Sprites de personagem** seguem a convenção de nome
    `personagem_expressao.png` (ex.: `maria_triste.png`): ao importar
    vários arquivos, as expressões do mesmo personagem são agrupadas
@@ -106,6 +107,7 @@ de rastreabilidade requisito → código do
 | **Biblioteca de projetos + salvamento automático** | Primeira tela: lista os projetos pelo nome, com continuar, criar, duplicar, excluir e importar. O projeto aberto é salvo sozinho. | Nenhuma; é o que permite ao escritor voltar ao próprio trabalho. Respeita R3 por ser 100% local. | ADR-0023, ADR-0026 |
 | **Imagem de fundo do menu** | O escritor envia a arte de fundo do menu do jogo. | Nenhuma; extensão do menu, que já é adicional. | ADR-0024 |
 | **Partidas salvas no jogo** | "Salvar partida" abre cinco lotes numerados; "Continuar" e "Carregar jogo" no menu. | Nenhuma; o mapeamento não trata de saves. Respeita R3 por ser 100% local. | ADR-0025, ADR-0028 |
+| **Galeria ampliada** | Mais 12 personagens (seis expressões cada) e 12 cenários embutidos, desenhados em código. | Nenhuma nova: é conteúdo de exemplo para o R1, que já é atendido pela seleção e pela importação de imagens. | ADR-0033 |
 
 Importação de imagens do próprio escritor (ADR-0004), elenco de até três
 personagens por cena (ADR-0015), expressões por fala (ADR-0016) e
@@ -131,6 +133,13 @@ Outros comandos:
 npm run typecheck   # verificação de tipos TypeScript
 npm run build       # typecheck + build de produção da ferramenta de autoria
 npm run build:game  # typecheck + build de produção do jogo exportado
+```
+
+Para refazer os desenhos embutidos depois de mudar `ferramentas/arte`
+(ADR-0033; só precisa de Python 3.12 ou superior, sem instalar nada):
+
+```bash
+python ferramentas/arte/gerar.py
 ```
 
 > Se o `npm install` avisar sobre *install scripts* bloqueados
@@ -185,6 +194,11 @@ prototipo/
 ├── package.json
 ├── electron.vite.config.ts    # configuração de build (electron-vite)
 ├── electron-builder.yml       # configuração de empacotamento (R3)
+├── ferramentas/
+│   └── arte/                  # desenha a galeria embutida (ADR-0033)
+│       ├── gerar.py           # grava os SVGs em assets/
+│       ├── personagens.py     # rosto, cabelos, roupas, expressões e elenco
+│       └── cenarios.py        # os 12 cenários
 └── src/
     ├── main/                  # processo principal do Electron (janela nativa — R3)
     ├── preload/               # ponte segura entre main e renderer
@@ -195,9 +209,9 @@ prototipo/
             ├── GameApp.tsx        # raiz do jogo exportado (menu + player)
             ├── types.ts           # modelo de dados (Story, Scene, DialogueEntry, CharacterDefinition)
             ├── characters.ts      # convenção nome_expressão, agrupamento e palco (R1)
-            ├── assetCatalog.ts    # catálogo dos assets placeholder embutidos
+            ├── assetCatalog.ts    # catálogo dos assets embutidos (ADR-0033)
             ├── story/story.json   # história embutida no jogo exportado
-            ├── assets/            # CSS + imagens placeholder (SVG)
+            ├── assets/            # CSS + imagens embutidas (SVG, geradas por ferramentas/arte)
             │   ├── backgrounds/   # fundos de cena
             │   └── characters/    # sprites de personagem
             ├── components/

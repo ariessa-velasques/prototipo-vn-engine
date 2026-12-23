@@ -147,7 +147,7 @@ Princípios:
 ## Funcionalidades adicionadas além dos requisitos básicos
 
 A tabela acima cobre o que deriva dos requisitos do mapeamento
-sistemático. Duas funcionalidades foram **adicionadas depois** da
+sistemático. As funcionalidades abaixo foram **adicionadas depois** da
 implementação básica de R1–R4 e **não derivam de nenhum requisito**:
 surgiram da necessidade de demonstrar e usar a ferramenta de forma
 realista. Ficam deliberadamente fora da tabela de rastreabilidade para
@@ -160,6 +160,7 @@ não inflar a evidência de atendimento aos requisitos (ADR-0018).
 | Persistência de projetos (`.vnproj`) | Tipo `ProjectFile` em `types.ts`, gravação atômica no processo principal | Nenhuma; o mapeamento não trata de salvar/abrir. Respeita R3 por ser 100% local. | ADR-0014 |
 | Biblioteca de projetos e salvamento automático | `components/ProjectLibrary.tsx`, IPC `biblioteca:*` em `src/main/index.ts`, ponte em `src/preload/index.ts` | Nenhuma; é o que permite ao escritor voltar ao próprio trabalho. Respeita R3 por ser 100% local. | ADR-0023, ADR-0026 |
 | Partidas salvas no jogo | IPC `saves:*` em `src/main/index.ts` (registrado também no build de jogo), `player/SaveSlots.tsx` (os cinco lotes, tela compartilhada entre salvar e carregar), `StoryPlayer.tsx` (salvar), `GameMenu.tsx` (Continuar / Carregar jogo) | Nenhuma; o mapeamento não trata de saves. Respeita R3 por ser 100% local. | ADR-0025, ADR-0028 |
+| Galeria ampliada (12 personagens e 12 cenários) | `assetCatalog.ts` (catálogo), `assets/characters` e `assets/backgrounds` (SVGs), `ferramentas/arte` (código que os desenha; não entra no aplicativo) | Nenhuma nova; conteúdo de exemplo para o R1. | ADR-0033 |
 
 Importação de imagens do escritor (ADR-0004), múltiplos personagens por
 cena (ADR-0015), expressões por fala (ADR-0016) e geração do executável
@@ -168,6 +169,8 @@ constam na tabela de rastreabilidade.
 
 ## Limites conhecidos desta etapa
 
+- A galeria ampliada (ADR-0033) ainda não passou por typecheck, build nem
+  teste no aplicativo; só os desenhos e o catálogo foram conferidos.
 - A geração do executável roda a cadeia de build do projeto, então exige
   o editor executando a partir do código-fonte com as dependências
   instaladas; um editor já empacotado detecta e informa (ADR-0017). A
