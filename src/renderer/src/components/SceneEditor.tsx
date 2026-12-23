@@ -43,6 +43,8 @@ interface SceneEditorProps {
   onApagarExpressao: (personagemId: string, expressao: string, substituta: string) => void
   sons: SoundAsset[]
   onImportarSom: (som: SoundAsset) => void
+  /** Testa a história a partir desta cena. */
+  onJogarDaqui: () => void
 }
 
 /**
@@ -73,7 +75,8 @@ export function SceneEditor({
   onReposicionar,
   onApagarExpressao,
   sons,
-  onImportarSom
+  onImportarSom,
+  onJogarDaqui
 }: SceneEditorProps): JSX.Element {
   // Qual entrada da sequência aparece na caixa de diálogo do preview.
   const [selectedEntryId, setSelectedEntryId] = useState<string | null>(entradaInicial)
@@ -119,6 +122,16 @@ export function SceneEditor({
             maxLength={60}
             onChange={(e) => onPatchScene({ title: e.target.value })}
           />
+          {scene.id !== story.startSceneId && (
+            <button
+              type="button"
+              className="scene-ir"
+              title="Testa a história a partir desta cena"
+              onClick={onJogarDaqui}
+            >
+              Jogar daqui
+            </button>
+          )}
           {story.scenes.length > 1 && (
             <>
               <button type="button" className="scene-ir" popoverTarget="lista-cenas">
@@ -154,6 +167,7 @@ export function SceneEditor({
         />
 
         <DialogueEditor
+          key={scene.id}
           dialogue={scene.dialogue}
           nextSceneId={scene.nextSceneId}
           allScenes={story.scenes}

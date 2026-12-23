@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { test } from 'node:test'
-import { musicaDaCena, sonsEmUso } from '../src/renderer/src/trilha.ts'
+import { musicaAoChegar, musicaDaCena, sonsEmUso } from '../src/renderer/src/trilha.ts'
 import type { Scene, SoundAsset, Story } from '../src/renderer/src/types.ts'
 
 const cena = (parte: Partial<Scene>): Scene => ({ dialogue: [], ...parte }) as unknown as Scene
@@ -31,7 +31,20 @@ test('só os sons importados em uso vão para o arquivo', () => {
 
 test('todo som do catálogo tem arquivo, e todo arquivo está no catálogo', () => {
   const catalogo = readFileSync('src/renderer/src/soundCatalog.ts', 'utf8')
-  const listados = [...catalogo.matchAll(/^  \['([a-z-]+)',/gm)].map((m) => m[1])
+  const listados = [...catalogo.matchAll(/^ {2}\['([a-z-]+)',/gm)].map((m) => m[1])
   const arquivos = readdirSync('src/renderer/src/assets/sounds').map((f) => f.replace('.ogg', ''))
   assert.deepEqual([...listados, 'ui-avancar', 'ui-escolher'].sort(), arquivos.sort())
+})
+
+test('começar no meio da história acha a música do caminho', () => {
+  const story = {
+    startSceneId: 'a',
+    scenes: [
+      cena({ id: 'a', musicId: 'noite', nextSceneId: 'b' }),
+      cena({ id: 'b', nextSceneId: 'a' }),
+      cena({ id: 'solta' })
+    ]
+  } as unknown as Story
+  assert.equal(musicaAoChegar(story, 'b'), 'noite')
+  assert.equal(musicaAoChegar(story, 'solta'), null)
 })

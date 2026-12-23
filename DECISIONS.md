@@ -1501,3 +1501,38 @@ não muda de tamanho.
 que completa, altura da caixa, região do leitor de tela e menos movimento.
 
 ---
+
+## ADR-0048 — Escrever sem interrupção (2026-12-23)
+
+**Decisão:** a lista de falas passa a funcionar como um texto corrido.
+
+- **Enter** cria a próxima fala logo abaixo; no meio do texto, divide a fala
+  em duas. Shift+Enter quebra a linha dentro da fala.
+- **A fala nova** começa com quem falou antes da atual, o que mantém uma
+  conversa entre duas pessoas sem usar o mouse.
+- **Alt+↑ e Alt+↓**, ou arrastar pelo número, mudam a ordem. Nada passa da
+  escolha, que encerra a cena.
+- **Colar várias linhas** numa fala vazia cria uma fala por linha. "Nome:
+  texto" é atribuído à pessoa, se ela está na cena.
+- **Remover e colar** mostram um "Desfazer", que vale até a próxima mudança
+  nas falas.
+- **"Jogar daqui"** testa a história a partir da cena aberta, com a música
+  que estaria tocando ali.
+
+**Contexto:** só dava para acrescentar falas no fim. Inserir uma no meio
+exigia redigitar as seguintes, e uma fala removida por engano se perdia,
+porque o projeto se salva sozinho.
+
+**Fechar a janela:** se há mudança ainda não gravada, a janela espera a
+gravação e então fecha. Se a gravação falha, ela fica aberta com o aviso.
+Resolve a pendência da ADR-0026.
+
+**R2:** a ferramenta só reparte e move o que o escritor digitou ou colou.
+Texto colado acima do limite da fala é dividido, sem perder palavras.
+
+**Limite:** "Desfazer" cobre a última remoção ou colagem, não toda a edição.
+
+**Verificado:** 5 testes automáticos e, no aplicativo, teclado, arrastar,
+colar, desfazer e fechar a janela logo depois de digitar.
+
+---

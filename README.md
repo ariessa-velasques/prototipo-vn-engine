@@ -37,7 +37,9 @@ pelas abas do topo:
    do palco (esquerda/centro/direita, escolhidos ao
    clicar no personagem; até três em cena, fixos durante toda a cena); preview em
    tempo real no estilo visual novel clássico e, abaixo do palco, a
-   sequência de diálogo: adicionar/editar/remover falas (quem fala,
+   sequência de diálogo: Enter cria a próxima fala, Alt+↑/↓ ou arrastar pelo
+   número muda a ordem, colar um roteiro cria uma fala por linha, e remover
+   pode ser desfeito (ADR-0048); adicionar/editar/remover falas (quem fala,
    com que expressão, e o texto), converter
    a última fala numa escolha (pergunta + opções, cada uma apontando para
    uma cena existente ou criada na hora), definir a próxima cena ou criar
@@ -68,7 +70,7 @@ pelas abas do topo:
    texto da tela "Sobre" (autoria, créditos), com preview ao vivo do menu (estrutura fixa:
    Jogar, Sobre, Opções, Sair — **adicional de demonstração, adicionado depois
    e fora do escopo formal R1–R4**, ADR-0011/0013).
-5. **Jogar:** percorre a história em tela cheia — cada clique avança uma
+5. **Jogar** (do início, ou de uma cena com "Jogar daqui"): percorre a história em tela cheia — cada clique avança uma
    fala, e uma seta piscante no canto da caixa de diálogo indica que há
    mais adiante; Espaço e Enter também avançam, e "← Voltar" retorna à
    fala anterior, inclusive para antes de uma escolha (ADR-0030);
@@ -93,9 +95,7 @@ confirmação. O menu então oferece **Continuar** (retoma o mais recente) e
 **Carregar jogo**, que mostra os mesmos cinco lotes com cena, trecho e
 data de cada um (adicional, ADR-0025 e ADR-0028).
 
-Ainda não implementado (etapas futuras): aviso de alterações não salvas
-ao fechar a janela (ADR-0026); validação de fluxos quebrados/cenas órfãs
-no grafo; **entrada, saída e reposicionamento de
+Ainda não implementado (etapas futuras): **entrada, saída e reposicionamento de
 personagem no meio de uma cena** — hoje o elenco é fixo por cena por
 decisão de modelo (ADR-0016), e a forma de expressar essas mudanças é
 encadear outra cena com "próxima cena".
@@ -231,6 +231,7 @@ prototipo/
             ├── ajuste.ts          # encaixe do sprite importado no quadro (ADR-0039)
             ├── expressoes.ts      # troca de expressão nas falas ao apagar (ADR-0042)
             ├── organizarGrafo.ts  # desenho automático do grafo (ADR-0045)
+            ├── falas.ts           # dividir, mover e colar falas (ADR-0048)
             ├── soundCatalog.ts    # músicas e efeitos embutidos (ADR-0046)
             ├── trilha.ts          # regras da música entre cenas (ADR-0046)
             ├── caixaDialogo.ts    # formatos, cores e contraste da caixa (ADR-0043)

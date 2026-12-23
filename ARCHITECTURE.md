@@ -160,6 +160,7 @@ não inflar a evidência de atendimento aos requisitos (ADR-0018).
 | Funcionalidade | Onde está | Relação com R1–R4 | ADR |
 | --- | --- | --- | --- |
 | Menu inicial do jogo e editor de menu | `player/GameMenu.tsx`, `components/MenuEditor.tsx`, campos `title`/`about` em `types.ts` | Nenhuma; adicional de demonstração. | ADR-0011, ADR-0013 |
+| Escrita corrida das falas | `falas.ts`, `DialogueEditor.tsx` | R1; só reorganiza o texto digitado (R2). | ADR-0048 |
 | Música e efeitos | `soundCatalog.ts`, `trilha.ts`, `SoundPicker.tsx`, `player/som.ts`, `Scene.musicId`, `DialogueLine.soundId` | Adicional; arquivos locais (R3), escolha do escritor (R2). | ADR-0046 |
 | Movimento e opções do jogo | `useTextoAosPoucos.ts`, `Opcoes.tsx`, `preferencias.ts`, fim do `main.css` | Adicional; aparência. | ADR-0047 |
 | Organização automática do grafo | `organizarGrafo.ts`, `OptionEdge.tsx`, `BranchEditor.tsx`, `Story.graphDirection` | R4; só muda posições. | ADR-0045 |

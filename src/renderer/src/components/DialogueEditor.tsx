@@ -1,13 +1,15 @@
-import type { JSX } from 'react'
+import { useEffect, useRef, useState, type ClipboardEvent, type JSX, type KeyboardEvent } from 'react'
 import type {
   CharacterDefinition,
   DialogueChoice,
   DialogueEntry,
+  DialogueLine,
   Scene,
   SoundAsset
 } from '../types'
 import { createLine, createOption, lineToChoice } from '../types'
 import { findCharacter } from '../characters'
+import { continuarFala, falasDoTexto, moverFala } from '../falas'
 import { CampoTexto } from './CampoTexto'
 import { SoundPicker } from './SoundPicker'
 
@@ -75,14 +77,106 @@ export function DialogueEditor({
     )
   }
 
+  const lista = useRef<HTMLUListElement>(null)
+  /** Fala que recebe o cursor na próxima vez que a lista for desenhada. */
+  const focar = useRef<{ id: string; cursor?: number } | null>(null)
+  useEffect(() => {
+    const alvo = focar.current
+    if (!alvo) return
+    focar.current = null
+    const campo = lista.current?.querySelector<HTMLTextAreaElement>(
+      `[data-entrada="${alvo.id}"] textarea`
+    )
+    campo?.focus()
+    if (alvo.cursor !== undefined) campo?.setSelectionRange(alvo.cursor, alvo.cursor)
+  }, [dialogue])
+
+  // Como estava antes de remover ou colar; vale até a próxima mudança.
+  const [desfazer, setDesfazer] = useState<{
+    texto: string
+    antes: DialogueEntry[]
+    depois: DialogueEntry[]
+  } | null>(null)
+  const podeDesfazer = desfazer?.depois === dialogue ? desfazer : null
+
+  function mudarComVolta(depois: DialogueEntry[], texto: string): void {
+    setDesfazer({ texto, antes: dialogue, depois })
+    onDialogueChange(depois)
+  }
+
   function removeEntry(entryId: string): void {
-    onDialogueChange(dialogue.filter((e) => e.id !== entryId))
+    const i = dialogue.findIndex((e) => e.id === entryId)
+    const vizinha = dialogue[i + 1] ?? dialogue[i - 1]
+    if (vizinha) focar.current = { id: vizinha.id }
+    mudarComVolta(
+      dialogue.filter((e) => e.id !== entryId),
+      dialogue[i]?.type === 'choice' ? 'Escolha removida.' : 'Fala removida.'
+    )
   }
 
   function addLine(): void {
     const line = createLine()
+    focar.current = { id: line.id }
     onDialogueChange([...dialogue, line])
     onSelectEntry(line.id)
+  }
+
+  // ADR-0048: escrever sem tirar as mãos do teclado.
+  function aoTeclar(e: KeyboardEvent<HTMLElement>, entry: DialogueLine, index: number): void {
+    const campo = e.target
+    if (!(campo instanceof HTMLTextAreaElement) || e.nativeEvent.isComposing) return
+    if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+      e.preventDefault()
+      const movida = moverFala(dialogue, entry.id, e.key === 'ArrowUp' ? index - 1 : index + 2)
+      if (movida === dialogue) return
+      focar.current = { id: entry.id, cursor: campo.selectionStart }
+      onDialogueChange(movida)
+      return
+    }
+    if (e.key !== 'Enter' || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey) return
+    e.preventDefault()
+    if (entry.text.trim() === '') return
+    const seguinte = dialogue[index + 1]
+    const noFim = campo.selectionStart >= entry.text.length
+    if (noFim && seguinte?.type === 'line' && seguinte.text === '') {
+      lista.current
+        ?.querySelector<HTMLTextAreaElement>(`[data-entrada="${seguinte.id}"] textarea`)
+        ?.focus()
+      return
+    }
+    const { id } = createLine()
+    focar.current = { id, cursor: 0 }
+    onDialogueChange(continuarFala(dialogue, entry.id, campo.selectionStart, id))
+    onSelectEntry(id)
+  }
+
+  /** Colar várias linhas numa fala vazia cria uma fala para cada uma. */
+  function aoColar(e: ClipboardEvent<HTMLElement>, entry: DialogueLine, index: number): void {
+    if (!(e.target instanceof HTMLTextAreaElement) || entry.text !== '') return
+    const novas = falasDoTexto(
+      e.clipboardData.getData('text/plain'),
+      cast,
+      entry,
+      LIMITE_FALA,
+      () => createLine().id
+    )
+    if (novas.length < 2) return
+    e.preventDefault()
+    const ultima = novas[novas.length - 1]
+    focar.current = { id: ultima.id }
+    mudarComVolta(
+      [...dialogue.slice(0, index), ...novas, ...dialogue.slice(index + 1)],
+      `${novas.length} falas coladas.`
+    )
+    onSelectEntry(ultima.id)
+  }
+
+  // Arrastar pelo número: a linha mostra onde a fala vai entrar.
+  const [arrastando, setArrastando] = useState<string | null>(null)
+  const [lugar, setLugar] = useState<number | null>(null)
+  function pararDeArrastar(): void {
+    setArrastando(null)
+    setLugar(null)
   }
 
   // Converte a última fala no fecho de escolha da cena (o texto vira a
@@ -104,6 +198,7 @@ export function DialogueEditor({
     return (
       <li
         key={entry.id}
+        data-entrada={entry.id}
         className={`dialogue-entry dialogue-entry--choice ${
           entry.id === selectedEntryId ? 'is-selected' : ''
         }`}
@@ -204,19 +299,62 @@ export function DialogueEditor({
         <p className="dialogue-empty-hint">Nenhuma fala ainda — adicione a primeira.</p>
       )}
 
-      <ul className="dialogue-list">
+      <ul
+        ref={lista}
+        className="dialogue-list"
+        onDragLeave={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setLugar(null)
+        }}
+      >
         {dialogue.map((entry, index) =>
           entry.type === 'choice' ? (
             renderChoice(entry, index)
           ) : (
             <li
               key={entry.id}
-              className={`dialogue-entry ${entry.id === selectedEntryId ? 'is-selected' : ''}`}
+              data-entrada={entry.id}
+              className={[
+                'dialogue-entry',
+                entry.id === selectedEntryId ? 'is-selected' : '',
+                entry.id === arrastando ? 'is-arrastada' : '',
+                lugar === index ? 'solta-antes' : '',
+                lugar === index + 1 && dialogue[index + 1]?.type !== 'line' ? 'solta-depois' : ''
+              ].join(' ')}
+              onKeyDown={(e) => aoTeclar(e, entry, index)}
+              onPaste={(e) => aoColar(e, entry, index)}
+              onDragOver={(e) => {
+                if (!arrastando) return
+                e.preventDefault()
+                const r = e.currentTarget.getBoundingClientRect()
+                setLugar(e.clientY > r.top + r.height / 2 ? index + 1 : index)
+              }}
+              onDrop={(e) => {
+                if (!arrastando) return
+                e.preventDefault()
+                const movida = moverFala(dialogue, arrastando, lugar ?? index)
+                if (movida !== dialogue) onDialogueChange(movida)
+                pararDeArrastar()
+              }}
               onClick={() => onSelectEntry(entry.id)}
               // Quem anda com Tab vê no palco a fala em que está (ADR-0035).
               onFocus={() => onSelectEntry(entry.id)}
             >
-              <span className="dialogue-entry-index">{index + 1}</span>
+              <span
+                className="dialogue-entry-index is-alca"
+                title="Arraste para mudar de lugar"
+                draggable
+                onDragStart={(e) => {
+                  // Tipo próprio: soltar em outro campo não escreve nada.
+                  e.dataTransfer.setData('application/x-fala', entry.id)
+                  e.dataTransfer.effectAllowed = 'move'
+                  const linha = e.currentTarget.closest('li')
+                  if (linha) e.dataTransfer.setDragImage(linha, 12, 20)
+                  setArrastando(entry.id)
+                }}
+                onDragEnd={pararDeArrastar}
+              >
+                {index + 1}
+              </span>
               {/* R1: quem fala é escolhido entre os personagens do elenco
                   desta cena — não é texto livre (ADR-0016). */}
               <select
@@ -296,6 +434,23 @@ export function DialogueEditor({
         )}
       </ul>
 
+      <p role="status" className={podeDesfazer ? 'falas-desfazer' : 'so-leitor'}>
+        {podeDesfazer && (
+          <>
+            {podeDesfazer.texto}{' '}
+            <button
+              type="button"
+              onClick={() => {
+                setDesfazer(null)
+                onDialogueChange(podeDesfazer.antes)
+              }}
+            >
+              Desfazer
+            </button>
+          </>
+        )}
+      </p>
+
       <div className="dialogue-actions">
         {!endsInChoice && (
           <>
@@ -313,6 +468,9 @@ export function DialogueEditor({
             </button>
           </>
         )}
+        <span className="falas-dica">
+          <kbd>Enter</kbd> próxima fala · <kbd>Alt</kbd> <kbd>↑</kbd> <kbd>↓</kbd> muda de lugar
+        </span>
       </div>
 
       {!endsInChoice && (

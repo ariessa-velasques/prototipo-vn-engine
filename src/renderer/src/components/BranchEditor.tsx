@@ -128,9 +128,11 @@ export function BranchEditor({
     cancelAnimationFrame(quadro.current)
     if (calmo) return
     const origem = new Map(story.scenes.map((s) => [s.id, s.graphPosition]))
-    const comeco = performance.now()
-    const passo = (): void => {
-      const t = Math.min(1, (performance.now() - comeco) / DURACAO_MS)
+    // O começo é o horário do primeiro quadro, que o navegador informa.
+    let comeco: number | null = null
+    const passo = (agora: number): void => {
+      comeco ??= agora
+      const t = Math.min(1, (agora - comeco) / DURACAO_MS)
       if (t === 1) return setDeslizando(null)
       const suave = 1 - (1 - t) ** 3
       setDeslizando(
@@ -143,7 +145,9 @@ export function BranchEditor({
       )
       quadro.current = requestAnimationFrame(passo)
     }
-    passo()
+    // Até o primeiro quadro, as cenas ficam onde estavam.
+    setDeslizando(origem)
+    quadro.current = requestAnimationFrame(passo)
   }
 
   /** Guarda a versão atual antes de uma ação que muda o grafo. */

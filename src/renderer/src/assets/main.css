@@ -1364,6 +1364,84 @@
   border-color: var(--accent);
 }
 
+/* O número é a alça para arrastar. */
+.dialogue-entry-index.is-alca {
+  cursor: grab;
+}
+
+.dialogue-entry:hover .is-alca {
+  color: var(--text-1);
+}
+
+.dialogue-entry.is-arrastada {
+  opacity: 0.4;
+}
+
+.dialogue-entry.solta-antes::after,
+.dialogue-entry.solta-depois::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+.dialogue-entry.solta-antes::after {
+  top: -3px;
+}
+
+.dialogue-entry.solta-depois::after {
+  bottom: -3px;
+}
+
+/* Preso embaixo da tela: numa cena longa, o fim da lista fica fora de vista. */
+.falas-desfazer {
+  position: sticky;
+  bottom: 14px;
+  z-index: 3;
+  width: fit-content;
+  margin: 4px auto;
+  padding: 4px 8px 4px 18px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 13.5px;
+  box-shadow: 0 6px 20px rgba(42, 38, 34, 0.22);
+  animation: subir 0.16s ease-out;
+}
+
+.dialogue-entry textarea {
+  scroll-margin-bottom: 64px;
+}
+
+.falas-desfazer button {
+  min-height: 32px;
+  padding: 0 8px;
+  border: none;
+  background: none;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.falas-dica {
+  margin-left: auto;
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.falas-dica kbd {
+  padding: 1px 5px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 11px;
+}
+
 .dialogue-actions {
   display: flex;
   align-items: center;

@@ -51,6 +51,8 @@ export function EditorApp(): JSX.Element {
   // Fala a destacar quando a cena é aberta pela revisão (ADR-0034).
   const [entradaInicial, setEntradaInicial] = useState<string | null>(null)
   const [exporting, setExporting] = useState(false)
+  // Cena por onde o teste começa; null = o início da história.
+  const [jogarDe, setJogarDe] = useState<string | null>(null)
   const [salvamento, setSalvamento] = useState<EstadoSalvamento>({ tipo: 'ocioso' })
   const [recarregarBiblioteca, setRecarregarBiblioteca] = useState(0)
   const [avisoBiblioteca, setAvisoBiblioteca] = useState('')
@@ -107,6 +109,27 @@ export function EditorApp(): JSX.Element {
     }, ESPERA_SALVAMENTO_MS)
     return () => clearTimeout(t)
   }, [story, backgrounds, characters, sons, projetoId, montarArquivo])
+
+  /**
+   * Fechar a janela antes de o salvamento automático agir (ADR-0048): a
+   * janela espera a gravação e então fecha. Se ela falhar, a janela fica
+   * aberta com o aviso, e fechar de novo sai sem salvar.
+   */
+  useEffect(() => {
+    if (salvamento.tipo !== 'salvando' || !projetoId) return
+    async function aoFechar(e: BeforeUnloadEvent): Promise<void> {
+      e.preventDefault()
+      const r = await window.api?.biblioteca.gravar(
+        projetoId!,
+        JSON.stringify(montarArquivo(), null, 2)
+      )
+      window.removeEventListener('beforeunload', aoFechar)
+      if (r?.ok) window.close()
+      else setSalvamento({ tipo: 'erro' })
+    }
+    window.addEventListener('beforeunload', aoFechar)
+    return () => window.removeEventListener('beforeunload', aoFechar)
+  }, [salvamento.tipo, projetoId, montarArquivo])
 
   async function abrirProjeto(id: string): Promise<void> {
     const r = await window.api?.biblioteca.ler(id)
@@ -173,7 +196,12 @@ export function EditorApp(): JSX.Element {
     const arquivo = montarArquivo()
     if (arquivo && projetoId) {
       setSalvamento({ tipo: 'salvando' })
-      await window.api?.biblioteca.gravar(projetoId, JSON.stringify(arquivo, null, 2))
+      const r = await window.api?.biblioteca.gravar(projetoId, JSON.stringify(arquivo, null, 2))
+      // Falhou: avisa e fica no projeto. Quem insistir sai mesmo assim.
+      if (!r?.ok && salvamento.tipo !== 'erro') {
+        setSalvamento({ tipo: 'erro' })
+        return
+      }
     }
     setProjetoId(null)
     setStory(null)
@@ -303,6 +331,7 @@ export function EditorApp(): JSX.Element {
             aria-current={mode === 'jogar' ? 'page' : undefined}
             onClick={() => {
               setEntradaInicial(null)
+              setJogarDe(null)
               setMode('jogar')
             }}
           >
@@ -337,6 +366,11 @@ export function EditorApp(): JSX.Element {
           onRemover={(tipo, id) => setStory((atual) => (atual ? remover(atual, tipo, id) : atual))}
           sons={sons}
           onImportarSom={(som) => setSons((lista) => [...lista, som])}
+          onJogarDaqui={() => {
+            setEntradaInicial(null)
+            setJogarDe(activeScene.id)
+            setMode('jogar')
+          }}
           onImportBackgrounds={(assets) => setBackgrounds((list) => [...list, ...assets])}
           onImportCharacters={(assets) => setCharacters((list) => [...list, ...assets])}
           importadas={characters.filter((a) => a.imported)}
@@ -432,7 +466,9 @@ export function EditorApp(): JSX.Element {
           backgrounds={backgrounds}
           characters={definitions}
           sons={sons}
-          onExit={() => setMode('grafo')}
+          key={jogarDe}
+          inicio={jogarDe ? { sceneId: jogarDe, entryIndex: 0 } : null}
+          onExit={() => setMode(jogarDe ? 'cena' : 'grafo')}
         />
       )}
     </div>

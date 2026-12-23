@@ -6,7 +6,7 @@ import { caixaDaHistoria } from '../caixaDialogo'
 import { SceneStage } from '../components/SceneStage'
 import { useDialogo } from '../useDialogo'
 import { SOM_AVANCAR, SOM_ESCOLHER } from '../soundCatalog'
-import { musicaDaCena } from '../trilha'
+import { musicaAoChegar, musicaDaCena } from '../trilha'
 import { Opcoes } from './Opcoes'
 import { SaveSlots, idDoSlot } from './SaveSlots'
 import { ESCALAS_FONTE, lerPreferencias } from './preferencias'
@@ -98,7 +98,7 @@ export function StoryPlayer({
   const [musica, setMusica] = useState<string | null>(() =>
     inicioValido?.musica !== undefined
       ? inicioValido.musica
-      : musicaDaCena(inicioValido ? scene : cenaInicial, null)
+      : musicaAoChegar(story, scene.id)
   )
   useEffect(() => {
     tocarMusica(sons.find((s) => s.id === musica))
