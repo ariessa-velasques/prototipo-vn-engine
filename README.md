@@ -59,7 +59,9 @@ pelas abas do topo:
    Excluir uma cena pede confirmação e avisa quantas ligações ficarão
    sem destino (ADR-0029). "↶ Desfazer" (ou Ctrl+Z) desfaz as ações do grafo
    (ADR-0031).
-3. **Menu do jogo:** edita o título do jogo e o texto da tela "Sobre"
+3. **Caixa de diálogo:** seis formatos e cores à escolha, com prévia; a
+   cor das letras se ajusta para ficar sempre legível (ADR-0043).
+4. **Menu do jogo:** edita o título do jogo e o texto da tela "Sobre"
    (autoria, créditos), com preview ao vivo do menu (estrutura fixa:
    Jogar, Sobre, Sair — **adicional de demonstração, adicionado depois
    e fora do escopo formal R1–R4**, ADR-0011/0013).
@@ -222,6 +224,7 @@ prototipo/
             ├── escolhidos.ts      # personagens e fundos do projeto (ADR-0038)
             ├── ajuste.ts          # encaixe do sprite importado no quadro (ADR-0039)
             ├── expressoes.ts      # troca de expressão nas falas ao apagar (ADR-0042)
+            ├── caixaDialogo.ts    # formatos, cores e contraste da caixa (ADR-0043)
             ├── nomeSprite.ts      # nomes de personagem e expressão (ADR-0041, ADR-0042)
             ├── medirImagem.ts     # acha o desenho dentro da imagem importada
             ├── importarImagens.ts # lê imagens do computador como data URLs (R3)
@@ -244,6 +247,8 @@ prototipo/
             │   ├── SceneStage.tsx      # palco compartilhado editor/jogo
             │   ├── BranchEditor.tsx    # grafo de ramificações (R4)
             │   ├── CampoTexto.tsx      # campo que quebra linha, com limite visível (R1)
+            │   ├── DialogueBox.tsx     # a caixa de diálogo, no formato escolhido
+            │   ├── DialogueBoxEditor.tsx # aba de formato e cores (ADR-0043)
             │   ├── MenuEditor.tsx      # editor do menu do jogo (adicional posterior, fora de R1-R4)
             │   ├── ProjectLibrary.tsx  # biblioteca de projetos (adicional posterior, fora de R1-R4)
             │   ├── ReviewPanel.tsx     # aba Revisar (ADR-0034)

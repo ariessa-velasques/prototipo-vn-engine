@@ -1341,3 +1341,34 @@ galeria convertidos em PNG, em telas de tamanhos diferentes, fora do
 centro e com sombra: nomes, etapas, voltar, repetição, posição, apagar com
 fala em uso, salvar e modo Jogar; e o build do jogo.
 **Pendente:** desenhos feitos por outras pessoas.
+
+---
+
+## ADR-0043 — Formato e cores da caixa de diálogo (2026-12-23)
+
+**Decisão:** uma aba "Caixa de diálogo" deixa o escritor escolher um de
+seis formatos (papel, simples, balão, faixa, moldura e recortada), a cor
+da caixa e a cor do nome, entre cores prontas ou qualquer outra. Vale para
+a história inteira, com prévia no mesmo palco do jogo.
+
+**Contexto:** a caixa é o elemento mais visto de uma visual novel e
+define o tom dela. Um desenho único empurrava toda história para o mesmo
+gênero (ver ADR-0037).
+
+**Letras sempre legíveis:** o escritor não escolhe a cor do texto. A
+ferramenta usa a clara ou a escura, a que alcançar 4,5:1 sobre a cor da
+caixa (WCAG 2.2, 1.4.3). Para qualquer cor, uma das duas alcança. Por isso
+o fundo da caixa passou a ser totalmente opaco.
+
+**Balão:** a ponta indica o lugar de quem fala.
+
+**Modelo:** `Story.dialogueBox`, opcional; ausente, vale o visual que já
+existia. Valores inválidos no arquivo caem no padrão, o que também impede
+que um arquivo aberto injete CSS. Os formatos são CSS puro, sem imagens.
+
+**Limite:** os botões de escolha e o menu do jogo continuam com o visual
+próprio, sem seguir as cores da caixa.
+
+**Verificado:** 3 testes automáticos, um deles com 1.000 cores de caixa.
+No app: os seis formatos com cores claras e escuras, texto no maior
+tamanho, teclado, salvar, modo Jogar e build do jogo.

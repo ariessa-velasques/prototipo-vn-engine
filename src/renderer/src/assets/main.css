@@ -670,38 +670,189 @@
 }
 
 /*
- * Caixa de diálogo: uma folha quase opaca sobre outra (ADR-0036). Fica
- * sobre a arte que o escritor escolheu — clara ou escura — então o contraste do
- * texto não pode depender da imagem (ADR-0021).
+ * Caixa de diálogo (ADR-0043). O formato é uma classe; as cores vêm do
+ * escritor, por variáveis (ver DialogueBox.tsx), e as demais são derivadas
+ * delas. O fundo é opaco: a caixa fica sobre arte clara ou escura, e o
+ * contraste do texto não pode depender da imagem (ADR-0021).
  */
 .dialogue-box {
-  --caixa-fundo: rgba(255, 255, 255, 0.97);
-  --caixa-traco: var(--traco);
-  --caixa-fita: var(--fita-kraft);
+  --caixa-traco: color-mix(in srgb, var(--caixa-texto) 68%, var(--caixa-fundo));
+  --caixa-baixo: color-mix(in srgb, var(--caixa-texto) 14%, var(--caixa-fundo));
   position: absolute;
   z-index: 2;
   left: 4%;
   right: 4%;
   bottom: 7%;
   padding: 22px 26px 18px;
-  border-radius: 10px;
   background: var(--caixa-fundo);
   border: 1.5px solid var(--caixa-traco);
-  box-shadow: var(--folhas), 0 10px 26px rgba(42, 38, 34, 0.16);
+  color: var(--caixa-texto);
+  box-shadow: 0 10px 26px rgba(42, 38, 34, 0.16);
 }
 
-/* O nome de quem fala vem numa fita adesiva colada na borda da folha. */
 .dialogue-box-name {
   position: absolute;
   top: -17px;
   left: 20px;
   padding: 5px 20px;
-  background: var(--caixa-fita);
-  clip-path: var(--picote);
-  color: var(--accent-strong);
+  background: var(--caixa-nome);
+  color: var(--caixa-nome-texto);
   font-size: 14px;
   font-weight: 700;
+}
+
+/* Papel: folha sobre folha, com o nome numa fita adesiva (ADR-0036). A
+   listra da fita se afasta da cor do texto, para não tirar contraste. */
+.dialogue-box--papel {
+  border-radius: 10px;
+  box-shadow:
+    4px 4px 0 -1px var(--caixa-baixo),
+    4px 4px 0 0 var(--caixa-traco),
+    0 10px 26px rgba(42, 38, 34, 0.16);
+}
+
+.dialogue-box--papel .dialogue-box-name {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--caixa-nome) 0 7px,
+    var(--caixa-nome-listra) 7px 14px
+  );
+  clip-path: var(--picote);
   transform: rotate(-1.2deg);
+}
+
+/* Simples: retângulo, com o nome numa aba. */
+.dialogue-box--simples .dialogue-box-name {
+  top: -29px;
+  left: -1.5px;
+  border: 1.5px solid var(--caixa-traco);
+  border-bottom: none;
+}
+
+/* Balão: cantos redondos e uma ponta na direção de quem fala. */
+.dialogue-box--balao {
+  padding: 18px 32px 20px;
+  border-width: 2px;
+  border-radius: 30px;
+}
+
+.dialogue-box--balao .dialogue-advance {
+  right: 28px;
+  bottom: 14px;
+}
+
+.dialogue-box--balao .dialogue-box-name {
+  position: static;
+  width: fit-content;
+  margin: 0 0 8px -8px;
+  padding: 3px 14px;
+  border-radius: 20px;
+}
+
+.dialogue-box--balao[class*='aponta-']::before {
+  content: '';
+  position: absolute;
+  top: -13px;
+  left: var(--ponta);
+  width: 22px;
+  height: 22px;
+  margin-left: -11px;
+  background: var(--caixa-fundo);
+  border: 2px solid var(--caixa-traco);
+  border-right: none;
+  border-bottom: none;
+  transform: rotate(45deg);
+}
+
+/* Os lugares do palco (18, 50 e 82%) medidos dentro da caixa, que ocupa
+   de 4% a 96%. */
+.dialogue-box.aponta-esquerda {
+  --ponta: 15.2%;
+}
+
+.dialogue-box.aponta-centro {
+  --ponta: 50%;
+}
+
+.dialogue-box.aponta-direita {
+  --ponta: 84.8%;
+}
+
+/* Faixa: de um lado ao outro da tela, encostada embaixo. O espaço sob o
+   texto é dos botões do jogo. */
+.dialogue-box--faixa {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 22px 6% max(54px, calc(7cqh + 14px));
+  border-width: 1.5px 0 0;
+}
+
+.dialogue-box--faixa .dialogue-box-name {
+  top: -29px;
+  left: 6%;
+  margin-left: -20px;
+}
+
+.dialogue-box--faixa .dialogue-advance {
+  right: 3%;
+  bottom: max(58px, calc(7cqh + 18px));
+}
+
+/* Moldura: linha dupla, como nos RPGs clássicos. */
+.dialogue-box--moldura {
+  padding: 24px 30px 20px;
+  border: 6px double var(--caixa-traco);
+  border-radius: 6px;
+}
+
+.dialogue-box--moldura .dialogue-box-name {
+  top: -20px;
+  left: 24px;
+  border: 1.5px solid var(--caixa-traco);
+  border-radius: 4px;
+}
+
+/* Recortada: cantos em diagonal. O contorno é uma forma maior por baixo,
+   porque o recorte cortaria a borda. */
+.dialogue-box--recortada {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.dialogue-box--recortada::before,
+.dialogue-box--recortada::after {
+  --corte: 18px;
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -1.5px;
+  background: var(--caixa-traco);
+  clip-path: polygon(
+    var(--corte) 0,
+    100% 0,
+    100% calc(100% - var(--corte)),
+    calc(100% - var(--corte)) 100%,
+    0 100%,
+    0 var(--corte)
+  );
+}
+
+.dialogue-box--recortada::after {
+  --corte: 17.2px;
+  inset: 0.5px;
+  background: var(--caixa-fundo);
+}
+
+.dialogue-box--recortada .dialogue-box-name {
+  left: 34px;
+  padding: 5px 24px;
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+}
+
+.dialogue-box--recortada .dialogue-advance {
+  right: 26px;
 }
 
 /* Teto de altura: com fala longa a caixa rola por dentro em vez de
@@ -711,7 +862,7 @@
   overflow-y: auto;
   font-size: 16px;
   line-height: 1.55;
-  color: var(--text-1);
+  color: inherit;
   min-height: 1.5em;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -727,7 +878,7 @@
   right: 16px;
   bottom: 11px;
   display: flex;
-  color: var(--accent);
+  color: inherit;
   pointer-events: none;
   animation: piscar-seta 1.3s ease-in-out infinite;
 }
@@ -1309,6 +1460,10 @@
   flex-direction: column;
   gap: 10px;
   min-width: 0;
+  /* Continua à vista enquanto se rola o formulário. */
+  position: sticky;
+  top: 0;
+  align-self: start;
 }
 
 .menu-editor-preview-frame {
@@ -1329,6 +1484,127 @@
 /* O menu é desenhado para a janela inteira; aqui ele encolhe para caber. */
 .menu-editor-preview-frame .game-menu-conteudo {
   zoom: 0.6;
+}
+
+/* ---- Aparência da caixa de diálogo (ADR-0043) ---- */
+
+.caixa-campo {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.caixa-campo legend {
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.caixa-formatos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.caixa-formato {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 6px 8px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.caixa-formato:hover {
+  border-color: var(--accent);
+}
+
+.caixa-formato:has(:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: var(--folhas-perto);
+}
+
+.caixa-formato:has(:focus-visible),
+.caixa-cor:has(:focus-visible) .caixa-cor-amostra {
+  box-shadow: var(--foco-halo);
+  border-color: var(--accent);
+}
+
+.caixa-formato-nome {
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* A caixa de verdade, encolhida. */
+.caixa-mini {
+  position: relative;
+  display: block;
+  height: 176px;
+  zoom: 0.42;
+  overflow: hidden;
+  container-type: size;
+  border-radius: 8px;
+  background: #b9c4c9;
+}
+
+.caixa-cores {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.caixa-cor {
+  position: relative;
+  cursor: pointer;
+}
+
+.caixa-cor-amostra {
+  display: block;
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid var(--traco);
+  border-radius: 8px;
+}
+
+.caixa-cor:has(:checked) .caixa-cor-amostra {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.caixa-outra-cor {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 0 10px 0 5px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 8px;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.caixa-outra-cor.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+.caixa-outra-cor input {
+  width: 26px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
 }
 
 /* ============================================================

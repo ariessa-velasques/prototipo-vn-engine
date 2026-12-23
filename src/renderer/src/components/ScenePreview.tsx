@@ -1,5 +1,5 @@
 import type { JSX } from 'react'
-import type { CharacterDefinition, ImageAsset, Scene } from '../types'
+import type { CaixaDialogo, CharacterDefinition, ImageAsset, Scene } from '../types'
 import { findCharacter, resolveStageCharacters } from '../characters'
 import { SceneStage } from './SceneStage'
 
@@ -10,6 +10,7 @@ interface ScenePreviewProps {
   definitions: CharacterDefinition[]
   /** Índice da entrada exibida no palco (selecionada na lista abaixo). */
   entryIndex: number
+  caixa: CaixaDialogo
 }
 
 /**
@@ -23,7 +24,8 @@ export function ScenePreview({
   scene,
   background,
   definitions,
-  entryIndex
+  entryIndex,
+  caixa
 }: ScenePreviewProps): JSX.Element {
   if (background === null) {
     return (
@@ -42,6 +44,7 @@ export function ScenePreview({
   return (
     <div className="scene-preview" role="group" aria-label="Preview da cena">
       <SceneStage
+        caixa={caixa}
         background={background}
         backgroundAlt={scene.description?.trim() || background.label}
         characters={resolveStageCharacters(scene, entryIndex, definitions)}

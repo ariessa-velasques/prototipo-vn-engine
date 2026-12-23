@@ -102,6 +102,7 @@ App (App.tsx) — escolhe a raiz pelo modo de build (ADR-0010)
 │   │   └── DialogueEditor (sequência de falas + escolha + próxima cena — ADR-0012)
 │   │         └── CampoTexto (quebra linha, limite visível — ADR-0022)
 │   ├── BranchEditor ─ modo "Ramificações" (R4; React Flow)
+│   ├── DialogueBoxEditor ─ modo "Caixa de diálogo" (formato e cores; ADR-0043)
 │   ├── MenuEditor   ─ modo "Menu do jogo" (título + texto "Sobre"; preview do GameMenu)
 │   ├── StoryPlayer  ─ modo "Jogar" (percorre a história)
 │   ├── ReviewPanel  ─ aba "Revisar" (pontas soltas, ADR-0034)
@@ -159,6 +160,7 @@ não inflar a evidência de atendimento aos requisitos (ADR-0018).
 | Funcionalidade | Onde está | Relação com R1–R4 | ADR |
 | --- | --- | --- | --- |
 | Menu inicial do jogo e editor de menu | `player/GameMenu.tsx`, `components/MenuEditor.tsx`, campos `title`/`about` em `types.ts` | Nenhuma; adicional de demonstração. | ADR-0011, ADR-0013 |
+| Aparência da caixa de diálogo | `DialogueBoxEditor.tsx`, `DialogueBox.tsx`, `caixaDialogo.ts`, `Story.dialogueBox` | R1 (edição visual); extensão do palco. | ADR-0043 |
 | Imagem de fundo do menu | `MenuEditor.tsx` (envio), `GameMenu.tsx` (superfície de leitura), `Story.menuBackground` | Nenhuma; extensão do menu, que já é adicional. | ADR-0024 |
 | Persistência de projetos (`.vnproj`) | Tipo `ProjectFile` em `types.ts`, gravação atômica no processo principal | Nenhuma; o mapeamento não trata de salvar/abrir. Respeita R3 por ser 100% local. | ADR-0014 |
 | Biblioteca de projetos e salvamento automático | `components/ProjectLibrary.tsx`, IPC `biblioteca:*` em `src/main/index.ts`, ponte em `src/preload/index.ts` | Nenhuma; é o que permite ao escritor voltar ao próprio trabalho. Respeita R3 por ser 100% local. | ADR-0023, ADR-0026 |

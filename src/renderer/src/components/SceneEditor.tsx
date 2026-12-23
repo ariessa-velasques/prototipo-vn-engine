@@ -1,5 +1,6 @@
 import { useEffect, useState, type JSX } from 'react'
 import type { CharacterDefinition, ImageAsset, Scene, Story } from '../types'
+import { caixaDaHistoria } from '../caixaDialogo'
 import { falasComExpressao } from '../expressoes'
 import { cenasQueUsam, escolhidos, type TipoEscolhido } from '../escolhidos'
 import { findCharacter } from '../characters'
@@ -147,6 +148,7 @@ export function SceneEditor({
           background={selectedBackground}
           definitions={definitions}
           entryIndex={previewIndex}
+          caixa={caixaDaHistoria(story.dialogueBox)}
         />
 
         <DialogueEditor

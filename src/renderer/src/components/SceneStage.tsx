@@ -1,11 +1,14 @@
 import type { JSX, ReactNode } from 'react'
-import type { ImageAsset } from '../types'
+import type { CaixaDialogo, ImageAsset } from '../types'
 import type { StageCharacter } from '../characters'
+import { DialogueBox } from './DialogueBox'
 
 interface SceneStageProps {
   background: ImageAsset | null
   /** Personagens resolvidos (use resolveStageCharacters). */
   characters: StageCharacter[]
+  /** Formato e cores da caixa de diálogo (use caixaDaHistoria). */
+  caixa: CaixaDialogo
   /** Nome de quem fala na entrada atual (vazio oculta a etiqueta). */
   speakerName?: string
   /** Texto exibido na caixa de diálogo (fala ou pergunta da escolha). */
@@ -42,6 +45,7 @@ interface SceneStageProps {
 export function SceneStage({
   background,
   characters,
+  caixa,
   speakerName = '',
   dialogueText = '',
   advanceHint = false,
@@ -77,30 +81,13 @@ export function SceneStage({
       <div aria-live={anunciar ? 'polite' : undefined} aria-atomic={anunciar || undefined}>
         {anuncioAntes && <p className="so-leitor">{anuncioAntes}</p>}
         {hasDialogue && (
-          <div className="dialogue-box">
-            {speakerName.trim() !== '' && (
-              <div className="dialogue-box-name">{speakerName}</div>
-            )}
-            {dialogueText.trim() !== '' && (
-              <p className="dialogue-box-text">{dialogueText}</p>
-            )}
-            {/* Seta de avanço: convenção do gênero para "clique para continuar".
-                Decorativa — o avanço é por clique em qualquer lugar (ADR-0020). */}
-            {advanceHint && (
-              <span className="dialogue-advance" aria-hidden="true">
-                <svg viewBox="0 0 12 8" width="12" height="8" focusable="false">
-                  <path
-                    d="M1 1.5 L6 6.5 L11 1.5"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </span>
-            )}
-          </div>
+          <DialogueBox
+            aparencia={caixa}
+            nome={speakerName}
+            texto={dialogueText}
+            lugar={characters.find((c) => c.speaking)?.position}
+            seta={advanceHint}
+          />
         )}
         {anuncioDepois && <p className="so-leitor">{anuncioDepois}</p>}
       </div>

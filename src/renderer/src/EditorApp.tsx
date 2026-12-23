@@ -9,13 +9,14 @@ import { trocarExpressao } from './expressoes'
 import { ReviewPanel } from './components/ReviewPanel'
 import { SceneEditor } from './components/SceneEditor'
 import { BranchEditor } from './components/BranchEditor'
+import { DialogueBoxEditor } from './components/DialogueBoxEditor'
 import { MenuEditor } from './components/MenuEditor'
 import { ExportDialog } from './components/ExportDialog'
 import { ProjectLibrary } from './components/ProjectLibrary'
 import { StoryPlayer } from './player/StoryPlayer'
 
 /** Os modos da ferramenta de autoria (dentro de um projeto aberto). */
-type EditorMode = 'cena' | 'grafo' | 'menu' | 'revisar' | 'jogar'
+type EditorMode = 'cena' | 'grafo' | 'caixa' | 'menu' | 'revisar' | 'jogar'
 
 /** Estado do salvamento automático, mostrado no cabeçalho (ADR-0023). */
 type EstadoSalvamento = { tipo: 'ocioso' } | { tipo: 'salvando' } | { tipo: 'salvo'; em: string } | { tipo: 'erro' }
@@ -217,6 +218,7 @@ export function EditorApp(): JSX.Element {
   const tabs: { id: EditorMode; label: string }[] = [
     { id: 'cena', label: 'Editor de cena' },
     { id: 'grafo', label: 'Ramificações' },
+    { id: 'caixa', label: 'Caixa de diálogo' },
     { id: 'menu', label: 'Menu do jogo' },
     { id: 'revisar', label: 'Revisar' },
     { id: 'jogar', label: '▶ Jogar' }
@@ -346,6 +348,17 @@ export function EditorApp(): JSX.Element {
             setActiveSceneId(sceneId)
             setMode('cena')
           }}
+        />
+      )}
+
+      {mode === 'caixa' && (
+        <DialogueBoxEditor
+          story={story}
+          backgrounds={backgrounds}
+          definitions={definitions}
+          onChange={(dialogueBox) =>
+            setStory((atual) => (atual ? { ...atual, dialogueBox } : atual))
+          }
         />
       )}
 

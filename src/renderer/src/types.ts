@@ -149,6 +149,16 @@ export interface Scene {
   graphPosition: { x: number; y: number }
 }
 
+export type FormatoCaixa = 'papel' | 'simples' | 'balao' | 'faixa' | 'moldura' | 'recortada'
+
+/** Aparência da caixa de diálogo do jogo. Cores em `#rrggbb`. */
+export interface CaixaDialogo {
+  formato: FormatoCaixa
+  cor: string
+  /** Fundo da etiqueta com o nome de quem fala. */
+  corNome: string
+}
+
 /**
  * A história completa: cenas, ponto de partida e os textos do menu do
  * jogo. É esta estrutura que o modo de jogo percorre e que a exportação
@@ -163,6 +173,8 @@ export interface Story {
    * (ADR-0024). Ausente/null = fundo padrão de formas pastéis.
    */
   menuBackground?: string | null
+  /** Aparência da caixa de diálogo; ausente = padrão (ADR-0043). */
+  dialogueBox?: CaixaDialogo
   startSceneId: string
   scenes: Scene[]
   /**

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type JSX } from 'react
 import type { SaveJogo } from '../../../preload'
 import type { CharacterDefinition, ImageAsset, Story } from '../types'
 import { findCharacter, resolveStageCharacters } from '../characters'
+import { caixaDaHistoria } from '../caixaDialogo'
 import { SceneStage } from '../components/SceneStage'
 import { useDialogo } from '../useDialogo'
 import { SaveSlots, idDoSlot } from './SaveSlots'
@@ -216,6 +217,7 @@ export function StoryPlayer({
       onClick={handleStageClick}
     >
       <SceneStage
+        caixa={caixaDaHistoria(story.dialogueBox)}
         background={background}
         characters={stageCharacters}
         speakerName={finished ? '' : (speaker?.name ?? '')}
