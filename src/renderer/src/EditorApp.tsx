@@ -3,6 +3,8 @@ import type { ImageAsset, ProjectFile, Scene, Story } from './types'
 import { createProject, createScene, isProjectFile } from './types'
 import { buildCharacterDefinitions } from './characters'
 import { BUILTIN_BACKGROUNDS, BUILTIN_CHARACTERS } from './assetCatalog'
+import { revisarHistoria } from './revisao'
+import { ReviewPanel } from './components/ReviewPanel'
 import { SceneEditor } from './components/SceneEditor'
 import { BranchEditor } from './components/BranchEditor'
 import { MenuEditor } from './components/MenuEditor'
@@ -11,7 +13,7 @@ import { ProjectLibrary } from './components/ProjectLibrary'
 import { StoryPlayer } from './player/StoryPlayer'
 
 /** Os modos da ferramenta de autoria (dentro de um projeto aberto). */
-type EditorMode = 'cena' | 'grafo' | 'menu' | 'jogar'
+type EditorMode = 'cena' | 'grafo' | 'menu' | 'revisar' | 'jogar'
 
 /** Estado do salvamento automático, mostrado no cabeçalho (ADR-0023). */
 type EstadoSalvamento = { tipo: 'ocioso' } | { tipo: 'salvando' } | { tipo: 'salvo'; em: string } | { tipo: 'erro' }
@@ -38,6 +40,8 @@ export function EditorApp(): JSX.Element {
   const [mode, setMode] = useState<EditorMode>('cena')
   const [backgrounds, setBackgrounds] = useState<ImageAsset[]>(BUILTIN_BACKGROUNDS)
   const [characters, setCharacters] = useState<ImageAsset[]>(BUILTIN_CHARACTERS)
+  // Fala a destacar quando a cena é aberta pela revisão (ADR-0034).
+  const [entradaInicial, setEntradaInicial] = useState<string | null>(null)
   const [exporting, setExporting] = useState(false)
   const [salvamento, setSalvamento] = useState<EstadoSalvamento>({ tipo: 'ocioso' })
   const [recarregarBiblioteca, setRecarregarBiblioteca] = useState(0)
@@ -49,6 +53,13 @@ export function EditorApp(): JSX.Element {
   // R1: o elenco do projeto é DERIVADO dos arquivos de sprite, agrupados
   // pela convenção `nome_expressao` — não há cadastro manual (ADR-0016).
   const definitions = useMemo(() => buildCharacterDefinitions(characters), [characters])
+
+  // ADR-0034: refeita a cada mudança; é barata e não toca a história.
+  const avisos = useMemo(
+    () => (story ? revisarHistoria(story, definitions, backgrounds) : []),
+    [story, definitions, backgrounds]
+  )
+  const problemas = avisos.filter((a) => a.nivel === 'problema').length
 
   const montarArquivo = useCallback((): ProjectFile | null => {
     if (!story || !projetoId) return null
@@ -158,7 +169,7 @@ export function EditorApp(): JSX.Element {
   if (!projetoId || !story) {
     return (
       <div className="editor-app">
-        {avisoBiblioteca && <p className="modal-error biblioteca-aviso">{avisoBiblioteca}</p>}
+        {avisoBiblioteca && <p role="alert" className="modal-error biblioteca-aviso">{avisoBiblioteca}</p>}
         <ProjectLibrary
           onAbrir={abrirProjeto}
           onCriar={criarProjeto}
@@ -199,6 +210,7 @@ export function EditorApp(): JSX.Element {
     { id: 'cena', label: 'Editor de cena' },
     { id: 'grafo', label: 'Ramificações' },
     { id: 'menu', label: 'Menu do jogo' },
+    { id: 'revisar', label: 'Revisar' },
     { id: 'jogar', label: '▶ Jogar' }
   ]
 
@@ -229,15 +241,31 @@ export function EditorApp(): JSX.Element {
         >
           {rotuloSalvamento}
         </span>
+        {/* Só a falha interrompe quem usa leitor de tela (ADR-0035). */}
+        <span role="alert" className="so-leitor">
+          {salvamento.tipo === 'erro' ? 'Não foi possível salvar o projeto.' : ''}
+        </span>
         <nav className="mode-tabs" aria-label="Modo do editor">
           {tabs.map((tab) => (
             <button
               key={tab.id}
               type="button"
               className={`mode-tab ${mode === tab.id ? 'is-active' : ''}`}
-              onClick={() => setMode(tab.id)}
+              aria-current={mode === tab.id ? 'page' : undefined}
+              onClick={() => {
+                setEntradaInicial(null)
+                setMode(tab.id)
+              }}
             >
               {tab.label}
+              {tab.id === 'revisar' && problemas > 0 && (
+                <span className="aba-contador">
+                  {problemas}
+                  <span className="so-leitor">
+                    {problemas === 1 ? ' problema' : ' problemas'}
+                  </span>
+                </span>
+              )}
             </button>
           ))}
         </nav>
@@ -268,7 +296,11 @@ export function EditorApp(): JSX.Element {
           definitions={definitions}
           onPatchScene={(patch) => patchScene(activeScene.id, patch)}
           onAddScene={addScene}
-          onNavigateToScene={setActiveSceneId}
+          onNavigateToScene={(sceneId) => {
+            setEntradaInicial(null)
+            setActiveSceneId(sceneId)
+          }}
+          entradaInicial={entradaInicial}
           onImportBackground={(asset) => setBackgrounds((list) => [...list, asset])}
           onImportCharacters={(assets) => setCharacters((list) => [...list, ...assets])}
         />
@@ -280,6 +312,7 @@ export function EditorApp(): JSX.Element {
           onStoryChange={(nova) => setStory(nova)}
           onAddScene={addScene}
           onEditScene={(sceneId) => {
+            setEntradaInicial(null)
             setActiveSceneId(sceneId)
             setMode('cena')
           }}
@@ -292,6 +325,18 @@ export function EditorApp(): JSX.Element {
           onStoryChange={(patch) =>
             setStory((current) => (current ? { ...current, ...patch } : current))
           }
+        />
+      )}
+
+      {mode === 'revisar' && (
+        <ReviewPanel
+          avisos={avisos}
+          scenes={story.scenes}
+          onAbrir={(sceneId, entryId) => {
+            setActiveSceneId(sceneId)
+            setEntradaInicial(entryId ?? null)
+            setMode('cena')
+          }}
         />
       )}
 

@@ -1019,5 +1019,75 @@ entre expressões do mesmo personagem e origem da arte difícil de
 explicar) e pacotes de sprites de terceiros (licenças a conferir uma a
 uma, já que a arte segue dentro do jogo exportado).
 
-**Pendente:** typecheck, build e teste no aplicativo. Até aqui foram conferidos os
-desenhos num navegador e a correspondência entre catálogo e arquivos.
+**Verificado no app:** typecheck e build do editor e do jogo sem erro; no
+Editor de cena, nenhuma das imagens da galeria falhou ao carregar, e as
+expressões trocam por fala no palco e no jogo.
+
+---
+
+## ADR-0034 — Revisão da história, com regras fixas (2026-12-23)
+
+**Decisão:** nova aba **Revisar**, que lista as pontas soltas da história
+e abre a cena de cada uma com a fala já selecionada. A aba mostra o número
+de problemas enquanto se escreve.
+
+**Contexto:** a ausência de validação do grafo era um limite assumido. Uma
+opção sem destino encerrava a história sem avisar ninguém, e o escritor só
+descobria jogando aquele caminho.
+
+**O que é apontado:**
+- *problemas:* opção sem destino ou sem texto, escolha sem opções, imagem
+  que não está no projeto, fala de personagem fora do palco;
+- *vale conferir:* cena que nenhum caminho alcança, cena sem fundo ou sem
+  falas, fala ou pergunta em branco, opção com o texto inicial, história
+  sem fim;
+- *acessibilidade:* cena com fundo importado e sem descrição (ADR-0035).
+
+**Limites, por decisão (R2):** são regras determinísticas, sem IA. A
+revisão não lê o sentido do texto, não sugere redação e não corrige nada.
+Também não bloqueia: dá para jogar e exportar com avisos abertos.
+
+**Implementação:** `revisao.ts` é uma função pura sobre a `Story`,
+recalculada a cada mudança. Por não importar nada em execução, é testada
+com o executor de testes do próprio Node (`npm test`), sem dependência
+nova; exige Node 22.18 ou superior.
+
+**Verificado:** 12 testes automáticos. No app: um projeto com uma opção
+sem destino e uma cena solta gera os três avisos esperados, e "Abrir a
+cena" leva à escolha certa.
+
+---
+
+## ADR-0035 — Teclado e leitor de tela (2026-12-23)
+
+**Decisão:** o editor e o jogo passam a poder ser usados sem mouse nas
+ações principais e a informar o leitor de tela sobre o que muda.
+
+**No jogo:**
+- cada fala nova é anunciada, com o nome de quem fala; numa escolha, as
+  opções são lidas junto; o fim também é anunciado;
+- personagens têm texto alternativo ("Mio, triste").
+
+**No editor:**
+- campo opcional **Descrição** na cena, escrito pelo escritor (R2) e lido
+  antes da primeira fala. É guardado em `Scene.description`, opcional, e
+  por isso os projetos antigos abrem sem conversão;
+- grafo: Enter ou Espaço seleciona cena e conexão, as setas movem a cena,
+  e **Ligar a cena a…** conecta sem arrastar. Os textos que o React Flow
+  lê, em inglês por padrão, foram traduzidos;
+- botões de seleção informam qual está ativo, e os botões "✕" têm nome;
+- as janelas sobrepostas prendem o foco, fecham com Esc e devolvem o foco
+  a quem as abriu (`useDialogo.ts`).
+
+**Alternativa descartada:** descrição por imagem, em vez de por cena. A
+mesma imagem serve a cenas diferentes, e o que importa descrever muda.
+
+**Referência:** WCAG 2.2, em especial os critérios 1.1.1 (texto
+alternativo), 2.1.1 (teclado), 2.5.7 (alternativa ao arraste), 4.1.2
+(nome e estado) e 4.1.3 (mensagens de status). Não é declaração de
+conformidade.
+
+**Verificado no app:** por eventos de teclado, foram percorridos os
+caminhos acima, lendo o conteúdo exposto ao leitor de tela; o jogo
+exportado foi conferido até a segunda fala. **Pendente:** ouvir com um
+leitor de tela de verdade (NVDA) e testar com pessoas.

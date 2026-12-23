@@ -108,6 +108,8 @@ de rastreabilidade requisito → código do
 | **Imagem de fundo do menu** | O escritor envia a arte de fundo do menu do jogo. | Nenhuma; extensão do menu, que já é adicional. | ADR-0024 |
 | **Partidas salvas no jogo** | "Salvar partida" abre cinco lotes numerados; "Continuar" e "Carregar jogo" no menu. | Nenhuma; o mapeamento não trata de saves. Respeita R3 por ser 100% local. | ADR-0025, ADR-0028 |
 | **Galeria ampliada** | Mais 12 personagens (seis expressões cada) e 12 cenários embutidos, desenhados em código. | Nenhuma nova: é conteúdo de exemplo para o R1, que já é atendido pela seleção e pela importação de imagens. | ADR-0033 |
+| **Revisão da história** | Aba "Revisar" que aponta pontas soltas (opção sem destino, cena inalcançável, fala em branco) e abre a cena de cada uma. Regras fixas, sem IA. | Nenhuma nova; apoia o R4 e respeita o R2, pois só aponta. | ADR-0034 |
+| **Teclado e leitor de tela** | Falas anunciadas no jogo, descrição de cena, grafo operável pelo teclado, janelas que fecham com Esc. | Nenhuma nova; acessibilidade do que já existia. | ADR-0035 |
 
 Importação de imagens do próprio escritor (ADR-0004), elenco de até três
 personagens por cena (ADR-0015), expressões por fala (ADR-0016) e
@@ -131,6 +133,7 @@ Outros comandos:
 
 ```bash
 npm run typecheck   # verificação de tipos TypeScript
+npm test            # testes da revisão da história (Node 22.18 ou superior)
 npm run build       # typecheck + build de produção da ferramenta de autoria
 npm run build:game  # typecheck + build de produção do jogo exportado
 ```
@@ -194,6 +197,7 @@ prototipo/
 ├── package.json
 ├── electron.vite.config.ts    # configuração de build (electron-vite)
 ├── electron-builder.yml       # configuração de empacotamento (R3)
+├── testes/                    # testes automáticos (`npm test`)
 ├── ferramentas/
 │   └── arte/                  # desenha a galeria embutida (ADR-0033)
 │       ├── gerar.py           # grava os SVGs em assets/
@@ -208,6 +212,8 @@ prototipo/
             ├── EditorApp.tsx      # ferramenta de autoria: estado da Story + navegação
             ├── GameApp.tsx        # raiz do jogo exportado (menu + player)
             ├── types.ts           # modelo de dados (Story, Scene, DialogueEntry, CharacterDefinition)
+            ├── revisao.ts         # pontas soltas da história, por regras fixas (ADR-0034)
+            ├── useDialogo.ts      # foco e Esc nas janelas sobrepostas (ADR-0035)
             ├── characters.ts      # convenção nome_expressão, agrupamento e palco (R1)
             ├── assetCatalog.ts    # catálogo dos assets embutidos (ADR-0033)
             ├── story/story.json   # história embutida no jogo exportado
@@ -226,6 +232,7 @@ prototipo/
             │   ├── CampoTexto.tsx      # campo que quebra linha, com limite visível (R1)
             │   ├── MenuEditor.tsx      # editor do menu do jogo (adicional posterior, fora de R1-R4)
             │   ├── ProjectLibrary.tsx  # biblioteca de projetos (adicional posterior, fora de R1-R4)
+            │   ├── ReviewPanel.tsx     # aba Revisar (ADR-0034)
             │   └── ExportDialog.tsx    # gerar executável: SO + destino + progresso (R3)
             └── player/
                 ├── StoryPlayer.tsx     # modo de jogo (percorre a história)

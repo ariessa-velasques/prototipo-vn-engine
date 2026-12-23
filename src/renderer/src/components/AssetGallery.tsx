@@ -66,6 +66,7 @@ export function AssetGallery({
           className={`gallery-item gallery-item--none thumb--${thumbShape} ${
             selectedId === null ? 'is-selected' : ''
           }`}
+          aria-pressed={selectedId === null}
           onClick={() => onSelect(null)}
         >
           <span>{noneLabel}</span>
@@ -79,10 +80,11 @@ export function AssetGallery({
           className={`gallery-item thumb--${thumbShape} ${
             selectedId === asset.id ? 'is-selected' : ''
           }`}
+          aria-pressed={selectedId === asset.id}
           onClick={() => onSelect(asset.id)}
           title={asset.label}
         >
-          <img src={asset.url} alt={asset.label} draggable={false} />
+          <img src={asset.url} alt="" draggable={false} />
           <span className="gallery-item-label">
             {asset.label}
             {asset.imported && ' (importada)'}

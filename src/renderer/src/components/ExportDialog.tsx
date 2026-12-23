@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type JSX } from 'react'
+import { useDialogo } from '../useDialogo'
 
 type ExportTarget = 'windows' | 'linux' | 'mac'
 
@@ -79,18 +80,28 @@ export function ExportDialog({ projectContent, onClose }: ExportDialogProps): JS
   }
 
   const generating = status === 'gerando'
+  const janela = useDialogo(true, generating ? undefined : onClose)
 
   return (
     <div className="modal-backdrop" onClick={generating ? undefined : onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
+      <div
+        ref={janela}
+        className="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titulo-exportar"
+        tabIndex={-1}
+        onClick={(e) => e.stopPropagation()}
+      >
         <header className="modal-head">
-          <h2>Gerar executável do jogo</h2>
+          <h2 id="titulo-exportar">Gerar executável do jogo</h2>
           <button
             type="button"
             className="entry-remove"
             disabled={generating}
             onClick={onClose}
             title="Fechar"
+            aria-label="Fechar"
           >
             ✕
           </button>
@@ -114,6 +125,7 @@ export function ExportDialog({ projectContent, onClose }: ExportDialogProps): JS
                   key={t.id}
                   type="button"
                   className={`target-option ${target === t.id ? 'is-selected' : ''}`}
+                  aria-pressed={target === t.id}
                   disabled={generating}
                   onClick={() => setTarget(t.id)}
                 >
@@ -129,9 +141,12 @@ export function ExportDialog({ projectContent, onClose }: ExportDialogProps): JS
               </pre>
             )}
 
-            {message && (
-              <p className={status === 'erro' ? 'modal-error' : 'modal-success'}>{message}</p>
-            )}
+            <div role="status">
+              {generating && <p className="so-leitor">Gerando o executável…</p>}
+              {message && (
+                <p className={status === 'erro' ? 'modal-error' : 'modal-success'}>{message}</p>
+              )}
+            </div>
 
             <footer className="modal-actions">
               {status === 'pronto' && outputPath && (

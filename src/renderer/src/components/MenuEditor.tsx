@@ -64,7 +64,7 @@ export function MenuEditor({ story, onStoryChange }: MenuEditorProps): JSX.Eleme
 
         {/* ADR-0024: imagem de fundo do menu, enviada pelo escritor. */}
         <div className="menu-editor-field">
-          <label>Imagem de fundo do menu</label>
+          <span className="menu-editor-rotulo">Imagem de fundo do menu</span>
           {story.menuBackground ? (
             <div className="menu-fundo-atual">
               <img src={story.menuBackground} alt="Fundo do menu escolhido" />

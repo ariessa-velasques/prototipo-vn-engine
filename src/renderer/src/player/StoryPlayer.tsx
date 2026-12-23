@@ -3,6 +3,7 @@ import type { SaveJogo } from '../../../preload'
 import type { CharacterDefinition, ImageAsset, Story } from '../types'
 import { findCharacter, resolveStageCharacters } from '../characters'
 import { SceneStage } from '../components/SceneStage'
+import { useDialogo } from '../useDialogo'
 import { SaveSlots, idDoSlot } from './SaveSlots'
 
 /** ADR-0032: tamanhos de fonte do jogo, como multiplicador do tamanho base. */
@@ -70,6 +71,7 @@ export function StoryPlayer({
   const [avisoSave, setAvisoSave] = useState('')
   const [escolhendoSlot, setEscolhendoSlot] = useState(false)
   const [saves, setSaves] = useState<SaveJogo[]>([])
+  const janelaSave = useDialogo(escolhendoSlot, () => setEscolhendoSlot(false))
   // ADR-0032: tamanho da fonte escolhido pelo jogador, lembrado entre
   // partidas (localStorage, local à máquina — R3).
   const [nivelFonte, setNivelFonte] = useState(lerNivelFonte)
@@ -198,6 +200,15 @@ export function StoryPlayer({
 
   const showChoiceButtons = !finished && entry?.type === 'choice'
 
+  // ADR-0035: o que o leitor de tela ouve além da fala. A descrição entra
+  // só no começo da cena, para não se repetir a cada avanço.
+  const descricao = scene.description?.trim() ?? ''
+  const anuncioDepois = finished
+    ? 'Fim da história.'
+    : entry?.type === 'choice'
+      ? `Escolha entre ${entry.options.length} ${entry.options.length === 1 ? 'opção' : 'opções'}: ${entry.options.map((o) => o.text).join('; ')}.`
+      : ''
+
   return (
     <div
       className="player-root"
@@ -210,12 +221,18 @@ export function StoryPlayer({
         speakerName={finished ? '' : (speaker?.name ?? '')}
         dialogueText={finished ? '' : (entry?.text ?? '')}
         advanceHint={!finished && entry?.type !== 'choice'}
+        // Sem descrição, só o nome de um fundo embutido serve de texto: o
+        // de um importado é nome de arquivo.
+        backgroundAlt={descricao || (background?.imported ? '' : (background?.label ?? ''))}
+        anunciar
+        anuncioAntes={!finished && entryIndex === 0 ? descricao : ''}
+        anuncioDepois={anuncioDepois}
       >
         {/* Véu durante a decisão: separa os botões claros da arte da cena. */}
         {showChoiceButtons && <div className="player-choice-veil" />}
 
         {showChoiceButtons && entry.type === 'choice' && (
-          <div className="player-choices">
+          <div className="player-choices" role="group" aria-label="Opções">
             {entry.options.map((option) => (
               <button
                 key={option.id}
@@ -283,8 +300,16 @@ export function StoryPlayer({
             setEscolhendoSlot(false)
           }}
         >
-          <div className="save-painel" onClick={(e) => e.stopPropagation()}>
-            <h2 className="save-painel-titulo">Salvar partida</h2>
+          <div
+            ref={janelaSave}
+            className="save-painel"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="titulo-salvar"
+            tabIndex={-1}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 id="titulo-salvar" className="save-painel-titulo">Salvar partida</h2>
             <p className="save-painel-hint">
               Escolha um dos cinco lotes. Você volta a esta partida pelo
               &quot;Continuar&quot; do menu.
@@ -301,7 +326,9 @@ export function StoryPlayer({
 
       {!finished && (
         <div className="player-barra">
-          {avisoSave && <span className="player-aviso">{avisoSave}</span>}
+          <span role="status">
+            {avisoSave && <span className="player-aviso">{avisoSave}</span>}
+          </span>
           {/* ADR-0032: ajuste do tamanho do texto, para quem joga. */}
           <div className="player-fonte" role="group" aria-label="Tamanho do texto">
             <button

@@ -97,6 +97,7 @@ export function DialogueEditor({
           entry.id === selectedEntryId ? 'is-selected' : ''
         }`}
         onClick={() => onSelectEntry(entry.id)}
+        onFocus={() => onSelectEntry(entry.id)}
       >
         <div className="dialogue-entry-head">
           <span className="dialogue-entry-index">{index + 1}</span>
@@ -105,6 +106,7 @@ export function DialogueEditor({
             type="button"
             className="entry-remove"
             title="Remover a escolha"
+            aria-label="Remover a escolha"
             onClick={(e) => {
               e.stopPropagation()
               removeEntry(entry.id)
@@ -123,12 +125,12 @@ export function DialogueEditor({
           onChange={(valor) => patchEntry(entry.id, { text: valor })}
         />
         <ul className="option-list">
-          {entry.options.map((option) => (
+          {entry.options.map((option, posicao) => (
             <li key={option.id} className="option-row">
               <CampoTexto
                 className="option-text"
                 value={option.text}
-                ariaLabel="Texto da opção"
+                ariaLabel={`Texto da opção ${posicao + 1}`}
                 limite={LIMITE_OPCAO}
                 multilinha={false}
                 onChange={(valor) => patchOption(option.id, { text: valor })}
@@ -136,7 +138,7 @@ export function DialogueEditor({
               <span className="option-arrow">→</span>
               <select
                 value={option.targetSceneId}
-                aria-label="Cena de destino"
+                aria-label={`Cena de destino da opção ${posicao + 1}`}
                 onChange={(e) => {
                   // R4: destino escolhido numa lista de cenas — ou criado
                   // ali mesmo, sem sair do editor.
@@ -160,6 +162,7 @@ export function DialogueEditor({
                 type="button"
                 className="entry-remove"
                 title="Remover opção"
+                aria-label={`Remover a opção ${posicao + 1}`}
                 onClick={() =>
                   patchEntry(entry.id, {
                     options: entry.options.filter((o) => o.id !== option.id)
@@ -204,6 +207,8 @@ export function DialogueEditor({
               key={entry.id}
               className={`dialogue-entry ${entry.id === selectedEntryId ? 'is-selected' : ''}`}
               onClick={() => onSelectEntry(entry.id)}
+              // Quem anda com Tab vê no palco a fala em que está (ADR-0035).
+              onFocus={() => onSelectEntry(entry.id)}
             >
               <span className="dialogue-entry-index">{index + 1}</span>
               {/* R1: quem fala é escolhido entre os personagens do elenco
@@ -211,7 +216,7 @@ export function DialogueEditor({
               <select
                 className="entry-speaker"
                 value={entry.speakerId}
-                aria-label="Quem fala"
+                aria-label={`Quem fala na fala ${index + 1}`}
                 onChange={(e) => {
                   const speakerId = e.target.value
                   const character = findCharacter(cast, speakerId)
@@ -238,7 +243,7 @@ export function DialogueEditor({
                   <select
                     className="entry-expression"
                     value={entry.expression}
-                    aria-label="Expressão"
+                    aria-label={`Expressão na fala ${index + 1}`}
                     onChange={(e) => patchEntry(entry.id, { expression: e.target.value })}
                   >
                     {character.expressions.map((expression) => (
@@ -253,7 +258,7 @@ export function DialogueEditor({
                 className="entry-text"
                 value={entry.text}
                 placeholder="Texto da fala…"
-                ariaLabel="Texto da fala"
+                ariaLabel={`Texto da fala ${index + 1}`}
                 limite={LIMITE_FALA}
                 linhasMax={4}
                 onChange={(valor) => patchEntry(entry.id, { text: valor })}
@@ -262,6 +267,7 @@ export function DialogueEditor({
                 type="button"
                 className="entry-remove"
                 title="Remover fala"
+                aria-label={`Remover a fala ${index + 1}`}
                 onClick={(e) => {
                   e.stopPropagation()
                   removeEntry(entry.id)

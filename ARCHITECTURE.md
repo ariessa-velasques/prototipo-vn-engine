@@ -102,6 +102,7 @@ App (App.tsx) — escolhe a raiz pelo modo de build (ADR-0010)
 │   ├── BranchEditor ─ modo "Ramificações" (R4; React Flow)
 │   ├── MenuEditor   ─ modo "Menu do jogo" (título + texto "Sobre"; preview do GameMenu)
 │   ├── StoryPlayer  ─ modo "Jogar" (percorre a história)
+│   ├── ReviewPanel  ─ aba "Revisar" (pontas soltas, ADR-0034)
 │   └── ExportDialog ─ gerar executável: sistema operacional, destino, progresso (R3)
 │
 └── GameApp (jogo exportado; usado só no build --mode player)
@@ -161,6 +162,8 @@ não inflar a evidência de atendimento aos requisitos (ADR-0018).
 | Biblioteca de projetos e salvamento automático | `components/ProjectLibrary.tsx`, IPC `biblioteca:*` em `src/main/index.ts`, ponte em `src/preload/index.ts` | Nenhuma; é o que permite ao escritor voltar ao próprio trabalho. Respeita R3 por ser 100% local. | ADR-0023, ADR-0026 |
 | Partidas salvas no jogo | IPC `saves:*` em `src/main/index.ts` (registrado também no build de jogo), `player/SaveSlots.tsx` (os cinco lotes, tela compartilhada entre salvar e carregar), `StoryPlayer.tsx` (salvar), `GameMenu.tsx` (Continuar / Carregar jogo) | Nenhuma; o mapeamento não trata de saves. Respeita R3 por ser 100% local. | ADR-0025, ADR-0028 |
 | Galeria ampliada (12 personagens e 12 cenários) | `assetCatalog.ts` (catálogo), `assets/characters` e `assets/backgrounds` (SVGs), `ferramentas/arte` (código que os desenha; não entra no aplicativo) | Nenhuma nova; conteúdo de exemplo para o R1. | ADR-0033 |
+| Revisão da história | `revisao.ts` (regras, função pura), `components/ReviewPanel.tsx` (aba), `testes/revisao.test.ts` | Nenhuma nova; apoia o R4 e respeita o R2 (só aponta, sem IA). | ADR-0034 |
+| Teclado e leitor de tela | `SceneStage.tsx` e `StoryPlayer.tsx` (anúncios), `BranchEditor.tsx` (grafo), `useDialogo.ts` (janelas), `Scene.description` | Nenhuma nova; acessibilidade do que já existia. | ADR-0035 |
 
 Importação de imagens do escritor (ADR-0004), múltiplos personagens por
 cena (ADR-0015), expressões por fala (ADR-0016) e geração do executável
@@ -169,8 +172,8 @@ constam na tabela de rastreabilidade.
 
 ## Limites conhecidos desta etapa
 
-- A galeria ampliada (ADR-0033) ainda não passou por typecheck, build nem
-  teste no aplicativo; só os desenhos e o catálogo foram conferidos.
+- O uso com leitor de tela (ADR-0035) foi conferido pelo que o aplicativo
+  expõe, não com um leitor de verdade nem com pessoas.
 - A geração do executável roda a cadeia de build do projeto, então exige
   o editor executando a partir do código-fonte com as dependências
   instaladas; um editor já empacotado detecta e informa (ADR-0017). A
@@ -180,8 +183,9 @@ constam na tabela de rastreabilidade.
   exige wine; `.dmg` exige macOS. Gerar para o sistema em que o editor
   roda sempre funciona. O pipeline foi validado ponta a ponta pela
   interface, com o executável Linux (AppImage) rodando fora do projeto.
-- Sem validação de fluxos quebrados/cenas órfãs no grafo (fora do escopo
-  desta etapa); no jogo, um destino inexistente encerra a história.
+- A revisão (ADR-0034) aponta fluxos quebrados e cenas órfãs, mas não
+  impede jogar nem exportar; no jogo, um destino inexistente encerra a
+  história.
 - Entrada, saída e reposicionamento de personagem no meio de uma cena
   estão fora de escopo por decisão de modelo (ADR-0016): o elenco é fixo
   por cena, e a forma de expressar essas mudanças é encadear outra cena

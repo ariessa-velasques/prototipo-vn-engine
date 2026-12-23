@@ -5,7 +5,9 @@ import {
   Controls,
   MarkerType,
   type Connection,
+  type AriaLabelConfig,
   type Edge,
+  type EdgeChange,
   type Node,
   type NodeChange
 } from '@xyflow/react'
@@ -39,6 +41,22 @@ interface BranchEditorProps {
  * Tudo é feito graficamente — o escritor nunca representa o fluxo em
  * texto ou código.
  */
+/** Textos que o React Flow lê para leitores de tela (vêm em inglês). */
+const ROTULOS_GRAFO: Partial<AriaLabelConfig> = {
+  'node.a11yDescription.default':
+    'Enter ou espaço seleciona a cena. Com ela selecionada, as setas a movem e os botões acima do grafo agem sobre ela.',
+  'node.a11yDescription.keyboardDisabled': 'Enter ou espaço seleciona a cena.',
+  'node.a11yDescription.ariaLiveMessage': ({ direction, x, y }) =>
+    `Cena movida para ${{ up: 'cima', down: 'baixo', left: 'a esquerda', right: 'a direita' }[direction] ?? direction}. Nova posição: ${x}, ${y}.`,
+  'edge.a11yDescription.default':
+    'Enter ou espaço seleciona a conexão. O botão "Remover conexão" a apaga.',
+  'controls.ariaLabel': 'Controles do grafo',
+  'controls.zoomIn.ariaLabel': 'Aproximar',
+  'controls.zoomOut.ariaLabel': 'Afastar',
+  'controls.fitView.ariaLabel': 'Mostrar a história inteira',
+  'handle.ariaLabel': 'Conector'
+}
+
 /** Quantas ações do grafo o "Desfazer" guarda (ADR-0031). */
 const LIMITE_DESFAZER = 50
 
@@ -50,6 +68,8 @@ export function BranchEditor({
 }: BranchEditorProps): JSX.Element {
   const [selectedSceneId, setSelectedSceneId] = useState<string | null>(null)
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null)
+  // ADR-0035: conectar sem arrastar — destino escolhido numa lista.
+  const [destinoId, setDestinoId] = useState('')
   // ADR-0029: excluir cena pede confirmação. Guarda o id da cena em
   // confirmação; trocar a seleção cancela sozinho (o id deixa de bater).
   const [confirmarExclusao, setConfirmarExclusao] = useState<string | null>(null)
@@ -92,6 +112,8 @@ export function BranchEditor({
       story.scenes.map((scene) => ({
         id: scene.id,
         position: scene.graphPosition,
+        selected: scene.id === selectedSceneId,
+        ariaLabel: `Cena ${scene.title}${scene.id === story.startSceneId ? ', início da história' : ''}`,
         data: {
           label:
             scene.id === story.startSceneId ? `▶ ${scene.title} (início)` : scene.title
@@ -109,6 +131,7 @@ export function BranchEditor({
   // continuação linear via nextSceneId (tracejada, sem rótulo).
   const edges: Edge[] = useMemo(() => {
     const result: Edge[] = []
+    const titulo = new Map(story.scenes.map((s) => [s.id, s.title]))
     for (const scene of story.scenes) {
       for (const entry of scene.dialogue) {
         if (entry.type !== 'choice') continue
@@ -119,6 +142,8 @@ export function BranchEditor({
             source: scene.id,
             target: option.targetSceneId,
             label: option.text,
+            selected: option.id === selectedEdgeId,
+            ariaLabel: `Opção "${option.text}": de ${scene.title} para ${titulo.get(option.targetSceneId) ?? 'cena removida'}`,
             markerEnd: { type: MarkerType.ArrowClosed, color: '#5b46a8' },
             className: option.id === selectedEdgeId ? 'story-edge--selected' : ''
           })
@@ -132,6 +157,8 @@ export function BranchEditor({
           target: scene.nextSceneId,
           markerEnd: { type: MarkerType.ArrowClosed, color: '#8c837c' },
           style: { strokeDasharray: '6 4' },
+          selected: id === selectedEdgeId,
+          ariaLabel: `Continuação automática: de ${scene.title} para ${titulo.get(scene.nextSceneId) ?? 'cena removida'}`,
           className: `story-edge--auto ${id === selectedEdgeId ? 'story-edge--selected' : ''}`
         })
       }
@@ -139,11 +166,41 @@ export function BranchEditor({
     return result
   }, [story, selectedEdgeId])
 
+  // ADR-0035: Enter/Espaço num nó ou aresta em foco (e Esc para soltar)
+  // chegam como mudança de seleção; o clique passa também por aqui, com o
+  // mesmo efeito.
+  function selecionarPeloTeclado(
+    change: { id: string; selected: boolean },
+    tipo: 'cena' | 'conexao'
+  ): void {
+    const definir = tipo === 'cena' ? setSelectedSceneId : setSelectedEdgeId
+    const limparOutro = tipo === 'cena' ? setSelectedEdgeId : setSelectedSceneId
+    if (change.selected) {
+      definir(change.id)
+      limparOutro(null)
+    } else {
+      definir((atual) => (atual === change.id ? null : atual))
+    }
+  }
+
+  function handleEdgesChange(changes: EdgeChange[]): void {
+    for (const change of changes) {
+      if (change.type === 'select') selecionarPeloTeclado(change, 'conexao')
+    }
+  }
+
+  // Mover pelas setas também entra no "Desfazer", uma vez por toque.
+  function handleTeclaNoGrafo(e: React.KeyboardEvent): void {
+    const no = (e.target as HTMLElement).closest('.react-flow__node')
+    if (no && selectedSceneId && e.key.startsWith('Arrow') && !e.repeat) registrar()
+  }
+
   // Aplica de volta à Story apenas as mudanças de posição (arrastar nó);
   // o restante do grafo é sempre derivado.
   function handleNodesChange(changes: NodeChange[]): void {
     const moved = new Map<string, { x: number; y: number }>()
     for (const change of changes) {
+      if (change.type === 'select') selecionarPeloTeclado(change, 'cena')
       if (change.type === 'position' && change.position) {
         moved.set(change.id, change.position)
       }
@@ -160,7 +217,7 @@ export function BranchEditor({
   // R4: conectar dois nós. Origem terminando em escolha → nova opção
   // apontando para o destino; caso contrário → define (ou troca) o
   // nextSceneId — a manipulação direta substitui a aresta anterior.
-  function handleConnect(connection: Connection): void {
+  function handleConnect(connection: Pick<Connection, 'source' | 'target'>): void {
     if (!connection.source || !connection.target) return
     registrar()
     onStoryChange({
@@ -180,6 +237,13 @@ export function BranchEditor({
         return { ...s, nextSceneId: connection.target }
       })
     })
+  }
+
+  // Conectar pela lista: o mesmo caminho do arraste.
+  function conectarPelaLista(): void {
+    if (!selectedSceneId || !destinoId) return
+    handleConnect({ source: selectedSceneId, target: destinoId })
+    setDestinoId('')
   }
 
   function addScene(): void {
@@ -313,9 +377,32 @@ export function BranchEditor({
         >
           Terminar cena com escolha
         </button>
+        <div className="branch-conectar">
+          <select
+            value={destinoId}
+            aria-label="Cena para onde ligar a cena selecionada"
+            disabled={selectedSceneId === null}
+            onChange={(e) => setDestinoId(e.target.value)}
+          >
+            <option value="">Ligar a cena a…</option>
+            {story.scenes.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.title}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            className="toolbar-button"
+            disabled={selectedSceneId === null || destinoId === ''}
+            onClick={conectarPelaLista}
+          >
+            Ligar
+          </button>
+        </div>
         {confirmandoExclusao ? (
           <>
-            <span className="branch-confirmar">
+            <span className="branch-confirmar" role="alert">
               Excluir &quot;{cenaSelecionada?.title}&quot;?
               {ligacoesParaCena > 0 &&
                 ` ${ligacoesParaCena} ${ligacoesParaCena === 1 ? 'ligação chega' : 'ligações chegam'} nela e ${ligacoesParaCena === 1 ? 'ficará' : 'ficarão'} sem destino.`}
@@ -359,13 +446,17 @@ export function BranchEditor({
         </span>
       </div>
 
-      <div className="branch-canvas">
+      <div className="branch-canvas" onKeyDownCapture={handleTeclaNoGrafo}>
         <ReactFlow
           nodes={nodes}
           edges={edges}
           colorMode="light"
           fitView={story.scenes.length > 1}
+          ariaLabelConfig={ROTULOS_GRAFO}
+          // A tela só apaga pelos botões, que pedem confirmação (ADR-0029).
+          deleteKeyCode={null}
           onNodesChange={handleNodesChange}
+          onEdgesChange={handleEdgesChange}
           onConnect={handleConnect}
           // Arrastar um nó é UMA ação de desfazer, não uma por movimento.
           onNodeDragStart={registrar}

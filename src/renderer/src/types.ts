@@ -117,6 +117,12 @@ export interface Scene {
   title: string
   /** id do ImageAsset de fundo escolhido, ou null (palco vazio). */
   backgroundId: string | null
+  /**
+   * O que se vê na cena, em palavras (ADR-0035): lido pelo leitor de tela
+   * quando a cena começa. Escrito pelo escritor (R2); ausente nos projetos
+   * anteriores.
+   */
+  description?: string
   /** Personagens no palco, por posição (identidade do personagem ou null). */
   characters: SceneCharacters
   /** Sequência ordenada de falas/escolha percorrida com "avançar". */

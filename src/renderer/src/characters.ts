@@ -86,6 +86,8 @@ export interface StageCharacter {
   position: CharacterPosition
   characterId: string
   url: string
+  /** Texto alternativo da imagem, ex.: "Aiko, triste" (ADR-0035). */
+  alt: string
   /** true quando é quem fala na entrada atual (destaque visual). */
   speaking: boolean
 }
@@ -123,10 +125,16 @@ export function resolveStageCharacters(
     if (!characterId) continue
     const definition = findCharacter(definitions, characterId)
     if (!definition) continue
+    const url = expressionUrl(definition, currentExpression.get(characterId))
+    const expressao = definition.expressions.find((e) => e.url === url)?.name
     result.push({
       position,
       characterId,
-      url: expressionUrl(definition, currentExpression.get(characterId)),
+      url,
+      alt:
+        expressao && expressao !== DEFAULT_EXPRESSION
+          ? `${definition.name}, ${expressao}`
+          : definition.name,
       speaking: characterId === speakingId
     })
   }

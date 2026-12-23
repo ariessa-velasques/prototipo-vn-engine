@@ -97,6 +97,7 @@ export function SaveSlots({
                 type="button"
                 className="entry-remove"
                 title={`Apagar a partida do lote ${slot}`}
+                aria-label={`Apagar a partida do lote ${slot}`}
                 onClick={() => onExcluir(slot)}
               >
                 ✕

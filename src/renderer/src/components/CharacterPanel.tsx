@@ -88,11 +88,13 @@ export function CharacterPanel({
             key={pos.value}
             type="button"
             className={`position-button ${activeSlot === pos.value ? 'is-selected' : ''}`}
+            aria-pressed={activeSlot === pos.value}
             onClick={() => setActiveSlot(pos.value)}
           >
             {pos.label}
             <span
               className={`slot-indicator ${characters[pos.value] ? 'is-occupied' : ''}`}
+              role="img"
               aria-label={characters[pos.value] ? 'lugar ocupado' : 'lugar vazio'}
             />
           </button>
@@ -103,6 +105,7 @@ export function CharacterPanel({
         <button
           type="button"
           className={`gallery-item gallery-item--none ${occupantId === null ? 'is-selected' : ''}`}
+          aria-pressed={occupantId === null}
           onClick={() => setSlot(null)}
         >
           <span>Ninguém neste lugar</span>
@@ -125,9 +128,10 @@ export function CharacterPanel({
                   : definition.name
               }
               disabled={usedElsewhere}
+              aria-pressed={occupantId === definition.id}
               onClick={() => setSlot(definition.id)}
             >
-              <img src={definition.expressions[0]?.url} alt={definition.name} draggable={false} />
+              <img src={definition.expressions[0]?.url} alt="" draggable={false} />
               <span className="gallery-item-label">
                 {definition.name}
                 {definition.expressions.length > 1 && (

@@ -27,7 +27,7 @@ export function ScenePreview({
 }: ScenePreviewProps): JSX.Element {
   if (background === null) {
     return (
-      <div className="scene-preview" aria-label="Preview da cena">
+      <div className="scene-preview" role="group" aria-label="Preview da cena">
         <div className="scene-preview-empty">
           <p>Escolha um fundo no painel ao lado para começar a montar a cena.</p>
         </div>
@@ -40,9 +40,10 @@ export function ScenePreview({
     entry?.type === 'line' ? findCharacter(definitions, entry.speakerId) : null
 
   return (
-    <div className="scene-preview" aria-label="Preview da cena">
+    <div className="scene-preview" role="group" aria-label="Preview da cena">
       <SceneStage
         background={background}
+        backgroundAlt={scene.description?.trim() || background.label}
         characters={resolveStageCharacters(scene, entryIndex, definitions)}
         speakerName={speaker?.name ?? ''}
         dialogueText={entry?.text ?? ''}

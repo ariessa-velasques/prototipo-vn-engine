@@ -1,5 +1,6 @@
 import { useEffect, useState, type JSX } from 'react'
 import type { ProjetoResumo } from '../../../preload'
+import { useDialogo } from '../useDialogo'
 
 interface ProjectLibraryProps {
   /** Abre um projeto da biblioteca no editor. */
@@ -42,6 +43,7 @@ export function ProjectLibrary({
   const [nomeNovo, setNomeNovo] = useState('')
   const [confirmarExclusao, setConfirmarExclusao] = useState<string | null>(null)
   const [aviso, setAviso] = useState('')
+  const janela = useDialogo(criando, () => setCriando(false))
 
   useEffect(() => {
     let ativo = true
@@ -103,16 +105,24 @@ export function ProjectLibrary({
 
       {criando && (
         <div className="modal-backdrop" onClick={() => setCriando(false)}>
-          <div className="modal modal--estreito" onClick={(e) => e.stopPropagation()}>
+          <div
+            ref={janela}
+            className="modal modal--estreito"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="titulo-novo-projeto"
+            tabIndex={-1}
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="modal-head">
-              <h2>Novo projeto</h2>
+              <h2 id="titulo-novo-projeto">Novo projeto</h2>
             </div>
             <div className="menu-editor-field">
               <label htmlFor="nome-projeto">Como se chama a sua visual novel?</label>
               <input
                 id="nome-projeto"
                 type="text"
-                autoFocus
+                data-foco-inicial
                 value={nomeNovo}
                 maxLength={80}
                 placeholder="Ex.: Depois da Aula"
@@ -138,7 +148,7 @@ export function ProjectLibrary({
         </div>
       )}
 
-      {aviso && <p className="modal-error biblioteca-aviso">{aviso}</p>}
+      {aviso && <p role="alert" className="modal-error biblioteca-aviso">{aviso}</p>}
 
       {carregando ? (
         <p className="biblioteca-vazia">Carregando…</p>
@@ -185,6 +195,7 @@ export function ProjectLibrary({
                     type="button"
                     className="toolbar-button"
                     title="Cria uma cópia para experimentar sem mexer no original"
+                    aria-label={`Duplicar ${projeto.nome}`}
                     onClick={() => onDuplicar(projeto.id)}
                   >
                     Duplicar
@@ -194,6 +205,7 @@ export function ProjectLibrary({
                       <button
                         type="button"
                         className="toolbar-button toolbar-button--danger"
+                        aria-label={`Excluir mesmo ${projeto.nome}`}
                         onClick={() => excluir(projeto.id)}
                       >
                         Excluir mesmo
@@ -210,6 +222,7 @@ export function ProjectLibrary({
                     <button
                       type="button"
                       className="toolbar-button toolbar-button--danger"
+                      aria-label={`Excluir ${projeto.nome}`}
                       onClick={() => setConfirmarExclusao(projeto.id)}
                     >
                       Excluir

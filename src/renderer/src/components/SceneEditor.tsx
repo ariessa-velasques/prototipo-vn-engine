@@ -1,10 +1,14 @@
-import { useState, type JSX } from 'react'
+import { useEffect, useState, type JSX } from 'react'
 import type { CharacterDefinition, ImageAsset, Scene } from '../types'
 import { findCharacter } from '../characters'
 import { BackgroundPanel } from './BackgroundPanel'
 import { CharacterPanel } from './CharacterPanel'
+import { CampoTexto } from './CampoTexto'
 import { DialogueEditor } from './DialogueEditor'
 import { ScenePreview } from './ScenePreview'
+
+/** Uma ou duas frases: o leitor de tela lê isto antes da primeira fala. */
+const LIMITE_DESCRICAO = 200
 
 interface SceneEditorProps {
   /** A cena em edição. */
@@ -19,6 +23,8 @@ interface SceneEditorProps {
   onAddScene: () => Scene
   /** Troca a cena ativa (usada por "+ Criar próxima cena"). */
   onNavigateToScene: (sceneId: string) => void
+  /** Fala a destacar ao abrir, vinda da revisão (ADR-0034). */
+  entradaInicial?: string | null
   onImportBackground: (asset: ImageAsset) => void
   onImportCharacters: (assets: ImageAsset[]) => void
 }
@@ -42,11 +48,19 @@ export function SceneEditor({
   onPatchScene,
   onAddScene,
   onNavigateToScene,
+  entradaInicial = null,
   onImportBackground,
   onImportCharacters
 }: SceneEditorProps): JSX.Element {
   // Qual entrada da sequência aparece na caixa de diálogo do preview.
-  const [selectedEntryId, setSelectedEntryId] = useState<string | null>(null)
+  const [selectedEntryId, setSelectedEntryId] = useState<string | null>(entradaInicial)
+
+  // Vindo da revisão, a fala apontada pode estar fora da tela.
+  useEffect(() => {
+    if (entradaInicial) {
+      document.querySelector('.dialogue-entry.is-selected')?.scrollIntoView({ block: 'center' })
+    }
+  }, [entradaInicial])
 
   const selectedBackground = backgrounds.find((a) => a.id === scene.backgroundId) ?? null
 
@@ -90,6 +104,19 @@ export function SceneEditor({
             value={scene.title}
             maxLength={60}
             onChange={(e) => onPatchScene({ title: e.target.value })}
+          />
+        </div>
+
+        <div className="scene-title-bar">
+          <span className="scene-title-rotulo">Descrição</span>
+          <CampoTexto
+            className="scene-descricao"
+            value={scene.description ?? ''}
+            placeholder="O que se vê na cena, para quem joga com leitor de tela (opcional)"
+            ariaLabel="Descrição da cena para leitor de tela"
+            limite={LIMITE_DESCRICAO}
+            linhasMax={2}
+            onChange={(description) => onPatchScene({ description })}
           />
         </div>
 

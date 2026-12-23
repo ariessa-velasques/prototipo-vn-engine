@@ -12,6 +12,16 @@ interface SceneStageProps {
   dialogueText?: string
   /** Mostra a seta de "há mais adiante" no canto da caixa (ADR-0020). */
   advanceHint?: boolean
+  /** O que se vê no fundo, para leitor de tela; vazio = decorativo. */
+  backgroundAlt?: string
+  /**
+   * Só no jogo (ADR-0035): cada fala nova é lida em voz alta pelo leitor
+   * de tela. No editor fica desligado, senão ele leria a cada tecla.
+   */
+  anunciar?: boolean
+  /** Lidos junto com a fala, sem aparecer na tela (cena, opções, fim). */
+  anuncioAntes?: string
+  anuncioDepois?: string
   /** Conteúdo extra sobreposto ao palco (ex.: botões de escolha no jogo). */
   children?: ReactNode
 }
@@ -35,6 +45,10 @@ export function SceneStage({
   speakerName = '',
   dialogueText = '',
   advanceHint = false,
+  backgroundAlt = '',
+  anunciar = false,
+  anuncioAntes = '',
+  anuncioDepois = '',
   children
 }: SceneStageProps): JSX.Element {
   const hasDialogue = speakerName.trim() !== '' || dialogueText.trim() !== ''
@@ -43,7 +57,7 @@ export function SceneStage({
   return (
     <div className="scene-stage">
       {background && (
-        <img className="scene-stage-background" src={background.url} alt="" draggable={false} />
+        <img className="scene-stage-background" src={background.url} alt={backgroundAlt} draggable={false} />
       )}
 
       {characters.map((character) => (
@@ -53,37 +67,43 @@ export function SceneStage({
             someoneSpeaking && !character.speaking ? 'is-dimmed' : ''
           }`}
           src={character.url}
-          alt=""
+          alt={character.alt}
           draggable={false}
         />
       ))}
 
-      {hasDialogue && (
-        <div className="dialogue-box">
-          {speakerName.trim() !== '' && (
-            <div className="dialogue-box-name">{speakerName}</div>
-          )}
-          {dialogueText.trim() !== '' && (
-            <p className="dialogue-box-text">{dialogueText}</p>
-          )}
-          {/* Seta de avanço: convenção do gênero para "clique para continuar".
-              Decorativa — o avanço é por clique em qualquer lugar (ADR-0020). */}
-          {advanceHint && (
-            <span className="dialogue-advance" aria-hidden="true">
-              <svg viewBox="0 0 12 8" width="12" height="8" focusable="false">
-                <path
-                  d="M1 1.5 L6 6.5 L11 1.5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </span>
-          )}
-        </div>
-      )}
+      {/* A região existe desde o começo, mesmo vazia: leitores de tela só
+          anunciam mudanças dentro de uma região que já estava na página. */}
+      <div aria-live={anunciar ? 'polite' : undefined} aria-atomic={anunciar || undefined}>
+        {anuncioAntes && <p className="so-leitor">{anuncioAntes}</p>}
+        {hasDialogue && (
+          <div className="dialogue-box">
+            {speakerName.trim() !== '' && (
+              <div className="dialogue-box-name">{speakerName}</div>
+            )}
+            {dialogueText.trim() !== '' && (
+              <p className="dialogue-box-text">{dialogueText}</p>
+            )}
+            {/* Seta de avanço: convenção do gênero para "clique para continuar".
+                Decorativa — o avanço é por clique em qualquer lugar (ADR-0020). */}
+            {advanceHint && (
+              <span className="dialogue-advance" aria-hidden="true">
+                <svg viewBox="0 0 12 8" width="12" height="8" focusable="false">
+                  <path
+                    d="M1 1.5 L6 6.5 L11 1.5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
+            )}
+          </div>
+        )}
+        {anuncioDepois && <p className="so-leitor">{anuncioDepois}</p>}
+      </div>
 
       {children}
     </div>
