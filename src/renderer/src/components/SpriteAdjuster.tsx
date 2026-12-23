@@ -3,6 +3,7 @@ import type { AjusteSprite, CharacterDefinition, ImageAsset } from '../types'
 import { QUADRO, ajusteAutomatico, redimensionar } from '../ajuste'
 import { medirImagem, type MedidaImagem } from '../medirImagem'
 import { parseCharacterFileName } from '../characters'
+import { normalizarExpressao } from '../nomeSprite'
 import { useDialogo } from '../useDialogo'
 
 interface SpriteAdjusterProps {
@@ -10,8 +11,13 @@ interface SpriteAdjusterProps {
   imagens: ImageAsset[]
   /** Personagens que já existem, de onde sai a referência ao fundo. */
   existentes: CharacterDefinition[]
-  /** Devolve as imagens já com a posição. */
-  onConcluir: (prontas: ImageAsset[]) => void
+  /**
+   * Presente ao adicionar uma expressão pelo cartão do personagem: a
+   * janela pede o nome dela (ADR-0041).
+   */
+  expressaoDe?: CharacterDefinition
+  /** Devolve as imagens já com a posição, e o nome da expressão pedida. */
+  onConcluir: (prontas: ImageAsset[], expressao: string) => void
   onCancelar: () => void
 }
 
@@ -33,6 +39,7 @@ const PASSO_TECLA = 5
 export function SpriteAdjuster({
   imagens,
   existentes,
+  expressaoDe,
   onConcluir,
   onCancelar
 }: SpriteAdjusterProps): JSX.Element {
@@ -40,6 +47,7 @@ export function SpriteAdjuster({
   const [ajustes, setAjustes] = useState<AjusteSprite[]>([])
   const [n, setN] = useState(0)
   const [erro, setErro] = useState('')
+  const [expressao, setExpressao] = useState('')
   const quadro = useRef<HTMLDivElement>(null)
   const arraste = useRef<{ px: number; py: number; inicio: AjusteSprite } | null>(null)
   const janela = useDialogo(true, onCancelar)
@@ -77,6 +85,10 @@ export function SpriteAdjuster({
     ?.url
   const ultima = n >= etapas.length - 1
 
+  const slug = normalizarExpressao(expressao)
+  const repetida = expressaoDe?.expressions.some((e) => e.name === slug) ?? false
+  const pronto = ajuste !== undefined && (!expressaoDe || (slug !== '' && !repetida))
+
   function mudar(novo: AjusteSprite): void {
     setAjustes((antes) => antes.map((a, i) => (i === n ? novo : a)))
   }
@@ -105,11 +117,15 @@ export function SpriteAdjuster({
   }
 
   function avancar(): void {
+    if (!pronto) return
     if (!ultima) {
       setN(n + 1)
       return
     }
-    onConcluir(etapas.flatMap((e, i) => e.imagens.map((im) => ({ ...im, ajuste: ajustes[i] }))))
+    onConcluir(
+      etapas.flatMap((e, i) => e.imagens.map((im) => ({ ...im, ajuste: ajustes[i] }))),
+      expressao
+    )
   }
 
   const largura = ajuste ? ajuste.altura * ajuste.proporcao : 0
@@ -127,7 +143,8 @@ export function SpriteAdjuster({
       >
         <header className="modal-head">
           <h2 id="titulo-ajuste">
-            Posicionar personagem{etapas.length > 1 && ` (${n + 1} de ${etapas.length})`}
+            {expressaoDe ? `Nova expressão de ${expressaoDe.name}` : 'Posicionar personagem'}
+            {etapas.length > 1 && ` (${n + 1} de ${etapas.length})`}
           </h2>
         </header>
         {erro && (
@@ -142,7 +159,7 @@ export function SpriteAdjuster({
           role="group"
           aria-label="Imagem no palco. Use as setas para mover."
           tabIndex={0}
-          data-foco-inicial
+          data-foco-inicial={expressaoDe ? undefined : true}
           onKeyDown={aoTeclar}
           onWheel={(e) => ajuste && mudarTamanho(ajuste.altura * (e.deltaY < 0 ? 1.05 : 1 / 1.05))}
           onPointerDown={(e) => {
@@ -188,6 +205,29 @@ export function SpriteAdjuster({
           <span aria-hidden="true">+</span>
         </label>
 
+        {expressaoDe && (
+          <div className="menu-editor-field">
+            <label htmlFor="nome-expressao">Que expressão é esta?</label>
+            <input
+              id="nome-expressao"
+              type="text"
+              data-foco-inicial
+              value={expressao}
+              maxLength={30}
+              placeholder="Ex.: feliz"
+              aria-invalid={repetida}
+              aria-describedby={repetida ? 'expressao-repetida' : undefined}
+              onChange={(e) => setExpressao(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && avancar()}
+            />
+            {repetida && (
+              <p id="expressao-repetida" role="alert" className="modal-error">
+                {expressaoDe.name} já tem essa expressão. Escolha outro nome.
+              </p>
+            )}
+          </div>
+        )}
+
         <footer className="modal-actions">
           <button type="button" className="toolbar-button" onClick={onCancelar}>
             Cancelar
@@ -195,7 +235,7 @@ export function SpriteAdjuster({
           <button
             type="button"
             className="toolbar-button toolbar-button--primary"
-            disabled={!ajuste}
+            disabled={!pronto}
             onClick={avancar}
           >
             {ultima ? 'Concluir' : 'Próximo'}

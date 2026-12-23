@@ -127,7 +127,7 @@ export function resolveStageCharacters(
     const definition = findCharacter(definitions, characterId)
     if (!definition) continue
     const url = expressionUrl(definition, currentExpression.get(characterId))
-    const expressao = definition.expressions.find((e) => e.url === url)?.name
+    const expressao = definition.expressions.find((e) => e.url === url)?.label.toLowerCase()
     result.push({
       position,
       characterId,

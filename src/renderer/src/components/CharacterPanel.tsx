@@ -1,6 +1,8 @@
-import { useState, type JSX } from 'react'
+import { useRef, useState, type JSX } from 'react'
 import type { CharacterDefinition, CharacterPosition, ImageAsset, SceneCharacters } from '../types'
 import { parseCharacterFileName } from '../characters'
+import { importarImagens } from '../importarImagens'
+import { nomeDoSprite } from '../nomeSprite'
 import { AssetGallery } from './AssetGallery'
 import { SpriteAdjuster } from './SpriteAdjuster'
 
@@ -48,8 +50,12 @@ export function CharacterPanel({
   // projeto quando o escritor conclui (ADR-0040).
   const [aPosicionar, setAPosicionar] = useState<{
     imagens: ImageAsset[]
-    concluir: (prontas: ImageAsset[]) => void
+    expressaoDe?: CharacterDefinition
+    concluir: (prontas: ImageAsset[], expressao: string) => void
   } | null>(null)
+  const [erro, setErro] = useState('')
+  const arquivo = useRef<HTMLInputElement>(null)
+  const pedida = useRef<CharacterDefinition | null>(null)
   const lista = escolhidos
     .map((id) => definitions.find((d) => d.id === id))
     .filter((d): d is CharacterDefinition => d !== undefined)
@@ -61,6 +67,30 @@ export function CharacterPanel({
     for (const { value } of LUGARES) if (novo[value] === id) novo[value] = null
     if (!jaEsta) novo[lugar] = id
     onCharactersChange(novo)
+  }
+
+  /** ADR-0041: o escritor escolhe a imagem e diz a expressão; o nome é nosso. */
+  async function novaExpressao(event: React.ChangeEvent<HTMLInputElement>): Promise<void> {
+    const arquivos = [...(event.target.files ?? [])]
+    event.target.value = ''
+    const pessoa = pedida.current
+    if (!pessoa || arquivos.length === 0) return
+    try {
+      const [imagem] = await importarImagens(arquivos)
+      setErro('')
+      setAPosicionar({
+        // Já com o personagem no nome: é ele que aparece ao fundo.
+        imagens: [{ ...imagem, label: nomeDoSprite(pessoa.id, 'nova') }],
+        expressaoDe: pessoa,
+        concluir: (prontas, expressao) => {
+          setAPosicionar(null)
+          if (prontas.length === 0) return
+          onImport(prontas.map((p) => ({ ...p, label: nomeDoSprite(pessoa.id, expressao) })))
+        }
+      })
+    } catch {
+      setErro('Não foi possível ler essa imagem.')
+    }
   }
 
   return (
@@ -85,6 +115,24 @@ export function CharacterPanel({
                 <span className="escolhido-nome" title={pessoa.name}>
                   {pessoa.name}
                 </span>
+                <div className="expressoes">
+                  <span>
+                    {pessoa.expressions.length === 1
+                      ? '1 expressão'
+                      : `${pessoa.expressions.length} expressões`}
+                  </span>
+                  <button
+                    type="button"
+                    className="lugar"
+                    aria-label={`Adicionar expressão de ${pessoa.name}`}
+                    onClick={() => {
+                      pedida.current = pessoa
+                      arquivo.current?.click()
+                    }}
+                  >
+                    + Expressão
+                  </button>
+                </div>
                 <div className="lugares" role="group" aria-label={`Lugar de ${pessoa.name}`}>
                   {LUGARES.map((lugar) => (
                     <button
@@ -113,6 +161,13 @@ export function CharacterPanel({
             )
           })}
         </ul>
+      )}
+
+      <input ref={arquivo} type="file" accept="image/*" hidden onChange={novaExpressao} />
+      {erro && (
+        <p role="alert" className="modal-error">
+          {erro}
+        </p>
       )}
 
       <button
@@ -159,8 +214,9 @@ export function CharacterPanel({
         <SpriteAdjuster
           imagens={aPosicionar.imagens}
           existentes={definitions}
+          expressaoDe={aPosicionar.expressaoDe}
           onConcluir={aPosicionar.concluir}
-          onCancelar={() => aPosicionar.concluir([])}
+          onCancelar={() => aPosicionar.concluir([], '')}
         />
       )}
     </section>

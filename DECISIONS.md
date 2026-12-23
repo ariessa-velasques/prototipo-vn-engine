@@ -1273,3 +1273,30 @@ de novo.
 **Verificado no app:** cancelar, arrastar, setas, zoom, dois personagens
 em sequência, mesma posição em duas cenas, expressão nova sobre o próprio
 personagem, arquivo salvo e build do jogo.
+
+---
+
+## ADR-0041 — "+ Expressão" no cartão do personagem (2026-12-23)
+
+**Decisão:** cada personagem do painel tem um botão "+ Expressão". O
+escritor escolhe a imagem, posiciona (ADR-0040) e escreve que expressão
+é aquela. A ferramenta dá à imagem o nome da convenção
+`personagem_expressao` (ADR-0016).
+
+**Contexto:** a convenção exigia renomear o arquivo antes de importar,
+um passo fora da ferramenta e fácil de errar.
+
+**Comportamento:** vale também para os personagens embutidos. O arquivo no
+computador não é alterado; muda só o nome dentro do projeto. Espaços e
+"_" digitados viram hífen por dentro e continuam aparecendo como espaço
+na tela. Uma expressão que o personagem já tem é recusada com aviso, para
+não ficar escondida atrás da antiga. A nova expressão vale para todas as
+cenas e aparece na lista de cada fala do personagem.
+
+**Continua valendo:** importar vários arquivos de uma vez pela galeria,
+já nomeados na convenção.
+
+**Limite:** ainda não há como apagar uma expressão adicionada.
+
+**Verificado:** 3 testes automáticos. No app: arquivo com nome qualquer,
+nome repetido, cancelar, escolha na fala, palco e arquivo salvo.

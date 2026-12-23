@@ -46,7 +46,9 @@ pelas abas do topo:
    expressões (ADR-0033). Importação de imagens do computador do escritor (salvas junto com o
    projeto). Ao importar um personagem, o escritor arrasta e dá zoom na
    imagem, como numa foto de perfil, com um personagem da galeria apagado
-   ao fundo como referência (ADR-0040).
+   ao fundo como referência (ADR-0040). Para uma expressão nova, o botão
+   "+ Expressão" do personagem pede só o nome dela, sem renomear o arquivo
+   (ADR-0041).
    **Sprites de personagem** seguem a convenção de nome
    `personagem_expressao.png` (ex.: `maria_triste.png`): ao importar
    vários arquivos, as expressões do mesmo personagem são agrupadas
@@ -221,6 +223,7 @@ prototipo/
             ├── revisao.ts         # pontas soltas da história, por regras fixas (ADR-0034)
             ├── escolhidos.ts      # personagens e fundos do projeto (ADR-0038)
             ├── ajuste.ts          # encaixe do sprite importado no quadro (ADR-0039)
+            ├── nomeSprite.ts      # nome dado às expressões adicionadas (ADR-0041)
             ├── medirImagem.ts     # acha o desenho dentro da imagem importada
             ├── importarImagens.ts # lê imagens do computador como data URLs (R3)
             ├── useDialogo.ts      # foco e Esc nas janelas sobrepostas (ADR-0035)
