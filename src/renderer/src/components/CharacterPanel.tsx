@@ -4,10 +4,12 @@ import type {
   CharacterExpression,
   CharacterPosition,
   ImageAsset,
+  Scene,
   SceneCharacters
 } from '../types'
 import { urlAjustada } from '../ajuste'
 import { parseCharacterFileName } from '../characters'
+import { marcarPalco } from '../palco'
 import { importarImagens } from '../importarImagens'
 import { AssetGallery } from './AssetGallery'
 import { ExpressionsDialog } from './ExpressionsDialog'
@@ -21,6 +23,9 @@ interface CharacterPanelProps {
   /** Personagens desta cena, por lugar do palco. */
   characters: SceneCharacters
   onCharactersChange: (characters: SceneCharacters) => void
+  /** Cena aberta: as falas em que alguém pode entrar ou sair. */
+  scene: Scene
+  onStageMovesChange: (stageMoves: Scene['stageMoves']) => void
   onAdicionar: (ids: string[]) => void
   onRemover: (id: string) => void
   /** Em quantas cenas o personagem aparece; só sai do projeto quando é zero. */
@@ -54,6 +59,8 @@ export function CharacterPanel({
   escolhidos,
   characters,
   onCharactersChange,
+  scene,
+  onStageMovesChange,
   onAdicionar,
   onRemover,
   cenasQueUsam,
@@ -153,6 +160,39 @@ export function CharacterPanel({
     })
   }
 
+  /** ADR-0049: em que fala a pessoa entra ou depois de qual ela sai. */
+  function renderMarca(pessoa: CharacterDefinition, qual: 'enterAt' | 'exitAfter'): JSX.Element {
+    const entrada = qual === 'enterAt'
+    const falas = scene.dialogue
+      .map((e, i) => ({ id: e.id, texto: `${i + 1}. ${e.text.trim().slice(0, 40) || '(em branco)'}` }))
+      // Entrar na primeira é "no começo"; sair depois da última, "no fim".
+      .slice(entrada ? 1 : 0, entrada ? undefined : -1)
+    const marcada = scene.stageMoves?.[pessoa.id]?.[qual]
+    return (
+      <label>
+        {entrada ? 'Entra' : 'Sai'}
+        <select
+          value={falas.some((f) => f.id === marcada) ? marcada : ''}
+          aria-label={
+            entrada ? `Quando ${pessoa.name} entra` : `Quando ${pessoa.name} sai da cena`
+          }
+          onChange={(e) =>
+            onStageMovesChange(marcarPalco(scene, pessoa.id, qual, e.target.value || undefined))
+          }
+        >
+          <option value="">{entrada ? 'no começo' : 'no fim da cena'}</option>
+          <optgroup label={entrada ? 'Na fala' : 'Depois da fala'}>
+            {falas.map((f) => (
+              <option key={f.id} value={f.id}>
+                {f.texto}
+              </option>
+            ))}
+          </optgroup>
+        </select>
+      </label>
+    )
+  }
+
   return (
     <section className="panel">
       <div className="panel-topo">
@@ -205,6 +245,12 @@ export function CharacterPanel({
                         </button>
                       ))}
                     </div>
+                    {lugarAtual && scene.dialogue.length > 1 && (
+                      <div className="pessoa-palco">
+                        {renderMarca(pessoa, 'enterAt')}
+                        {renderMarca(pessoa, 'exitAfter')}
+                      </div>
+                    )}
                     <div className="pessoa-acoes">
                       <button
                         type="button"

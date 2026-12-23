@@ -1536,3 +1536,35 @@ Texto colado acima do limite da fala é dividido, sem perder palavras.
 colar, desfazer e fechar a janela logo depois de digitar.
 
 ---
+
+## ADR-0049 — Personagens entram e saem da cena (2026-12-23)
+
+**Decisão:** o elenco e os lugares continuam sendo da cena (ADR-0016), mas
+cada personagem pode entrar numa fala e sair depois de outra. Quem chega vem
+do lado do seu lugar; quem sai volta por ele; quem está no centro surge e
+some ali mesmo.
+
+- **No editor:** com o personagem aberto no painel, "Entra" e "Sai". Quem
+  não mexe neles tem o comportamento de antes. A lista de falas mostra "Davi
+  entra" na fala em que isso acontece, e a prévia anima igual ao jogo.
+- **Entre cenas:** quem não está na próxima sai ainda no fundo atual, e só
+  então o lugar muda (0,56 s; um clique pula). Quem continua fica no lugar
+  ou desliza até o novo.
+- **Sair e voltar:** se a saída vem antes da entrada, a pessoa começa em
+  cena, sai e volta.
+
+**Como:** as marcas ficam em `Scene.stageMoves`, presas ao id da fala, e
+acompanham a fala quando ela muda de lugar. Se a fala é apagada, a marca
+deixa de valer.
+
+**Acessibilidade:** com menos movimento, a mudança é imediata e sem espera.
+Quem está saindo deixa de ser lido na hora.
+
+**Limites:** uma entrada e uma saída por personagem em cada cena; mudar de
+lugar no meio da cena continua pedindo outra cena.
+
+**Verificado:** 4 testes automáticos e, no aplicativo, posição de cada
+personagem durante e depois do movimento, na prévia, no jogo, entre cenas e
+ao voltar.
+
+---

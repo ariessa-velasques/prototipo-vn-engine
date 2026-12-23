@@ -159,6 +159,7 @@ export function SceneEditor({
         </div>
 
         <ScenePreview
+          key={`palco-${scene.id}`}
           scene={scene}
           background={selectedBackground}
           definitions={definitions}
@@ -169,6 +170,7 @@ export function SceneEditor({
         <DialogueEditor
           key={scene.id}
           dialogue={scene.dialogue}
+          stageMoves={scene.stageMoves}
           nextSceneId={scene.nextSceneId}
           allScenes={story.scenes}
           cast={cast}
@@ -219,6 +221,8 @@ export function SceneEditor({
           escolhidos={escolhidos(story, 'personagens')}
           characters={scene.characters}
           onCharactersChange={(chars) => onPatchScene({ characters: chars })}
+          scene={scene}
+          onStageMovesChange={(stageMoves) => onPatchScene({ stageMoves })}
           onAdicionar={(ids) => onAdicionar('personagens', ids)}
           onRemover={(id) => onRemover('personagens', id)}
           cenasQueUsam={(id) => cenasQueUsam(story, 'personagens', id)}

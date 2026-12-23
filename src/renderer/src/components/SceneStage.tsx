@@ -2,6 +2,7 @@ import type { JSX, ReactNode } from 'react'
 import type { CaixaDialogo, ImageAsset } from '../types'
 import type { StageCharacter } from '../characters'
 import { DialogueBox } from './DialogueBox'
+import { Elenco } from './Elenco'
 
 interface SceneStageProps {
   background: ImageAsset | null
@@ -38,8 +39,8 @@ interface SceneStageProps {
  * posicionados (esquerda/centro/direita) e a caixa de diálogo clássica de
  * visual novel (nome de quem fala em destaque sobre o texto).
  *
- * O elenco e as posições são fixos durante a cena; o que muda por fala é
- * o texto e a EXPRESSÃO do personagem que fala (ADR-0016) — quem não está
+ * O que muda por fala é o texto, a EXPRESSÃO do personagem que fala
+ * (ADR-0016) e quem já entrou ou saiu (ADR-0049) — quem não está
  * falando é levemente escurecido, convenção visual do gênero.
  *
  * Componente compartilhado entre o preview do editor (R1) e o modo de
@@ -62,7 +63,6 @@ export function SceneStage({
   children
 }: SceneStageProps): JSX.Element {
   const hasDialogue = speakerName.trim() !== '' || dialogueText.trim() !== ''
-  const someoneSpeaking = characters.some((c) => c.speaking)
 
   return (
     <div className="scene-stage">
@@ -70,18 +70,7 @@ export function SceneStage({
         <img className="scene-stage-background" src={background.url} alt={backgroundAlt} draggable={false} />
       )}
 
-      {characters.map((character) => (
-        <img
-          // Outra pessoa no lugar é outra imagem: entra com a animação.
-          key={`${character.position}-${character.characterId}`}
-          className={`scene-stage-character scene-stage-character--${character.position} ${
-            someoneSpeaking && !character.speaking ? 'is-dimmed' : ''
-          }`}
-          src={character.url}
-          alt={character.alt}
-          draggable={false}
-        />
-      ))}
+      <Elenco characters={characters} lugar={background?.id ?? ''} entrarNoInicio={clarear} />
 
       {clarear && <div key={background?.id} className="cena-clareia" />}
 

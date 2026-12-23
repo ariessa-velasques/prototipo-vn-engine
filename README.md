@@ -52,6 +52,7 @@ pelas abas do topo:
    expressão; não é preciso renomear arquivos (ADR-0041, ADR-0042). Clicar
    no número de expressões de um personagem abre a janela para mudar a
    posição ou apagar.
+   Cada personagem pode entrar numa fala e sair depois de outra (ADR-0049).
    Cada cena pode ter uma música e cada fala um efeito sonoro, da engine
    ou do computador (ADR-0046).
    Arquivos que já seguem a convenção `personagem_expressao.png` (ex.:
@@ -95,10 +96,9 @@ confirmação. O menu então oferece **Continuar** (retoma o mais recente) e
 **Carregar jogo**, que mostra os mesmos cinco lotes com cena, trecho e
 data de cada um (adicional, ADR-0025 e ADR-0028).
 
-Ainda não implementado (etapas futuras): **entrada, saída e reposicionamento de
-personagem no meio de uma cena** — hoje o elenco é fixo por cena por
-decisão de modelo (ADR-0016), e a forma de expressar essas mudanças é
-encadear outra cena com "próxima cena".
+Ainda não implementado (etapas futuras): **mudar um personagem de lugar no
+meio de uma cena**. Entrar e sair já é possível (ADR-0049); para mudar de
+lugar, a forma é encadear outra cena com "próxima cena".
 
 ## Funcionalidades adicionadas além dos requisitos básicos
 
@@ -231,6 +231,7 @@ prototipo/
             ├── ajuste.ts          # encaixe do sprite importado no quadro (ADR-0039)
             ├── expressoes.ts      # troca de expressão nas falas ao apagar (ADR-0042)
             ├── organizarGrafo.ts  # desenho automático do grafo (ADR-0045)
+            ├── palco.ts           # quem está no palco em cada fala (ADR-0049)
             ├── falas.ts           # dividir, mover e colar falas (ADR-0048)
             ├── soundCatalog.ts    # músicas e efeitos embutidos (ADR-0046)
             ├── trilha.ts          # regras da música entre cenas (ADR-0046)

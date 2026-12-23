@@ -136,6 +136,14 @@ export type SceneCharacters = Record<CharacterPosition, string | null>
  * R4: cada cena é um nó do grafo; as arestas saem da entrada de escolha
  * (uma por opção) ou do `nextSceneId` (continuação linear automática).
  */
+/** Entrada e saída de um personagem, presas às falas pelo id. */
+export interface StageMoves {
+  /** Entra quando esta fala aparece; ausente = já começa em cena. */
+  enterAt?: string
+  /** Sai depois desta fala; ausente = fica até o fim. */
+  exitAfter?: string
+}
+
 export interface Scene {
   id: string
   /** Nome da cena, exibido no nó do grafo (ex.: "Encontro no parque"). */
@@ -155,6 +163,11 @@ export interface Scene {
   musicId?: string | null
   /** Personagens no palco, por posição (identidade do personagem ou null). */
   characters: SceneCharacters
+  /**
+   * Quem entra ou sai no meio da cena, por personagem (ADR-0049). Ausente =
+   * fica do começo ao fim.
+   */
+  stageMoves?: Record<string, StageMoves>
   /** Sequência ordenada de falas/escolha percorrida com "avançar". */
   dialogue: DialogueEntry[]
   /**
@@ -281,19 +294,32 @@ export function createLine(): DialogueLine {
 
 /** Copia uma cena, com ids próprios para as falas e opções. */
 export function duplicateScene(scene: Scene, graphPosition: { x: number; y: number }): Scene {
+  const novos = new Map(
+    scene.dialogue.map((e) => [e.id, newId(e.type === 'line' ? 'fala' : 'escolha')])
+  )
+  const novo = (id: string | undefined): string | undefined => (id ? novos.get(id) : undefined)
   return {
     ...scene,
     id: newId('cena'),
     title: `${scene.title} (cópia)`.slice(0, 60),
     dialogue: scene.dialogue.map((e) =>
       e.type === 'line'
-        ? { ...e, id: newId('fala') }
+        ? { ...e, id: novos.get(e.id)! }
         : {
             ...e,
-            id: newId('escolha'),
+            id: novos.get(e.id)!,
             options: e.options.map((o) => ({ ...o, id: newId('opcao') }))
           }
     ),
+    // As marcas de entrada e saída apontam para as falas da cópia.
+    stageMoves:
+      scene.stageMoves &&
+      Object.fromEntries(
+        Object.entries(scene.stageMoves).map(([quem, m]) => [
+          quem,
+          { enterAt: novo(m.enterAt), exitAfter: novo(m.exitAfter) }
+        ])
+      ),
     graphPosition
   }
 }
@@ -306,7 +332,8 @@ export function createOption(targetSceneId = ''): ChoiceOption {
 /** Converte uma fala no fecho de escolha da cena (o texto vira a pergunta). */
 export function lineToChoice(line: DialogueLine): DialogueChoice {
   return {
-    id: newId('escolha'),
+    // O mesmo id: uma entrada marcada nesta fala continua valendo.
+    id: line.id,
     type: 'choice',
     text: line.text,
     options: [createOption()]

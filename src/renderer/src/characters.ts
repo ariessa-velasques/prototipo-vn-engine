@@ -16,6 +16,7 @@ import type {
 } from './types'
 import { urlAjustada } from './ajuste'
 import { nomeLegivel } from './nomeSprite'
+import { estaNoPalco } from './palco'
 
 export const DEFAULT_EXPRESSION = 'padrão'
 
@@ -99,9 +100,8 @@ const POSITIONS: CharacterPosition[] = ['esquerda', 'centro', 'direita']
 /**
  * R1: resolve o palco para uma entrada da sequência.
  *
- * O elenco (quem está em cena e onde) é fixo durante toda a cena — o que
- * varia por fala é apenas QUAL EXPRESSÃO cada personagem mostra
- * (ADR-0016). A expressão de um personagem é a última que ele usou até
+ * O elenco e os lugares são da cena; por fala varia QUAL EXPRESSÃO cada
+ * personagem mostra (ADR-0016) e se ele já entrou ou já saiu (ADR-0049). A expressão de um personagem é a última que ele usou até
  * esta entrada; antes de falar pela primeira vez, mostra a padrão.
  */
 export function resolveStageCharacters(
@@ -124,7 +124,7 @@ export function resolveStageCharacters(
   const result: StageCharacter[] = []
   for (const position of POSITIONS) {
     const characterId = scene.characters[position]
-    if (!characterId) continue
+    if (!characterId || !estaNoPalco(scene, characterId, entryIndex)) continue
     const definition = findCharacter(definitions, characterId)
     if (!definition) continue
     const url = expressionUrl(definition, currentExpression.get(characterId))

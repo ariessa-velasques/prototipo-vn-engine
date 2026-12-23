@@ -21,6 +21,9 @@ export interface PontoDaHistoria {
   musica?: string | null
 }
 
+/** Um pouco mais que a animação de saída (`sair`, no main.css). */
+const ESPERA_SAIDA_MS = 560
+
 interface StoryPlayerProps {
   story: Story
   /** Identidade do projeto: separa os saves de histórias diferentes. */
@@ -119,8 +122,16 @@ export function StoryPlayer({
     []
   )
 
+  /**
+   * ADR-0049: antes de mudar de lugar, quem não está na próxima cena sai de
+   * vista ainda no fundo atual.
+   */
+  const [saida, setSaida] = useState<{ destino: string; ficam: Set<string> } | null>(null)
+  const esperaSaida = useRef(0)
+  useEffect(() => () => window.clearTimeout(esperaSaida.current), [])
+
   // ADR-0047: a fala aparece aos poucos, se o jogador quiser.
-  const fala = finished ? '' : (entry?.text ?? '')
+  const fala = finished || saida ? '' : (entry?.text ?? '')
   const texto = useTextoAosPoucos(
     fala.length,
     `${scene.id}:${entryIndex}:${historico.length}`,
@@ -132,7 +143,25 @@ export function StoryPlayer({
     setHistorico((h) => [...h, { sceneId: scene.id, entryIndex, musica }])
   }
 
+  function irPara(destino: string | null | undefined): void {
+    const proxima = story.scenes.find((s) => s.id === destino)
+    const calmo = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (proxima && proxima.backgroundId !== scene.backgroundId && !calmo) {
+      const ficam = new Set(
+        resolveStageCharacters(proxima, 0, characters).map((c) => c.characterId)
+      )
+      if (stageCharacters.some((c) => !ficam.has(c.characterId))) {
+        setSaida({ destino: proxima.id, ficam })
+        esperaSaida.current = window.setTimeout(() => goToScene(proxima.id), ESPERA_SAIDA_MS)
+        return
+      }
+    }
+    goToScene(destino)
+  }
+
   function goToScene(targetSceneId: string | null | undefined): void {
+    window.clearTimeout(esperaSaida.current)
+    setSaida(null)
     registrarPasso()
     // Destino vazio ou removido do grafo conta como fim da história.
     if (!targetSceneId || !story.scenes.some((s) => s.id === targetSceneId)) {
@@ -161,6 +190,8 @@ export function StoryPlayer({
   function voltar(): void {
     const anterior = historico[historico.length - 1]
     if (!anterior) return
+    window.clearTimeout(esperaSaida.current)
+    setSaida(null)
     setHistorico(historico.slice(0, -1))
     setCurrentSceneId(anterior.sceneId)
     setEntryIndex(anterior.entryIndex)
@@ -171,6 +202,10 @@ export function StoryPlayer({
   // Clique em qualquer lugar do palco: avança uma entrada da sequência.
   function handleStageClick(): void {
     if (finished) return
+    if (saida) {
+      goToScene(saida.destino)
+      return
+    }
     // O primeiro clique mostra a fala inteira; o seguinte avança.
     if (!texto.completo) {
       texto.completar()
@@ -184,7 +219,7 @@ export function StoryPlayer({
       setEntryIndex(entryIndex + 1)
     } else {
       // Fim da sequência sem escolha: continuação linear ou fim (ADR-0012).
-      goToScene(scene.nextSceneId)
+      irPara(scene.nextSceneId)
     }
   }
 
@@ -248,14 +283,14 @@ export function StoryPlayer({
     setTimeout(() => setAvisoSave(''), 2400)
   }
 
-  const showChoiceButtons = !finished && entry?.type === 'choice'
+  const showChoiceButtons = !finished && !saida && entry?.type === 'choice'
 
   // ADR-0035: o que o leitor de tela ouve além da fala. A descrição entra
   // só no começo da cena, para não se repetir a cada avanço.
   const descricao = scene.description?.trim() ?? ''
   const anuncioDepois = finished
     ? 'Fim da história.'
-    : entry?.type === 'choice'
+    : showChoiceButtons
       ? `Escolha entre ${entry.options.length} ${entry.options.length === 1 ? 'opção' : 'opções'}: ${entry.options.map((o) => o.text).join('; ')}.`
       : ''
 
@@ -268,11 +303,13 @@ export function StoryPlayer({
       <SceneStage
         caixa={caixaDaHistoria(story.dialogueBox)}
         background={background}
-        characters={stageCharacters}
-        speakerName={finished ? '' : (speaker?.name ?? '')}
+        characters={
+          saida ? stageCharacters.filter((c) => saida.ficam.has(c.characterId)) : stageCharacters
+        }
+        speakerName={finished || saida ? '' : (speaker?.name ?? '')}
         dialogueText={fala}
         visiveis={texto.visiveis}
-        advanceHint={!finished && entry?.type !== 'choice' && texto.completo}
+        advanceHint={!finished && !saida && entry?.type !== 'choice' && texto.completo}
         // Sem descrição, só o nome de um fundo embutido serve de texto: o
         // de um importado é nome de arquivo.
         backgroundAlt={descricao || (background?.imported ? '' : (background?.label ?? ''))}
@@ -294,7 +331,7 @@ export function StoryPlayer({
                 onClick={(e) => {
                   e.stopPropagation()
                   tocarEfeito(SOM_ESCOLHER, true)
-                  goToScene(option.targetSceneId)
+                  irPara(option.targetSceneId)
                 }}
               >
                 {option.text}

@@ -25,6 +25,8 @@ const NEW_SCENE_VALUE = '__nova__'
 
 interface DialogueEditorProps {
   dialogue: DialogueEntry[]
+  /** Entradas e saídas marcadas, mostradas na fala em que acontecem. */
+  stageMoves: Scene['stageMoves']
   nextSceneId: string | null | undefined
   /** Todas as cenas da história (destinos possíveis de opções e da próxima cena). */
   allScenes: Scene[]
@@ -56,6 +58,7 @@ interface DialogueEditorProps {
  */
 export function DialogueEditor({
   dialogue,
+  stageMoves,
   nextSceneId,
   allScenes,
   cast,
@@ -189,6 +192,18 @@ export function DialogueEditor({
     onNextSceneChange(null)
   }
 
+  /** "Davi entra", "Mio sai depois": o que acontece no palco nesta fala. */
+  function renderMovimentos(entryId: string): JSX.Element | null {
+    const textos = cast.flatMap((pessoa) => {
+      const m = stageMoves?.[pessoa.id]
+      return [
+        ...(m?.enterAt === entryId ? [`${pessoa.name} entra`] : []),
+        ...(m?.exitAfter === entryId ? [`${pessoa.name} sai depois`] : [])
+      ]
+    })
+    return textos.length > 0 ? <span className="fala-movimento">{textos.join(' · ')}</span> : null
+  }
+
   function renderChoice(entry: DialogueChoice, index: number): JSX.Element {
     const patchOption = (optionId: string, patch: Partial<(typeof entry.options)[0]>): void =>
       patchEntry(entry.id, {
@@ -208,6 +223,7 @@ export function DialogueEditor({
         <div className="dialogue-entry-head">
           <span className="dialogue-entry-index">{index + 1}</span>
           <span className="dialogue-entry-kind">Escolha — encerra a cena</span>
+          {renderMovimentos(entry.id)}
           <button
             type="button"
             className="entry-remove"
@@ -407,6 +423,7 @@ export function DialogueEditor({
                 linhasMax={4}
                 onChange={(valor) => patchEntry(entry.id, { text: valor })}
               />
+              {renderMovimentos(entry.id)}
               <SoundPicker
                 tipo="efeito"
                 compacto
