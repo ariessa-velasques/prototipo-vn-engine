@@ -110,6 +110,7 @@ de rastreabilidade requisito → código do
 | **Galeria ampliada** | Mais 12 personagens (seis expressões cada) e 12 cenários embutidos, desenhados em código. | Nenhuma nova: é conteúdo de exemplo para o R1, que já é atendido pela seleção e pela importação de imagens. | ADR-0033 |
 | **Revisão da história** | Aba "Revisar" que aponta pontas soltas (opção sem destino, cena inalcançável, fala em branco) e abre a cena de cada uma. Regras fixas, sem IA. | Nenhuma nova; apoia o R4 e respeita o R2, pois só aponta. | ADR-0034 |
 | **Teclado e leitor de tela** | Falas anunciadas no jogo, descrição de cena, grafo operável pelo teclado, janelas que fecham com Esc. | Nenhuma nova; acessibilidade do que já existia. | ADR-0035 |
+| **Interface de papelaria** | Editor e jogo com página pontilhada, fitas adesivas e marcadores de página, desenhados em CSS. | Nenhuma nova; aparência do que já existia. | ADR-0036 |
 
 Importação de imagens do próprio escritor (ADR-0004), elenco de até três
 personagens por cena (ADR-0015), expressões por fala (ADR-0016) e

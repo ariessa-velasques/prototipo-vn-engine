@@ -164,6 +164,7 @@ não inflar a evidência de atendimento aos requisitos (ADR-0018).
 | Galeria ampliada (12 personagens e 12 cenários) | `assetCatalog.ts` (catálogo), `assets/characters` e `assets/backgrounds` (SVGs), `ferramentas/arte` (código que os desenha; não entra no aplicativo) | Nenhuma nova; conteúdo de exemplo para o R1. | ADR-0033 |
 | Revisão da história | `revisao.ts` (regras, função pura), `components/ReviewPanel.tsx` (aba), `testes/revisao.test.ts` | Nenhuma nova; apoia o R4 e respeita o R2 (só aponta, sem IA). | ADR-0034 |
 | Teclado e leitor de tela | `SceneStage.tsx` e `StoryPlayer.tsx` (anúncios), `BranchEditor.tsx` (grafo), `useDialogo.ts` (janelas), `Scene.description` | Nenhuma nova; acessibilidade do que já existia. | ADR-0035 |
+| Interface de papelaria | `assets/base.css` (variáveis), `assets/main.css` (regras) | Nenhuma nova; aparência do que já existia. | ADR-0036 |
 
 Importação de imagens do escritor (ADR-0004), múltiplos personagens por
 cena (ADR-0015), expressões por fala (ADR-0016) e geração do executável

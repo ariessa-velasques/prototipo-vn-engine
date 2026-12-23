@@ -14,11 +14,11 @@
 
 .editor-header {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   gap: 16px;
-  padding: 12px 22px;
+  padding: 10px 22px 0;
   background: var(--bg-panel);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1.5px solid var(--traco);
 }
 
 .editor-header h1 {
@@ -26,6 +26,8 @@
   font-size: 21px;
   font-weight: 600;
   white-space: nowrap;
+  line-height: 38px;
+  margin-bottom: 8px;
 }
 
 .editor-header-note {
@@ -41,16 +43,16 @@
 
 .mode-tabs {
   display: flex;
-  align-items: center;
-  gap: 6px;
+  align-items: flex-end;
+  gap: 4px;
 }
 
 .mode-tab {
-  height: 38px;
+  height: 42px;
   padding: 0 16px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  background: transparent;
+  border: 1.5px solid transparent;
+  border-radius: 10px 10px 0 0;
+  background: var(--bg-panel-soft);
   color: var(--text-2);
   font-size: 13px;
   font-weight: 500;
@@ -59,27 +61,34 @@
     background 0.12s ease,
     border-color 0.12s ease,
     color 0.12s ease;
+  border-bottom: none;
+  border-color: var(--border);
 }
 
 .mode-tab:hover {
   background: var(--bg-panel-soft);
-  border-color: var(--border);
+  border-color: var(--border-strong);
   color: var(--text-1);
 }
 
 .mode-tab.is-active {
   background: var(--accent-soft);
-  border-color: var(--accent-border);
+  border-color: var(--traco);
   color: var(--accent);
   font-weight: 600;
+  height: 46px;
+  margin-bottom: -1.5px;
 }
 
 .mode-tab--export {
   margin-left: 10px;
-  border: 1px dashed var(--accent-border);
+  border: 1.5px dashed var(--accent);
   background: var(--bg-panel);
   color: var(--accent);
   font-weight: 600;
+  height: 38px;
+  margin-bottom: 8px;
+  border-radius: var(--raio-campo);
 }
 
 .mode-tab--export:hover {
@@ -194,10 +203,10 @@
 
 .gallery-item {
   position: relative;
-  padding: 0;
+  padding: 6px 6px 36px;
   border: 1px solid var(--border);
-  border-radius: var(--raio-cartao);
-  background: var(--bg-panel-soft);
+  border-radius: 6px;
+  background: var(--bg-panel);
   cursor: pointer;
   overflow: hidden;
   transition:
@@ -213,7 +222,8 @@
 
 .gallery-item.is-selected {
   border: 2px solid var(--accent);
-  box-shadow: var(--foco-halo);
+  box-shadow: var(--folhas-perto);
+  padding: 5px 5px 35px;
 }
 
 .gallery-item img {
@@ -221,6 +231,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  border-radius: 3px;
 }
 
 .thumb--landscape {
@@ -229,12 +240,13 @@
 
 .thumb--portrait {
   aspect-ratio: 4 / 5;
-  background: #f7f4fb;
+  background: var(--bg-panel);
 }
 
 .thumb--portrait img {
   object-fit: contain;
   padding: 8px 0 0;
+  background: #f7f4fb;
 }
 
 .gallery-item-label {
@@ -246,16 +258,17 @@
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  padding: 7px 11px;
+  padding: 0 10px;
   font-size: 12.5px;
   font-weight: 600;
   color: var(--text-1);
-  background: rgba(255, 255, 255, 0.94);
-  border-top: 1px solid var(--border);
+  background: transparent;
+  border-top: none;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   text-align: left;
+  height: 35px;
 }
 
 .expression-count {
@@ -277,6 +290,11 @@
   font-size: 12.5px;
   color: var(--text-2);
   background: var(--bg-panel-soft);
+  padding: 10px;
+}
+
+.gallery-item--none.is-selected {
+  padding: 9px;
 }
 
 .gallery-item.is-elsewhere {
@@ -374,11 +392,11 @@
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  border: 1px solid var(--border);
-  border-radius: var(--raio-painel);
+  border: 1.5px solid var(--traco);
+  border-radius: 12px;
   overflow: hidden;
   background: #efebe5;
-  box-shadow: var(--sombra-md);
+  box-shadow: var(--folhas);
   flex-shrink: 0;
 }
 
@@ -442,8 +460,8 @@
 }
 
 /*
- * Caixa de diálogo: superfície clara translúcida com desfoque. Fica sobre
- * a arte que o escritor escolheu — clara ou escura — então o contraste do
+ * Caixa de diálogo: uma folha quase opaca sobre outra (ADR-0036). Fica
+ * sobre a arte que o escritor escolheu — clara ou escura — então o contraste do
  * texto não pode depender da imagem (ADR-0021).
  */
 .dialogue-box {
@@ -452,23 +470,25 @@
   left: 4%;
   right: 4%;
   bottom: 7%;
-  padding: 16px 22px 18px;
-  border-radius: var(--raio-painel);
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid rgba(255, 255, 255, 0.92);
-  box-shadow: 0 10px 30px rgba(42, 38, 34, 0.16);
-  backdrop-filter: blur(6px);
+  padding: 22px 26px 18px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1.5px solid var(--traco);
+  box-shadow: var(--folhas), 0 10px 26px rgba(42, 38, 34, 0.16);
 }
 
+/* O nome de quem fala vem numa fita adesiva colada na borda da folha. */
 .dialogue-box-name {
-  display: inline-block;
-  margin-bottom: 7px;
-  padding: 3px 13px;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-size: 12.5px;
+  position: absolute;
+  top: -17px;
+  left: 20px;
+  padding: 5px 20px;
+  background: var(--fita-lavanda);
+  clip-path: var(--picote);
+  color: var(--accent-strong);
+  font-size: 14px;
   font-weight: 700;
+  transform: rotate(-1.2deg);
 }
 
 /* Teto de altura: com fala longa a caixa rola por dentro em vez de
@@ -528,8 +548,8 @@
   flex-direction: column;
   gap: 12px;
   padding: 18px;
-  border: 1px solid var(--border);
-  border-radius: var(--raio-painel);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 12px;
   background: var(--bg-panel);
   box-shadow: var(--sombra-sm);
 }
@@ -865,8 +885,8 @@
 .toolbar-button {
   min-height: 40px;
   padding: 0 15px;
-  border: 1px solid var(--border-strong);
-  border-radius: 10px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 9px;
   background: var(--bg-panel);
   color: var(--text-1);
   font-size: 13px;
@@ -875,6 +895,7 @@
   transition:
     background 0.12s ease,
     border-color 0.12s ease;
+  border-bottom-width: 3px;
 }
 
 .toolbar-button:hover:enabled {
@@ -891,7 +912,7 @@
 }
 
 .toolbar-button--primary {
-  border-color: var(--accent);
+  border-color: var(--accent-strong);
   background: var(--accent);
   color: #ffffff;
   font-weight: 600;
@@ -969,13 +990,13 @@
   padding: 12px 16px;
   width: auto;
   min-width: 170px;
-  border: 1px solid var(--border-strong);
-  border-radius: 14px;
+  border: 1.5px solid var(--traco);
+  border-radius: 8px;
   background: var(--bg-panel);
   color: var(--text-1);
   font-size: 14px;
   font-weight: 600;
-  box-shadow: var(--sombra-sm);
+  box-shadow: var(--folhas-perto);
 }
 
 .react-flow__node.story-node--start {
@@ -1029,8 +1050,8 @@
   flex-direction: column;
   gap: 14px;
   padding: 20px;
-  border: 1px solid var(--border);
-  border-radius: var(--raio-painel);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 12px;
   background: var(--bg-panel);
   box-shadow: var(--sombra-sm);
   align-self: start;
@@ -1080,16 +1101,21 @@
 .menu-editor-preview-frame {
   position: relative;
   aspect-ratio: 16 / 9;
-  border: 1px solid var(--border);
-  border-radius: var(--raio-painel);
+  border: 1.5px solid var(--traco);
+  border-radius: 12px;
   overflow: hidden;
   display: flex;
-  box-shadow: var(--sombra-md);
+  box-shadow: var(--folhas);
 }
 
 .menu-editor-preview-frame .game-menu {
   position: absolute;
   inset: 0;
+}
+
+/* O menu é desenhado para a janela inteira; aqui ele encolhe para caber. */
+.menu-editor-preview-frame .game-menu-conteudo {
+  zoom: 0.6;
 }
 
 /* ============================================================
@@ -1127,23 +1153,63 @@
 
 .player-choice-button {
   min-height: 58px;
-  padding: 14px 26px;
-  border: 1px solid rgba(255, 255, 255, 0.95);
-  border-radius: var(--raio-painel);
-  background: rgba(255, 255, 255, 0.96);
+  padding: 14px 30px 14px 40px;
+  border: 1.5px solid var(--traco);
+  border-radius: 8px;
+  background: #ffffff;
   color: var(--text-1);
   font-size: 16.5px;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 10px 28px rgba(42, 38, 34, 0.22);
-  transition:
-    background 0.12s ease,
-    transform 0.12s ease;
+  box-shadow: var(--folhas), 0 8px 22px rgba(42, 38, 34, 0.2);
+  transition: transform 0.12s ease,
+    box-shadow 0.12s ease;
+  position: relative;
+}
+
+/* Marcador de página: cresce sob o cursor e no foco. A cor só varia para
+   dar ritmo; não significa nada, por isso não é a única pista. */
+.player-choice-button::before {
+  content: '';
+  position: absolute;
+  left: -1.5px;
+  top: 10px;
+  bottom: 10px;
+  width: 18px;
+  background: var(--marcador, #cdbdf2);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 50%, 100% 100%, 0 100%);
+  transition: width 0.12s ease;
+}
+
+.player-choice-button:nth-of-type(3n + 2) {
+  --marcador: #f2b8cd;
+}
+
+.player-choice-button:nth-of-type(3n + 3) {
+  --marcador: #a9d9c1;
+}
+
+.player-choice-button:hover:enabled::before,
+.player-choice-button:focus-visible::before {
+  width: 28px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player-choice-button,
+  .player-choice-button::before {
+    transition: none;
+  }
+
+  .player-choice-button:hover:enabled {
+    transform: none;
+  }
 }
 
 .player-choice-button:hover:enabled {
   background: #ffffff;
-  transform: translateY(-1px);
+  transform: translate(2px, 2px);
+  box-shadow: var(--folhas-perto);
+  color: var(--accent-strong);
 }
 
 .player-choice-button:disabled {
@@ -1166,7 +1232,7 @@
   align-items: center;
   justify-content: center;
   gap: 24px;
-  background: rgba(251, 248, 244, 0.93);
+  background: var(--pontos) rgba(251, 248, 244, 0.95);
   backdrop-filter: blur(3px);
 }
 
@@ -1184,9 +1250,9 @@
 }
 
 .player-end .player-choice-button {
-  border: 1px solid var(--border-strong);
+  border: 1.5px solid var(--traco);
   background: var(--bg-panel);
-  box-shadow: var(--sombra-sm);
+  box-shadow: var(--folhas);
 }
 
 .player-end .player-choice-button:hover:enabled {
@@ -1198,14 +1264,14 @@
 .player-exit {
   min-height: 34px;
   padding: 0 15px;
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.92);
+  border: 1.5px solid var(--traco);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.96);
   color: var(--text-2);
   font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(42, 38, 34, 0.14);
+  box-shadow: none;
 }
 
 .player-exit:hover {
@@ -1260,7 +1326,7 @@
   background: #fbf8f4;
 }
 
-/* Formas pastéis chapadas (sem degradê): três círculos de borda dura. */
+/* Página pontilhada com três fitas coladas nos cantos (ADR-0036). */
 .game-menu {
   position: relative;
   flex: 1;
@@ -1269,11 +1335,30 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background-color: #fbf8f4;
-  background-image:
-    radial-gradient(circle 310px at 6% -8%, var(--accent-soft) 99%, transparent 100%),
-    radial-gradient(circle 290px at 104% 110%, var(--rosa) 99%, transparent 100%),
-    radial-gradient(circle 115px at 86% 14%, var(--menta) 99%, transparent 100%);
+  background: var(--pontos) #fbf8f4;
+}
+
+.game-menu:not(.game-menu--com-imagem)::before,
+.game-menu:not(.game-menu--com-imagem)::after {
+  content: '';
+  position: absolute;
+  width: 330px;
+  height: 46px;
+  clip-path: var(--picote);
+}
+
+.game-menu:not(.game-menu--com-imagem)::before {
+  top: 46px;
+  left: -70px;
+  background: var(--fita-rosa);
+  transform: rotate(-38deg);
+}
+
+.game-menu:not(.game-menu--com-imagem)::after {
+  right: -70px;
+  bottom: 46px;
+  background: var(--fita-menta);
+  transform: rotate(-38deg);
 }
 
 .game-menu-title {
@@ -1284,6 +1369,18 @@
   color: var(--text-1);
   text-align: center;
   padding: 0 48px;
+}
+
+/* Fita sob o título, como um grifo. */
+.game-menu-title::after {
+  content: '';
+  display: block;
+  width: 190px;
+  height: 16px;
+  margin: 14px auto 0;
+  background: var(--fita-lavanda);
+  clip-path: var(--picote);
+  transform: rotate(-0.8deg);
 }
 
 .game-menu-title--small {
@@ -1300,17 +1397,17 @@
 .game-menu .player-choice-button {
   min-height: 54px;
   padding: 0 24px;
-  border: 1px solid var(--accent-border);
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.92);
+  border: 1.5px solid var(--traco);
+  border-radius: 8px;
+  background: #ffffff;
   color: var(--text-1);
   font-size: 17px;
   font-weight: 500;
-  box-shadow: none;
+  box-shadow: var(--folhas-perto);
 }
 
 .game-menu .player-choice-button:hover:enabled {
-  background: #ffffff;
+  background: var(--accent-soft);
   border-color: var(--accent);
   transform: none;
 }
@@ -1321,7 +1418,7 @@
   background: var(--accent);
   color: #ffffff;
   font-weight: 600;
-  box-shadow: 0 8px 22px rgba(91, 70, 168, 0.26);
+  box-shadow: var(--folhas-perto);
 }
 
 .game-menu .game-menu-actions .player-choice-button:first-child:hover:enabled {
@@ -1332,10 +1429,10 @@
 .game-about-text {
   max-width: 620px;
   padding: 30px 38px;
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid #efe6da;
-  box-shadow: var(--sombra-lg);
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1.5px solid var(--traco);
+  box-shadow: var(--folhas);
   font-size: 16px;
   line-height: 1.7;
   color: var(--text-1);
@@ -1372,10 +1469,10 @@
   flex-direction: column;
   gap: 16px;
   padding: 26px;
-  border: 1px solid var(--border);
-  border-radius: 20px;
+  border: 1.5px solid var(--traco);
+  border-radius: 14px;
   background: var(--bg-panel);
-  box-shadow: 0 16px 48px rgba(42, 38, 34, 0.22);
+  box-shadow: var(--folhas), 0 16px 48px rgba(42, 38, 34, 0.22);
 }
 
 .modal-head {
@@ -1518,7 +1615,7 @@
   display: flex;
   flex-direction: column;
   gap: 22px;
-  background: var(--bg-app);
+  background: var(--pontos) var(--bg-app);
 }
 
 .biblioteca-topo {
@@ -1575,17 +1672,19 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 3px;
-  padding: 20px 24px;
-  border: 2px solid var(--accent);
-  border-radius: var(--raio-painel);
-  background: var(--accent-soft);
+  padding: 20px 24px 20px 46px;
+  border: 1.5px solid var(--traco);
+  border-radius: 10px;
+  background: var(--bg-panel);
   cursor: pointer;
   text-align: left;
   transition: box-shadow 0.12s ease;
+  box-shadow: var(--folhas);
+  position: relative;
 }
 
 .projeto-continuar:hover {
-  box-shadow: var(--foco-halo);
+  box-shadow: var(--folhas-perto);
 }
 
 .projeto-continuar-rotulo {
@@ -1620,11 +1719,40 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px 16px;
-  border: 1px solid var(--border);
-  border-radius: var(--raio-cartao);
+  padding: 14px 16px 14px 38px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 8px;
   background: var(--bg-panel);
   box-shadow: var(--sombra-sm);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Cada projeto é um caderno: a lombada é uma fita. */
+.projeto-item::before,
+.projeto-continuar::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 22px;
+  background: var(--fita-lavanda);
+  border-right: 1.5px solid var(--border-strong);
+}
+
+.projeto-continuar::before {
+  width: 28px;
+  border-color: var(--traco);
+  border-radius: 8px 0 0 8px;
+}
+
+.projeto-item:nth-child(3n + 2)::before {
+  background: var(--fita-rosa);
+}
+
+.projeto-item:nth-child(3n + 3)::before {
+  background: var(--fita-menta);
 }
 
 .projeto-abrir {
@@ -1672,13 +1800,14 @@
   min-height: 36px;
   padding: 0 13px;
   border: 1px solid var(--border-strong);
-  border-radius: 999px;
+  border-radius: var(--raio-campo);
   background: var(--bg-panel);
   color: var(--text-2);
   font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
+  margin-bottom: 9px;
 }
 
 .voltar-biblioteca:hover {
@@ -1690,6 +1819,8 @@
   font-size: 12px;
   color: var(--text-3);
   white-space: nowrap;
+  line-height: 38px;
+  margin-bottom: 8px;
 }
 
 .estado-salvamento.is-erro {
@@ -1705,6 +1836,7 @@
   background-image: none;
   background-size: cover;
   background-position: center;
+  background-color: #fbf8f4;
 }
 
 .game-menu-conteudo {
@@ -1719,11 +1851,10 @@
 /* A legibilidade não pode depender da imagem: com fundo enviado, o
    conteúdo ganha superfície própria de contraste garantido. */
 .game-menu--com-imagem .game-menu-conteudo {
-  border-radius: 24px;
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 0 18px 50px rgba(42, 38, 34, 0.26);
-  backdrop-filter: blur(8px);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1.5px solid var(--traco);
+  box-shadow: var(--folhas), 0 18px 50px rgba(42, 38, 34, 0.26);
 }
 
 .game-menu--com-imagem .game-menu-footer {
@@ -1860,10 +1991,10 @@
   flex-direction: column;
   gap: 10px;
   padding: 22px 24px;
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 0 16px 48px rgba(42, 38, 34, 0.26);
+  border-radius: 14px;
+  background: var(--bg-panel);
+  border: 1.5px solid var(--traco);
+  box-shadow: var(--folhas), 0 16px 48px rgba(42, 38, 34, 0.22);
   backdrop-filter: blur(8px);
 }
 
@@ -1983,10 +2114,23 @@
   justify-content: space-between;
   gap: 16px;
   padding: 12px 14px;
-  border: 1px solid var(--border);
-  border-radius: var(--raio-cartao);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 8px;
   background: var(--bg-panel);
   font-size: 14px;
+  border-left-width: 6px;
+}
+
+.revisao-grupo--problema .revisao-item {
+  border-left-color: var(--perigo-ink);
+}
+
+.revisao-grupo--atencao .revisao-item {
+  border-left-color: var(--pessego-ink);
+}
+
+.revisao-grupo--dica .revisao-item {
+  border-left-color: var(--azul-ink);
 }
 
 .revisao-item > div {

@@ -19,7 +19,7 @@
 
   --text-1: #2a2622; /* 14,2:1 */
   --text-2: #5c5450; /* 7,3:1  */
-  --text-3: #7a716b; /* 4,8:1  */
+  --text-3: #70675f; /* 5,5:1; 5,0:1 sobre --bg-app */
   --text-disabled: #a79e97; /* só em controles inativos */
 
   /* Acento principal — lavanda */
@@ -44,6 +44,25 @@
   --perigo: #fce8ea;
   --perigo-border: #f3cdd2;
   --perigo-ink: #b23a4e; /* 5,9:1 */
+
+  /*
+   * Papelaria (ADR-0036): folha com contorno fino, uma segunda folha
+   * aparecendo por baixo e fitas adesivas pastel. O desenho todo é CSS,
+   * sem imagem nem fonte externa (R3).
+   */
+  --traco: #6b5f8e; /* contorno das folhas; 5,8:1 sobre branco */
+  --folha-baixo: #e6def8;
+  --folhas: 4px 4px 0 -1px var(--folha-baixo), 4px 4px 0 0 var(--traco);
+  --folhas-perto: 2px 2px 0 -1px var(--folha-baixo), 2px 2px 0 0 var(--traco);
+  --pontos: radial-gradient(circle, #ddd4e6 1px, transparent 1.4px) 0 0 / 20px 20px;
+  /* Fita: listras diagonais em dois tons do mesmo matiz, pontas picotadas. */
+  --fita-lavanda: repeating-linear-gradient(-45deg, #ede7fb 0 7px, #e2d8f8 7px 14px);
+  --fita-rosa: repeating-linear-gradient(-45deg, #fbe7ef 0 7px, #f7d9e5 7px 14px);
+  --fita-menta: repeating-linear-gradient(-45deg, #e3f4ec 0 7px, #d2ecdf 7px 14px);
+  --picote: polygon(
+    0 0, 100% 0, calc(100% - 4px) 16.6%, 100% 33.3%, calc(100% - 4px) 50%, 100% 66.6%,
+    calc(100% - 4px) 83.3%, 100% 100%, 0 100%, 4px 83.3%, 0 66.6%, 4px 50%, 0 33.3%, 4px 16.6%
+  );
 
   /* Foco: borda sólida + halo, nunca só a cor */
   --foco-halo: 0 0 0 4px rgba(91, 70, 168, 0.18);
@@ -95,7 +114,7 @@ option {
 body {
   min-height: 100vh;
   color: var(--text-1);
-  background: var(--bg-app);
+  background: var(--pontos) var(--bg-app);
   line-height: 1.5;
   font-family: var(--fonte-ui);
   text-rendering: optimizeLegibility;

@@ -1091,3 +1091,37 @@ conformidade.
 caminhos acima, lendo o conteúdo exposto ao leitor de tela; o jogo
 exportado foi conferido até a segunda fala. **Pendente:** ouvir com um
 leitor de tela de verdade (NVDA) e testar com pessoas.
+
+---
+
+## ADR-0036 — Interface de papelaria (2026-12-23)
+
+**Decisão:** o editor e o jogo passam a parecer objetos de papelaria:
+página pontilhada, folhas empilhadas com contorno fino, fita adesiva
+decorada com o nome de quem fala, marcadores de página nas escolhas, abas
+de fichário no editor e um caderno por projeto na biblioteca.
+
+**Contexto:** a interface anterior (ADR-0021) era legível, mas genérica:
+cartões brancos com sombra suave. A papelaria combina com o gênero e com a
+tarefa de escrever, e deixa mais claro o que é clicável.
+
+**O que não muda:** a paleta pastel e a regra da ADR-0021 (tom claro é
+superfície, texto usa a tinta escura), a posição dos controles e o
+comportamento das telas. Só o CSS foi alterado.
+
+**Implementação:** variáveis em `base.css` (`--traco`, `--folhas`,
+`--fita-*`, `--picote`) usadas pelas regras de `main.css`. Tudo é desenhado
+em CSS, sem imagem nem fonte externa (R3).
+
+**Acessibilidade:** o nome na fita tem contraste de 7,8:1. O cinza dos
+textos de ajuda foi escurecido, porque sobre o fundo do aplicativo ficava
+em 4,35:1, abaixo do mínimo de 4,5:1 da WCAG. A cor dos marcadores não
+carrega significado, e o movimento deles respeita a preferência do
+sistema por menos animação.
+
+**Consequência:** a prévia do menu do jogo agora encolhe o conteúdo para
+caber na moldura; antes, títulos longos ficavam cortados.
+
+**Verificado no app:** biblioteca, as cinco abas, escolha, janela de salvar
+e tela de fim vistas uma a uma, sem erro no console; jogo exportado
+compilado e aberto.
