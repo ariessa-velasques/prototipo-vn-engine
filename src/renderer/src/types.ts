@@ -27,6 +27,23 @@ export interface ImageAsset {
   imported?: boolean
   /** Só em sprites importados: posição no quadro do palco (ADR-0039). */
   ajuste?: AjusteSprite
+  /** Só nos criados na ferramenta: as peças, para mudar o visual depois. */
+  ficha?: FichaPersonagem
+}
+
+/** Peças de um personagem provisório (ADR-0050). Cores em `#rrggbb`. */
+export interface FichaPersonagem {
+  pele: string
+  olhos: string
+  penteado: string
+  corCabelo: string
+  roupa: string
+  /** Ausente = a cor original da peça. */
+  corRoupa?: string
+  acessorio: string
+  oculos?: boolean
+  barba?: boolean
+  rugas?: boolean
 }
 
 /** Uma música ou um efeito sonoro, da engine ou importado (ADR-0046). */

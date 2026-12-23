@@ -160,6 +160,7 @@ não inflar a evidência de atendimento aos requisitos (ADR-0018).
 | Funcionalidade | Onde está | Relação com R1–R4 | ADR |
 | --- | --- | --- | --- |
 | Menu inicial do jogo e editor de menu | `player/GameMenu.tsx`, `components/MenuEditor.tsx`, campos `title`/`about` em `types.ts` | Nenhuma; adicional de demonstração. | ADR-0011, ADR-0013 |
+| Criar personagem por peças | `vestir.ts`, `CharacterCreator.tsx`, `assets/pecas.json` (de `ferramentas/arte/pecas.py`), `ImageAsset.ficha` | R1; desenhos prontos, sem geração (R2). | ADR-0050 |
 | Entrada e saída de personagens | `palco.ts`, `Elenco.tsx`, `CharacterPanel.tsx`, `StoryPlayer.tsx`, `Scene.stageMoves` | R1; extensão do palco. | ADR-0049 |
 | Escrita corrida das falas | `falas.ts`, `DialogueEditor.tsx` | R1; só reorganiza o texto digitado (R2). | ADR-0048 |
 | Música e efeitos | `soundCatalog.ts`, `trilha.ts`, `SoundPicker.tsx`, `player/som.ts`, `Scene.musicId`, `DialogueLine.soundId` | Adicional; arquivos locais (R3), escolha do escritor (R2). | ADR-0046 |

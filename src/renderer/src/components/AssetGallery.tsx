@@ -24,6 +24,8 @@ interface AssetGalleryProps {
    * formam; vazio se o escritor desistiu.
    */
   onImportar: (imagens: ImageAsset[]) => string[] | Promise<string[]>
+  /** Botão a mais no começo da grade; devolve ids como `onImportar`. */
+  criar?: { nome: string; onCriar: () => Promise<string[]> }
   onAdicionar: (ids: string[]) => void
   onFechar: () => void
 }
@@ -40,6 +42,7 @@ export function AssetGallery({
   noProjeto,
   formato,
   onImportar,
+  criar,
   onAdicionar,
   onFechar
 }: AssetGalleryProps): JSX.Element {
@@ -61,6 +64,12 @@ export function AssetGallery({
     )
   }
 
+  /** Itens novos vão para o começo da grade, já marcados. */
+  function receber(ids: string[]): void {
+    setImportados((atual) => [...new Set([...ids, ...atual])])
+    setMarcados((atual) => [...new Set([...atual, ...ids.filter((id) => !noProjeto.includes(id))])])
+  }
+
   async function importar(event: React.ChangeEvent<HTMLInputElement>): Promise<void> {
     const arquivos = [...(event.target.files ?? [])]
     event.target.value = ''
@@ -68,10 +77,7 @@ export function AssetGallery({
     try {
       const ids = await onImportar(await importarImagens(arquivos))
       setErro('')
-      setImportados((atual) => [...new Set([...ids, ...atual])])
-      setMarcados((atual) => [
-        ...new Set([...atual, ...ids.filter((id) => !noProjeto.includes(id))])
-      ])
+      receber(ids)
     } catch {
       setErro('Não foi possível ler uma das imagens.')
     }
@@ -108,6 +114,18 @@ export function AssetGallery({
         )}
 
         <ul className={`galeria-grade galeria-grade--${formato}`}>
+          {criar && (
+            <li>
+              <button
+                type="button"
+                className="galeria-criar"
+                onClick={async () => receber(await criar.onCriar())}
+              >
+                <span aria-hidden="true">+</span>
+                {criar.nome}
+              </button>
+            </li>
+          )}
           {ordenados.map((item) => {
             const jaEsta = noProjeto.includes(item.id)
             const marcado = marcados.includes(item.id)

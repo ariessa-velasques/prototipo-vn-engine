@@ -11,7 +11,9 @@ import { urlAjustada } from '../ajuste'
 import { parseCharacterFileName } from '../characters'
 import { marcarPalco } from '../palco'
 import { importarImagens } from '../importarImagens'
+import type { Pecas } from '../vestir'
 import { AssetGallery } from './AssetGallery'
+import { CharacterCreator } from './CharacterCreator'
 import { ExpressionsDialog } from './ExpressionsDialog'
 import { SpriteAdjuster, type ModoPosicionar } from './SpriteAdjuster'
 
@@ -87,6 +89,33 @@ export function CharacterPanel({
     imagens: ImageAsset[]
     concluir: (prontas: ImageAsset[]) => void
   } | null>(null)
+  // ADR-0050: a janela de vestir; as peças só são lidas quando ela abre.
+  const [aVestir, setAVestir] = useState<{
+    pecas: Pecas
+    mudar?: { pessoa: CharacterDefinition; imagens: ImageAsset[] }
+    concluir: (imagens: ImageAsset[]) => void
+  } | null>(null)
+
+  async function vestir(mudar?: CharacterDefinition): Promise<string[]> {
+    const pecas = (await import('../assets/pecas.json')).default as Pecas
+    return new Promise((resolve) => {
+      setAVestir({
+        pecas,
+        mudar: mudar && { pessoa: mudar, imagens: criadasDe(mudar.id) },
+        concluir: (imagens) => {
+          setAVestir(null)
+          if (imagens.length > 0) (mudar ? onReposicionar : onImport)(imagens)
+          resolve([...new Set(imagens.map((i) => parseCharacterFileName(i.label).characterId))])
+        }
+      })
+    })
+  }
+
+  /** As imagens de alguém que foram feitas na janela de vestir. */
+  function criadasDe(id: string): ImageAsset[] {
+    return importadas.filter((i) => i.ficha && parseCharacterFileName(i.label).characterId === id)
+  }
+
   const [verExpressoesDe, setVerExpressoesDe] = useState<string | null>(null)
   const pessoaVista = definitions.find((d) => d.id === verExpressoesDe)
   // Um personagem aberto por vez: os outros são só uma linha (ADR-0044).
@@ -270,6 +299,16 @@ export function CharacterPanel({
                       >
                         + Expressão
                       </button>
+                      {criadasDe(pessoa.id).length > 0 && (
+                        <button
+                          type="button"
+                          className="expressoes-ver"
+                          aria-label={`Mudar o visual de ${pessoa.name}`}
+                          onClick={() => vestir(pessoa)}
+                        >
+                          Visual
+                        </button>
+                      )}
                       {cenasQueUsam(pessoa.id) === 0 && (
                         <button
                           type="button"
@@ -305,7 +344,8 @@ export function CharacterPanel({
       {aberta && (
         <AssetGallery
           titulo="Adicionar personagens"
-          dica="Marque quem participa da história ou importe os seus desenhos."
+          dica="Marque quem participa da história, crie alguém ou importe os seus desenhos."
+          criar={{ nome: 'Criar personagem', onCriar: () => vestir() }}
           formato="retrato"
           itens={definitions.map((d) => ({
             id: d.id,
@@ -349,11 +389,22 @@ export function CharacterPanel({
         />
       )}
 
+      {aVestir && (
+        <CharacterCreator
+          pecas={aVestir.pecas}
+          existentes={definitions}
+          mudar={aVestir.mudar}
+          onConcluir={aVestir.concluir}
+          onCancelar={() => aVestir.concluir([])}
+        />
+      )}
+
       {aPosicionar && (
         <SpriteAdjuster
           modo={aPosicionar.modo}
           imagens={aPosicionar.imagens}
           existentes={definitions}
+          provisorias={importadas.filter((i) => i.ficha).map((i) => i.label)}
           onConcluir={aPosicionar.concluir}
           onCancelar={() => aPosicionar.concluir([])}
         />

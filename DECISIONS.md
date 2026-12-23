@@ -1568,3 +1568,35 @@ personagem durante e depois do movimento, na prévia, no jogo, entre cenas e
 ao voltar.
 
 ---
+
+## ADR-0050 — Criar personagem provisório, como num jogo de vestir (2026-12-23)
+
+**Decisão:** a galeria ganha "Criar personagem": uma janela em que se escolhe
+penteado, pele, olhos, roupa, cores, acessório, óculos, barba e marcas de
+idade. O personagem nasce com as seis expressões e entra no projeto como
+qualquer outro.
+
+**Contexto:** quem escreve antes de ter os desenhos precisava usar um
+personagem da galeria com outro nome, ou parar para desenhar.
+
+- **Arte definitiva depois:** importar uma imagem com o mesmo personagem e a
+  mesma expressão põe a nova no lugar da provisória. As falas não mudam.
+- **Mudar o visual:** quem foi criado aqui tem o botão "Visual", que vale
+  para todas as expressões ainda provisórias.
+- **Sortear:** combina peças ao acaso, para não começar do zero.
+
+**Como:** as peças são os desenhos da galeria (ADR-0033), separados por
+`ferramentas/arte/pecas.py`. A engine empilha as peças e troca as cores; as
+sombras acompanham a cor escolhida. As escolhas ficam em `ImageAsset.ficha`.
+
+**R2:** não há geração por IA. São desenhos prontos, combinados por escolha
+de quem escreve ou por sorteio simples.
+
+**Limites:** um só tipo de corpo e de pose; sem importar peças próprias.
+
+**Verificado:** 3 testes automáticos (quatro personagens da galeria refeitos
+por peças dão o mesmo arquivo nas seis expressões; 150 combinações
+sorteadas saem completas; sombras e luzes acompanham a cor) e, no
+aplicativo, criar, mudar o visual e trocar pela arte definitiva.
+
+---

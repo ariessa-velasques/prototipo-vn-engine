@@ -99,6 +99,15 @@ def _boca(humor: str, c: str) -> str:
     }.get(humor, linha("M284 326Q300 338 316 326"))
 
 
+def _rugas(s: Pele) -> str:
+    return "".join(f'<path d="M{300+k*30} 306Q{300+k*42} 318 {300+k*38} 332M{300+k*84} 284l{k*12} -5M{300+k*84} 291l{k*11} 3" fill="none" stroke="{s.borda}" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>' for k in (-1, 1))
+
+
+def _barba(s: Pele, c: Cabelo) -> str:
+    return (f'<path d="M222 296C228 326 240 340 260 352Q300 380 340 352C360 340 372 326 378 296C368 312 352 318 336 314Q300 302 264 314C248 318 232 312 222 296Z" fill="{c.base}" stroke="{c.traco}" stroke-width="3" stroke-linejoin="round"/>'
+            f'<ellipse cx="300" cy="333" rx="27" ry="13" fill="{s.base}"/>')
+
+
 def _cabeca(p: Pessoa, humor: str) -> str:
     s_, c = p.pele, p.cabelo
     forca = {"feliz": .5, "envergonhada": .8}.get(humor, .3)
@@ -106,13 +115,8 @@ def _cabeca(p: Pessoa, humor: str) -> str:
         f'<ellipse cx="{300+s*68}" cy="307" rx="{25 if humor == "envergonhada" else 21}" ry="{12 if humor == "envergonhada" else 10}" fill="{s_.rubor}" opacity="{forca}"/>'
         f'<path d="M{300+s*68-9} 311l5-9M{300+s*68+1} 311l5-9" stroke="{s_.boca}" stroke-width="2.5" stroke-linecap="round" opacity=".5"/>' for s in (-1, 1))
     traco = c.traco if p.nome not in ("rosa", "tomas") else "#2c2a38"
-    rugas = ""
-    if p.rugas:
-        rugas = "".join(f'<path d="M{300+s*30} 306Q{300+s*42} 318 {300+s*38} 332M{300+s*84} 284l{s*12} -5M{300+s*84} 291l{s*11} 3" fill="none" stroke="{s_.borda}" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>' for s in (-1, 1))
-    barba = ""
-    if p.barba:
-        barba = (f'<path d="M222 296C228 326 240 340 260 352Q300 380 340 352C360 340 372 326 378 296C368 312 352 318 336 314Q300 302 264 314C248 318 232 312 222 296Z" fill="{c.base}" stroke="{c.traco}" stroke-width="3" stroke-linejoin="round"/>'
-                 f'<ellipse cx="300" cy="333" rx="27" ry="13" fill="{s_.base}"/>')
+    rugas = _rugas(s_) if p.rugas else ""
+    barba = _barba(s_, c) if p.barba else ""
     lagrima = "".join(f'<path d="M{x} 300q-7 13 0 18q7-5 0-18Z" fill="#8fd3f5" stroke="#4a9ac4" stroke-width="2"/>' for x in (226, 374)) if humor == "triste" else ""
     marca = "M352 140q8 8 2 18M372 144q-10 4-8 16M350 166q10-2 14 6"
     irrita = (f'<g fill="none" stroke-linecap="round" transform="translate(361 156) scale(1.45) translate(-361 -156)"><path d="{marca}" stroke="#fff" stroke-width="10"/><path d="{marca}" stroke="#d8342f" stroke-width="5"/></g>'

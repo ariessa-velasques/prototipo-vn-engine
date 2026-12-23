@@ -52,6 +52,8 @@ pelas abas do topo:
    expressão; não é preciso renomear arquivos (ADR-0041, ADR-0042). Clicar
    no número de expressões de um personagem abre a janela para mudar a
    posição ou apagar.
+   "Criar personagem", na galeria, monta um personagem provisório como num
+   jogo de vestir, com seis expressões (ADR-0050).
    Cada personagem pode entrar numa fala e sair depois de outra (ADR-0049).
    Cada cena pode ter uma música e cada fala um efeito sonoro, da engine
    ou do computador (ADR-0046).
@@ -123,6 +125,7 @@ de rastreabilidade requisito → código do
 | **Teclado e leitor de tela** | Falas anunciadas no jogo, descrição de cena, grafo operável pelo teclado, janelas que fecham com Esc. | Nenhuma nova; acessibilidade do que já existia. | ADR-0035 |
 | **Interface de papelaria** | Editor e jogo com página pontilhada, fitas adesivas e marcadores de página, desenhados em CSS, em tons neutros. | Nenhuma nova; aparência do que já existia. | ADR-0036, ADR-0037 |
 | **Música e efeitos sonoros** | Seis músicas e nove efeitos embutidos, ou arquivos do escritor; volume nas opções do jogo. | Nenhuma; o mapeamento não trata de som. Respeita R3: tudo local. | ADR-0046 |
+| **Criar personagem** | Cabelo, rosto, roupa, cores e detalhes à escolha; a arte definitiva entra no lugar depois. | Nenhuma nova: conteúdo provisório para o R1. | ADR-0050 |
 | **Movimento** | Texto aos poucos, transições de cena e resposta dos botões; respeita o pedido de menos movimento do sistema. | Nenhuma; aparência do que já existia. | ADR-0047 |
 
 Importação de imagens do próprio escritor (ADR-0004), elenco de até três
@@ -231,6 +234,7 @@ prototipo/
             ├── ajuste.ts          # encaixe do sprite importado no quadro (ADR-0039)
             ├── expressoes.ts      # troca de expressão nas falas ao apagar (ADR-0042)
             ├── organizarGrafo.ts  # desenho automático do grafo (ADR-0045)
+            ├── vestir.ts          # personagem montado por peças (ADR-0050)
             ├── palco.ts           # quem está no palco em cada fala (ADR-0049)
             ├── falas.ts           # dividir, mover e colar falas (ADR-0048)
             ├── soundCatalog.ts    # músicas e efeitos embutidos (ADR-0046)

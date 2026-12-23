@@ -21,6 +21,8 @@ interface SpriteAdjusterProps {
   imagens: ImageAsset[]
   /** Personagens que já existem, de onde sai a referência ao fundo. */
   existentes: CharacterDefinition[]
+  /** Nomes de desenhos provisórios (ADR-0050): a imagem nova os substitui. */
+  provisorias: string[]
   /** Devolve as imagens com a posição e o nome da convenção (ADR-0016). */
   onConcluir: (prontas: ImageAsset[]) => void
   onCancelar: () => void
@@ -46,6 +48,7 @@ export function SpriteAdjuster({
   modo,
   imagens,
   existentes,
+  provisorias,
   onConcluir,
   onCancelar
 }: SpriteAdjusterProps): JSX.Element {
@@ -126,6 +129,12 @@ export function SpriteAdjuster({
     jaExiste?.expressions.find((e) => !urlsAbertas.includes(e.url)) ?? existentes[0]?.expressions[0]
   )?.url
 
+  /** A imagem entra no lugar de um desenho provisório? */
+  function substitui(imagem: ImageAsset): boolean {
+    const expressao = expressoes[imagem.id] ?? ''
+    return expressao !== '' && provisorias.includes(nomeDoSprite(pessoaId, expressao))
+  }
+
   /** Essa expressão já é de outra imagem do mesmo personagem? */
   function repetida(imagem: ImageAsset): boolean {
     const slug = normalizarExpressao(expressoes[imagem.id] ?? '')
@@ -135,7 +144,8 @@ export function SpriteAdjuster({
       .flatMap((e, i) => (idDaEtapa(i) === pessoaId ? e.imagens : []))
       .filter((i) => i.id !== imagem.id)
     return (
-      (jaExiste?.expressions.some((e) => normalizarExpressao(e.name) === slug) ?? false) ||
+      ((jaExiste?.expressions.some((e) => normalizarExpressao(e.name) === slug) ?? false) &&
+        !substitui(imagem)) ||
       outras.some((i) => normalizarExpressao(expressoes[i.id] ?? '') === slug)
     )
   }
@@ -335,6 +345,9 @@ export function SpriteAdjuster({
                     }
                     onKeyDown={(e) => e.key === 'Enter' && avancar()}
                   />
+                  {substitui(imagem) && !repetida(imagem) && (
+                    <span className="panel-hint">Entra no lugar do desenho provisório.</span>
+                  )}
                   {repetida(imagem) && (
                     <p id={`repetida-${i}`} role="alert" className="modal-error">
                       Esse personagem já tem essa expressão. Escolha outro nome.

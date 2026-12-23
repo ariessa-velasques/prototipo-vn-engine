@@ -27,6 +27,21 @@ type EstadoSalvamento = { tipo: 'ocioso' } | { tipo: 'salvando' } | { tipo: 'sal
 const ESPERA_SALVAMENTO_MS = 1200
 
 /**
+ * Junta sprites novos. O de mesmo nome que um desenho provisório entra no
+ * lugar dele, na mesma ordem: a primeira expressão é a padrão (ADR-0050).
+ */
+function receberSprites(lista: ImageAsset[], novos: ImageAsset[]): ImageAsset[] {
+  const trocados = new Set<string>()
+  const atual = lista.map((a) => {
+    const novo = a.ficha && novos.find((n) => n.label === a.label)
+    if (!novo) return a
+    trocados.add(novo.id)
+    return novo
+  })
+  return [...atual, ...novos.filter((n) => !trocados.has(n.id))]
+}
+
+/**
  * Raiz da ferramenta de autoria.
  *
  * Sem projeto aberto, mostra a biblioteca (ADR-0023); com um projeto
@@ -372,13 +387,15 @@ export function EditorApp(): JSX.Element {
             setMode('jogar')
           }}
           onImportBackgrounds={(assets) => setBackgrounds((list) => [...list, ...assets])}
-          onImportCharacters={(assets) => setCharacters((list) => [...list, ...assets])}
+          onImportCharacters={(assets) => setCharacters((list) => receberSprites(list, assets))}
           importadas={characters.filter((a) => a.imported)}
           onReposicionar={(imagens) =>
             setCharacters((list) =>
               list.map((a) => {
                 const nova = imagens.find((i) => i.id === a.id)
-                return nova ? { ...a, ajuste: nova.ajuste } : a
+                return nova
+                  ? { ...a, ajuste: nova.ajuste, url: nova.url, ficha: nova.ficha }
+                  : a
               })
             )
           }
