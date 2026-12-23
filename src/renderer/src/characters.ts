@@ -14,6 +14,7 @@ import type {
   ImageAsset,
   Scene
 } from './types'
+import { urlAjustada } from './ajuste'
 
 export const DEFAULT_EXPRESSION = 'padrão'
 
@@ -59,7 +60,7 @@ export function buildCharacterDefinitions(assets: ImageAsset[]): CharacterDefini
       byCharacter.set(characterId, definition)
     }
     if (definition.expressions.some((e) => e.name === expression)) continue
-    definition.expressions.push({ name: expression, label: toLabel(expression), url: asset.url })
+    definition.expressions.push({ name: expression, label: toLabel(expression), url: urlAjustada(asset) })
   }
   return [...byCharacter.values()]
 }

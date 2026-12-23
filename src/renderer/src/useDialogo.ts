@@ -2,6 +2,9 @@ import { useEffect, useRef, type RefObject } from 'react'
 
 const FOCAVEIS = 'button:not(:disabled), input:not(:disabled), select, textarea, [tabindex="0"]'
 
+/** Janelas abertas, da mais antiga à mais nova: só a última ouve o teclado. */
+const abertas: HTMLElement[] = []
+
 /**
  * Comportamento de teclado de uma janela sobreposta (ADR-0035): o foco
  * entra nela, circula dentro dela com Tab, Esc fecha, e ao fechar volta
@@ -23,7 +26,10 @@ export function useDialogo(aberto: boolean, onFechar?: () => void): RefObject<HT
     const inicial = janela.querySelector<HTMLElement>('[data-foco-inicial]')
     ;(inicial ?? janela).focus()
 
+    abertas.push(janela)
+
     function aoTeclar(e: KeyboardEvent): void {
+      if (abertas[abertas.length - 1] !== janela) return
       if (e.key === 'Escape') {
         e.stopPropagation()
         fechar.current?.()
@@ -47,6 +53,7 @@ export function useDialogo(aberto: boolean, onFechar?: () => void): RefObject<HT
     document.addEventListener('keydown', aoTeclar)
     return () => {
       document.removeEventListener('keydown', aoTeclar)
+      abertas.splice(abertas.indexOf(janela), 1)
       anterior?.focus()
     }
   }, [aberto])

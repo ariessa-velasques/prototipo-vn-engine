@@ -314,6 +314,12 @@ export function EditorApp(): JSX.Element {
           onRemover={(tipo, id) => setStory((atual) => (atual ? remover(atual, tipo, id) : atual))}
           onImportBackgrounds={(assets) => setBackgrounds((list) => [...list, ...assets])}
           onImportCharacters={(assets) => setCharacters((list) => [...list, ...assets])}
+          spritesImportados={characters.filter((a) => a.imported)}
+          onAjustarSprites={(ajustes) =>
+            setCharacters((list) =>
+              list.map((a) => (ajustes[a.id] ? { ...a, ajuste: ajustes[a.id] } : a))
+            )
+          }
         />
       )}
 

@@ -25,6 +25,19 @@ export interface ImageAsset {
   url: string
   /** true quando a imagem foi importada do computador do escritor. */
   imported?: boolean
+  /** Só em sprites importados: posição no quadro do palco (ADR-0039). */
+  ajuste?: AjusteSprite
+}
+
+/** Onde a imagem fica dentro do quadro de 600 × 900 dos personagens. */
+export interface AjusteSprite {
+  /** Centro da imagem. */
+  x: number
+  y: number
+  /** Altura com que a imagem é desenhada. */
+  altura: number
+  /** Largura dividida pela altura do arquivo original. */
+  proporcao: number
 }
 
 /**

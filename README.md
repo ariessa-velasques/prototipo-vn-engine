@@ -44,7 +44,9 @@ pelas abas do topo:
    uma com "+ Criar próxima cena". A fala selecionada aparece no palco.
    A galeria traz 15 personagens embutidos, 12 deles com seis
    expressões (ADR-0033). Importação de imagens do computador do escritor (salvas junto com o
-   projeto). **Sprites de personagem** seguem a convenção de nome
+   projeto). Ao importar um personagem, uma tela mostra outro da galeria
+   apagado ao fundo, para acertar tamanho e posição (ADR-0039).
+   **Sprites de personagem** seguem a convenção de nome
    `personagem_expressao.png` (ex.: `maria_triste.png`): ao importar
    vários arquivos, as expressões do mesmo personagem são agrupadas
    sozinhas; sem "_" no nome, o arquivo vira um personagem de expressão
@@ -217,6 +219,8 @@ prototipo/
             ├── types.ts           # modelo de dados (Story, Scene, DialogueEntry, CharacterDefinition)
             ├── revisao.ts         # pontas soltas da história, por regras fixas (ADR-0034)
             ├── escolhidos.ts      # personagens e fundos do projeto (ADR-0038)
+            ├── ajuste.ts          # encaixe do sprite importado no quadro (ADR-0039)
+            ├── medirImagem.ts     # acha o desenho dentro da imagem importada
             ├── importarImagens.ts # lê imagens do computador como data URLs (R3)
             ├── useDialogo.ts      # foco e Esc nas janelas sobrepostas (ADR-0035)
             ├── characters.ts      # convenção nome_expressão, agrupamento e palco (R1)
@@ -230,6 +234,7 @@ prototipo/
             │   ├── BackgroundPanel.tsx # fundos do projeto + adicionar (R1, ADR-0038)
             │   ├── CharacterPanel.tsx  # personagens do projeto + lugares do palco (R1)
             │   ├── AssetGallery.tsx    # janela da galeria, aberta pelos dois painéis
+            │   ├── SpriteAdjuster.tsx  # ajuste do personagem importado (ADR-0039)
             │   ├── DialogueEditor.tsx  # falas (quem fala + expressão), escolha, próxima cena (R1/R4)
             │   ├── ScenePreview.tsx    # moldura do preview no editor (R1)
             │   ├── SceneStage.tsx      # palco compartilhado editor/jogo

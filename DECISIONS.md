@@ -1187,3 +1187,50 @@ cena.
 adição de vários de uma vez, importação de duas expressões agrupadas num
 personagem, mover e tirar do palco, tirar do projeto, salvar e reabrir, e
 um projeto anterior aberto com o elenco correto.
+
+---
+
+## ADR-0039 — Ajuste do personagem importado, com referência (2026-12-23)
+
+**Decisão:** depois de importar sprites de personagem, abre uma tela em
+que um personagem da galeria aparece atrás, com opacidade baixa. O
+escritor arrasta e redimensiona o seu até os dois combinarem. A tela
+reabre quando quiser, em "Ajustar tamanho e posição", no cartão do
+personagem.
+
+**Contexto:** o palco supõe sprites no quadro de 600 × 900, com a cabeça
+a cerca de 90 do topo e o corpo até a base. Uma imagem de fora desse
+padrão entrava pequena, torta ou flutuando, e corrigir exigia um editor
+de imagens (contra R1).
+
+**Posição inicial automática:** a ferramenta procura a parte não
+transparente da imagem e a encaixa no quadro, do topo da cabeça à base,
+no centro. Muitas vezes basta salvar. É medição de pixels, sem IA (R2).
+Se a imagem não tem transparência, a tela avisa que o retângulo inteiro
+vai aparecer no jogo.
+
+**Expressões:** são ajustadas juntas por padrão, para o personagem não
+pular ao mudar de expressão. Dá para desligar e ajustar uma a uma.
+
+**Acessibilidade:** tudo o que se faz arrastando também se faz por
+controles deslizantes, com o teclado.
+
+**Modelo:** `ImageAsset.ajuste` (centro, altura e proporção), opcional. A
+imagem original não é alterada, então o ajuste pode ser refeito sem perda
+de qualidade. Na exibição, `ajuste.ts` monta um SVG do tamanho do quadro
+com a imagem dentro; editor, player e jogo exportado o tratam como uma
+imagem qualquer. O formato do arquivo continua na versão 3.
+
+**Alternativa descartada:** gravar a imagem já recortada. Perderia
+qualidade a cada novo ajuste e impediria voltar atrás.
+
+**Janelas empilhadas:** a tela abre sobre a galeria, e `useDialogo` passou
+a entregar o teclado só à janela de cima (ADR-0035).
+
+**Limites:** vale só para personagens importados, não para fundos. A
+ferramenta não remove o fundo de uma imagem.
+
+**Verificado:** 4 testes automáticos. No app, com figuras de teste
+desenhadas fora do centro: posição automática, arrastar, teclado, tamanho,
+fila de dois personagens, salvar, reabrir, palco e modo Jogar; e no build
+do jogo, com um personagem ajustado.
