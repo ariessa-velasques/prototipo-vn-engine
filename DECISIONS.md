@@ -1125,3 +1125,65 @@ caber na moldura; antes, títulos longos ficavam cortados.
 **Verificado no app:** biblioteca, as cinco abas, escolha, janela de salvar
 e tela de fim vistas uma a uma, sem erro no console; jogo exportado
 compilado e aberto.
+
+---
+
+## ADR-0037 — Paleta neutra (2026-12-23)
+
+**Decisão:** o acento lavanda da ADR-0021 dá lugar ao grafite, e as fitas
+e marcadores da ADR-0036 passam a papel kraft, cinza e sálvia. Vale para o
+editor e para o jogo.
+
+**Contexto:** o roxo e o rosa sugeriam um tipo de história, romântica ou
+"feminina". A ferramenta serve a qualquer gênero, e a cor da interface não
+deve adiantar o tom de uma história que ainda não foi escrita.
+
+**O que fica com cor:** só o que informa estado (erro, atenção, sucesso),
+sempre junto de texto, e a arte da galeria, que é conteúdo.
+
+**Contraste:** grafite sobre branco 9,7:1; nome sobre a fita 9,5:1;
+contorno das folhas 5,7:1.
+
+**Preparação para depois:** a caixa de diálogo lê fundo, contorno e fita
+de variáveis próprias (`--caixa-*`). A escolha da cor e do formato da
+caixa pelo escritor ainda **não** existe na interface.
+
+**Verificado no app:** editor, ramificações, menu, galeria, fala e escolha
+vistos um a um.
+
+---
+
+## ADR-0038 — Painéis começam vazios, com "+ Adicionar" (2026-12-23)
+
+**Decisão:** os painéis de fundos e de personagens deixam de listar a
+galeria inteira. Começam vazios, com um botão que abre a galeria numa
+janela. O escritor marca uma ou várias imagens, e só elas passam a
+aparecer no painel, em todas as cenas do projeto.
+
+**Contexto:** com a galeria ampliada (ADR-0033), montar uma cena exigia
+rolar por 15 fundos e 15 personagens, a maioria fora da história.
+
+**Personagens:** cada um traz no próprio cartão os três lugares do palco.
+Um clique põe, outro no mesmo lugar tira, e escolher outro lugar move.
+Substitui a interação em duas etapas da ADR-0015 (escolher o lugar e
+depois o personagem); o modelo de três lugares continua o mesmo.
+
+**Fundos:** um clique aplica à cena, outro tira. O primeiro fundo
+adicionado a uma cena sem fundo já é aplicado nela.
+
+**Tirar do projeto:** o "✕" só aparece no que nenhuma cena usa, para que
+a remoção nunca desmonte uma cena.
+
+**Modelo:** `Story.chosenCharacters` e `Story.chosenBackgrounds`, ids
+opcionais. Projetos anteriores não os têm e, ao abrir, a lista nasce do
+que as cenas já usam (`escolhidos.ts`). O formato do arquivo continua na
+versão 3.
+
+**Alternativa descartada:** galeria aberta a cada lugar do palco, sem
+lista do projeto. Obrigaria a procurar o mesmo personagem de novo em cada
+cena.
+
+**Verificado:** 4 testes automáticos novos. No app: projeto novo vazio,
+adição de vários de uma vez, importação de duas expressões agrupadas num
+personagem, mover e tirar do palco, tirar do projeto, salvar e reabrir, e
+um projeto anterior aberto com o elenco correto.

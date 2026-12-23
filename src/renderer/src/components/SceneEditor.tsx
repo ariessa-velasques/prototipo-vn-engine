@@ -1,5 +1,6 @@
 import { useEffect, useState, type JSX } from 'react'
-import type { CharacterDefinition, ImageAsset, Scene } from '../types'
+import type { CharacterDefinition, ImageAsset, Scene, Story } from '../types'
+import { cenasQueUsam, escolhidos, type TipoEscolhido } from '../escolhidos'
 import { findCharacter } from '../characters'
 import { BackgroundPanel } from './BackgroundPanel'
 import { CharacterPanel } from './CharacterPanel'
@@ -13,8 +14,8 @@ const LIMITE_DESCRICAO = 200
 interface SceneEditorProps {
   /** A cena em edição. */
   scene: Scene
-  /** Todas as cenas da história (destinos de opções e próxima cena). */
-  allScenes: Scene[]
+  /** A história inteira: destinos possíveis e o que já está no projeto. */
+  story: Story
   backgrounds: ImageAsset[]
   /** Elenco do projeto, agrupado por identidade (ADR-0016). */
   definitions: CharacterDefinition[]
@@ -25,7 +26,10 @@ interface SceneEditorProps {
   onNavigateToScene: (sceneId: string) => void
   /** Fala a destacar ao abrir, vinda da revisão (ADR-0034). */
   entradaInicial?: string | null
-  onImportBackground: (asset: ImageAsset) => void
+  /** Leva itens da galeria para o projeto, ou os tira dele (ADR-0038). */
+  onAdicionar: (tipo: TipoEscolhido, ids: string[]) => void
+  onRemover: (tipo: TipoEscolhido, id: string) => void
+  onImportBackgrounds: (assets: ImageAsset[]) => void
   onImportCharacters: (assets: ImageAsset[]) => void
 }
 
@@ -42,14 +46,16 @@ interface SceneEditorProps {
  */
 export function SceneEditor({
   scene,
-  allScenes,
+  story,
   backgrounds,
   definitions,
   onPatchScene,
   onAddScene,
   onNavigateToScene,
   entradaInicial = null,
-  onImportBackground,
+  onAdicionar,
+  onRemover,
+  onImportBackgrounds,
   onImportCharacters
 }: SceneEditorProps): JSX.Element {
   // Qual entrada da sequência aparece na caixa de diálogo do preview.
@@ -89,9 +95,17 @@ export function SceneEditor({
       <aside className="editor-sidebar">
         <BackgroundPanel
           backgrounds={backgrounds}
+          escolhidos={escolhidos(story, 'fundos')}
           selectedId={scene.backgroundId}
           onSelect={(id) => onPatchScene({ backgroundId: id })}
-          onImport={onImportBackground}
+          onAdicionar={(ids) => {
+            onAdicionar('fundos', ids)
+            // Quem adiciona um fundo a uma cena sem fundo quer vê-lo nela.
+            if (scene.backgroundId === null) onPatchScene({ backgroundId: ids[0] })
+          }}
+          onRemover={(id) => onRemover('fundos', id)}
+          cenasQueUsam={(id) => cenasQueUsam(story, 'fundos', id)}
+          onImport={onImportBackgrounds}
         />
       </aside>
 
@@ -130,7 +144,7 @@ export function SceneEditor({
         <DialogueEditor
           dialogue={scene.dialogue}
           nextSceneId={scene.nextSceneId}
-          allScenes={allScenes}
+          allScenes={story.scenes}
           cast={cast}
           selectedEntryId={previewEntry?.id ?? null}
           onSelectEntry={setSelectedEntryId}
@@ -144,8 +158,12 @@ export function SceneEditor({
       <aside className="editor-sidebar">
         <CharacterPanel
           definitions={definitions}
+          escolhidos={escolhidos(story, 'personagens')}
           characters={scene.characters}
           onCharactersChange={(chars) => onPatchScene({ characters: chars })}
+          onAdicionar={(ids) => onAdicionar('personagens', ids)}
+          onRemover={(id) => onRemover('personagens', id)}
+          cenasQueUsam={(id) => cenasQueUsam(story, 'personagens', id)}
           onImport={onImportCharacters}
         />
       </aside>

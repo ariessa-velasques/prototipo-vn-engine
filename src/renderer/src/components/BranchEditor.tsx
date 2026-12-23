@@ -144,7 +144,7 @@ export function BranchEditor({
             label: option.text,
             selected: option.id === selectedEdgeId,
             ariaLabel: `Opção "${option.text}": de ${scene.title} para ${titulo.get(option.targetSceneId) ?? 'cena removida'}`,
-            markerEnd: { type: MarkerType.ArrowClosed, color: '#5b46a8' },
+            markerEnd: { type: MarkerType.ArrowClosed, color: '#3a464e' },
             className: option.id === selectedEdgeId ? 'story-edge--selected' : ''
           })
         }

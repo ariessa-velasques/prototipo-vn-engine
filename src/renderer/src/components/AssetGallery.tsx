@@ -1,111 +1,172 @@
-import { useRef, type JSX } from 'react'
+import { useRef, useState, type JSX } from 'react'
 import type { ImageAsset } from '../types'
+import { importarImagens } from '../importarImagens'
+import { useDialogo } from '../useDialogo'
 
-interface AssetGalleryProps {
-  /** Imagens disponíveis (embutidas + importadas pelo escritor). */
-  assets: ImageAsset[]
-  /** id da imagem atualmente aplicada à cena, ou null. */
-  selectedId: string | null
-  /** Chamado quando o escritor clica numa miniatura (ou em "nenhum"). */
-  onSelect: (id: string | null) => void
-  /** Chamado quando o escritor importa uma imagem do computador. */
-  onImport: (asset: ImageAsset) => void
-  /** Exibe a opção de limpar a seleção, com este rótulo (ex.: "Sem personagem"). */
-  noneLabel?: string
-  /** Ajusta a proporção das miniaturas: cenário (16:9) ou retrato (sprite). */
-  thumbShape: 'landscape' | 'portrait'
+/** Uma opção da galeria: um fundo ou um personagem. */
+export interface ItemGaleria {
+  id: string
+  nome: string
+  url: string
+  /** Linha menor sob o nome, ex.: "6 expressões". */
+  detalhe?: string
 }
 
-let importCounter = 0
+interface AssetGalleryProps {
+  titulo: string
+  dica: string
+  itens: ItemGaleria[]
+  /** Já estão no projeto: aparecem, mas não podem ser escolhidos de novo. */
+  noProjeto: string[]
+  formato: 'fundo' | 'retrato'
+  /** Guarda as imagens importadas e devolve os ids dos itens que elas formam. */
+  onImportar: (imagens: ImageAsset[]) => string[]
+  onAdicionar: (ids: string[]) => void
+  onFechar: () => void
+}
 
 /**
- * R1: galeria de seleção visual de imagens. O escritor escolhe clicando na
- * miniatura — não digita caminho de arquivo nem escreve script. Usada tanto
- * para backgrounds quanto para sprites de personagem.
+ * R1: a galeria, numa janela aberta pelo botão "+ Adicionar" dos painéis
+ * (ADR-0038). O escritor marca uma ou várias imagens e as leva para o
+ * projeto. Usada para fundos e para personagens.
  */
 export function AssetGallery({
-  assets,
-  selectedId,
-  onSelect,
-  onImport,
-  noneLabel,
-  thumbShape
+  titulo,
+  dica,
+  itens,
+  noProjeto,
+  formato,
+  onImportar,
+  onAdicionar,
+  onFechar
 }: AssetGalleryProps): JSX.Element {
-  const fileInputRef = useRef<HTMLInputElement>(null)
+  const [marcados, setMarcados] = useState<string[]>([])
+  // Os recém-importados vão para o começo, para não se perderem no fim.
+  const [importados, setImportados] = useState<string[]>([])
+  const [erro, setErro] = useState('')
+  const entrada = useRef<HTMLInputElement>(null)
+  const janela = useDialogo(true, onFechar)
 
-  // R3: a imagem importada é lida como data URL — fica embutida no estado
-  // do projeto, o que permite salvá-la no arquivo .vnproj e levá-la para o
-  // jogo exportado (ADR-0014). O arquivo nunca sai do computador do
-  // escritor — não há upload.
-  function handleFileChosen(event: React.ChangeEvent<HTMLInputElement>): void {
-    const file = event.target.files?.[0]
-    if (!file) return
-    importCounter += 1
-    const id = `importada-${Date.now()}-${importCounter}`
-    const label = file.name.replace(/\.[^.]+$/, '')
-    const reader = new FileReader()
-    reader.onload = () => {
-      const asset: ImageAsset = {
-        id,
-        label,
-        url: String(reader.result),
-        imported: true
-      }
-      onImport(asset)
-      onSelect(asset.id)
-    }
-    reader.readAsDataURL(file)
+  const ordenados = [
+    ...itens.filter((i) => importados.includes(i.id)),
+    ...itens.filter((i) => !importados.includes(i.id))
+  ]
+
+  function alternar(id: string): void {
+    setMarcados((atual) =>
+      atual.includes(id) ? atual.filter((outro) => outro !== id) : [...atual, id]
+    )
+  }
+
+  async function importar(event: React.ChangeEvent<HTMLInputElement>): Promise<void> {
+    const arquivos = [...(event.target.files ?? [])]
     event.target.value = ''
+    if (arquivos.length === 0) return
+    try {
+      const ids = onImportar(await importarImagens(arquivos))
+      setErro('')
+      setImportados((atual) => [...new Set([...ids, ...atual])])
+      setMarcados((atual) => [
+        ...new Set([...atual, ...ids.filter((id) => !noProjeto.includes(id))])
+      ])
+    } catch {
+      setErro('Não foi possível ler uma das imagens.')
+    }
   }
 
   return (
-    <div className="gallery">
-      {noneLabel && (
-        <button
-          type="button"
-          className={`gallery-item gallery-item--none thumb--${thumbShape} ${
-            selectedId === null ? 'is-selected' : ''
-          }`}
-          aria-pressed={selectedId === null}
-          onClick={() => onSelect(null)}
-        >
-          <span>{noneLabel}</span>
-        </button>
-      )}
-
-      {assets.map((asset) => (
-        <button
-          key={asset.id}
-          type="button"
-          className={`gallery-item thumb--${thumbShape} ${
-            selectedId === asset.id ? 'is-selected' : ''
-          }`}
-          aria-pressed={selectedId === asset.id}
-          onClick={() => onSelect(asset.id)}
-          title={asset.label}
-        >
-          <img src={asset.url} alt="" draggable={false} />
-          <span className="gallery-item-label">
-            {asset.label}
-            {asset.imported && ' (importada)'}
-          </span>
-        </button>
-      ))}
-
-      <button
-        type="button"
-        className="gallery-import"
-        onClick={() => fileInputRef.current?.click()}
+    <div className="modal-backdrop" onClick={onFechar}>
+      <div
+        ref={janela}
+        className="modal modal--galeria"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titulo-galeria"
+        tabIndex={-1}
+        onClick={(e) => e.stopPropagation()}
       >
-        + Importar imagem do computador
-      </button>
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="image/*"
-        hidden
-        onChange={handleFileChosen}
-      />
+        <header className="modal-head">
+          <h2 id="titulo-galeria">{titulo}</h2>
+          <button
+            type="button"
+            className="entry-remove"
+            title="Fechar"
+            aria-label="Fechar"
+            onClick={onFechar}
+          >
+            ✕
+          </button>
+        </header>
+        <p className="modal-hint">{dica}</p>
+        {erro && (
+          <p role="alert" className="modal-error">
+            {erro}
+          </p>
+        )}
+
+        <ul className={`galeria-grade galeria-grade--${formato}`}>
+          {ordenados.map((item) => {
+            const jaEsta = noProjeto.includes(item.id)
+            const marcado = marcados.includes(item.id)
+            return (
+              <li key={item.id}>
+                <button
+                  type="button"
+                  className={`gallery-item gallery-item--${formato} ${marcado ? 'is-selected' : ''}`}
+                  aria-pressed={marcado}
+                  disabled={jaEsta}
+                  onClick={() => alternar(item.id)}
+                >
+                  <img src={item.url} alt="" draggable={false} />
+                  <span className="gallery-item-label">{item.nome}</span>
+                  {(jaEsta || item.detalhe) && (
+                    <span className="gallery-item-detalhe">
+                      {jaEsta ? 'já está no projeto' : item.detalhe}
+                    </span>
+                  )}
+                  {marcado && (
+                    <span className="gallery-item-marca" aria-hidden="true">
+                      ✓
+                    </span>
+                  )}
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+
+        <footer className="galeria-rodape">
+          <button
+            type="button"
+            className="toolbar-button"
+            onClick={() => entrada.current?.click()}
+          >
+            Importar do computador…
+          </button>
+          <input
+            ref={entrada}
+            type="file"
+            accept="image/*"
+            multiple
+            hidden
+            onChange={importar}
+          />
+          <button type="button" className="toolbar-button" onClick={onFechar}>
+            Cancelar
+          </button>
+          <button
+            type="button"
+            className="toolbar-button toolbar-button--primary"
+            disabled={marcados.length === 0}
+            onClick={() => {
+              onAdicionar(marcados)
+              onFechar()
+            }}
+          >
+            {marcados.length > 0 ? `Adicionar (${marcados.length})` : 'Adicionar'}
+          </button>
+        </footer>
+      </div>
     </div>
   )
 }

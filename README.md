@@ -31,9 +31,11 @@ ao final da sequência, e cenas podem se encadear automaticamente
 (`nextSceneId`). A ferramenta de autoria tem quatro modos, navegáveis
 pelas abas do topo:
 
-1. **Editor de cena (R1):** galeria de fundos (15 embutidos); elenco pelos três lugares
-   do palco (esquerda/centro/direita — escolha o lugar, clique no
-   personagem; até três em cena, fixos durante toda a cena); preview em
+1. **Editor de cena (R1):** fundos e personagens entram no
+   projeto pelo botão "+ Adicionar", que abre a galeria com 15 fundos
+   embutidos (ADR-0038); elenco pelos três lugares
+   do palco (esquerda/centro/direita, escolhidos no
+   cartão de cada personagem; até três em cena, fixos durante toda a cena); preview em
    tempo real no estilo visual novel clássico e, abaixo do palco, a
    sequência de diálogo: adicionar/editar/remover falas (quem fala,
    com que expressão, e o texto), converter
@@ -110,7 +112,7 @@ de rastreabilidade requisito → código do
 | **Galeria ampliada** | Mais 12 personagens (seis expressões cada) e 12 cenários embutidos, desenhados em código. | Nenhuma nova: é conteúdo de exemplo para o R1, que já é atendido pela seleção e pela importação de imagens. | ADR-0033 |
 | **Revisão da história** | Aba "Revisar" que aponta pontas soltas (opção sem destino, cena inalcançável, fala em branco) e abre a cena de cada uma. Regras fixas, sem IA. | Nenhuma nova; apoia o R4 e respeita o R2, pois só aponta. | ADR-0034 |
 | **Teclado e leitor de tela** | Falas anunciadas no jogo, descrição de cena, grafo operável pelo teclado, janelas que fecham com Esc. | Nenhuma nova; acessibilidade do que já existia. | ADR-0035 |
-| **Interface de papelaria** | Editor e jogo com página pontilhada, fitas adesivas e marcadores de página, desenhados em CSS. | Nenhuma nova; aparência do que já existia. | ADR-0036 |
+| **Interface de papelaria** | Editor e jogo com página pontilhada, fitas adesivas e marcadores de página, desenhados em CSS, em tons neutros. | Nenhuma nova; aparência do que já existia. | ADR-0036, ADR-0037 |
 
 Importação de imagens do próprio escritor (ADR-0004), elenco de até três
 personagens por cena (ADR-0015), expressões por fala (ADR-0016) e
@@ -134,7 +136,7 @@ Outros comandos:
 
 ```bash
 npm run typecheck   # verificação de tipos TypeScript
-npm test            # testes da revisão da história (Node 22.18 ou superior)
+npm test            # testes automáticos (Node 22.18 ou superior)
 npm run build       # typecheck + build de produção da ferramenta de autoria
 npm run build:game  # typecheck + build de produção do jogo exportado
 ```
@@ -214,6 +216,8 @@ prototipo/
             ├── GameApp.tsx        # raiz do jogo exportado (menu + player)
             ├── types.ts           # modelo de dados (Story, Scene, DialogueEntry, CharacterDefinition)
             ├── revisao.ts         # pontas soltas da história, por regras fixas (ADR-0034)
+            ├── escolhidos.ts      # personagens e fundos do projeto (ADR-0038)
+            ├── importarImagens.ts # lê imagens do computador como data URLs (R3)
             ├── useDialogo.ts      # foco e Esc nas janelas sobrepostas (ADR-0035)
             ├── characters.ts      # convenção nome_expressão, agrupamento e palco (R1)
             ├── assetCatalog.ts    # catálogo dos assets embutidos (ADR-0033)
@@ -223,9 +227,9 @@ prototipo/
             │   └── characters/    # sprites de personagem
             ├── components/
             │   ├── SceneEditor.tsx     # modo editor de cena (R1)
-            │   ├── BackgroundPanel.tsx # galeria de fundos (R1)
-            │   ├── CharacterPanel.tsx  # elenco da cena: lugares + personagens (R1)
-            │   ├── AssetGallery.tsx    # galeria genérica reutilizada pelos painéis
+            │   ├── BackgroundPanel.tsx # fundos do projeto + adicionar (R1, ADR-0038)
+            │   ├── CharacterPanel.tsx  # personagens do projeto + lugares do palco (R1)
+            │   ├── AssetGallery.tsx    # janela da galeria, aberta pelos dois painéis
             │   ├── DialogueEditor.tsx  # falas (quem fala + expressão), escolha, próxima cena (R1/R4)
             │   ├── ScenePreview.tsx    # moldura do preview no editor (R1)
             │   ├── SceneStage.tsx      # palco compartilhado editor/jogo

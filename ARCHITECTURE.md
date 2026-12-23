@@ -93,8 +93,10 @@ App (App.tsx) — escolhe a raiz pelo modo de build (ADR-0010)
 ├── EditorApp (ferramenta de autoria; dona do estado: Story + assets + modo)
 │   ├── ProjectLibrary ─ primeira tela sem projeto aberto (ADR-0023)
 │   ├── SceneEditor  ─ modo "Editor de cena" (R1)
-│   │   ├── BackgroundPanel ── AssetGallery (galeria genérica + importar)
-│   │   ├── CharacterPanel  (elenco da cena: três lugares do palco — ADR-0015;
+│   │   ├── BackgroundPanel ── AssetGallery (fundos do projeto; a galeria abre
+│   │   │     numa janela, com importação — ADR-0038)
+│   │   ├── CharacterPanel ─── AssetGallery (personagens do projeto, cada um com
+│   │   │     os três lugares do palco — ADR-0015, ADR-0038;
 │   │   │     galeria por PERSONAGEM, expressões agrupadas — ADR-0016)
 │   │   ├── ScenePreview ── SceneStage (palco compartilhado)
 │   │   └── DialogueEditor (sequência de falas + escolha + próxima cena — ADR-0012)
@@ -140,7 +142,7 @@ Princípios:
 
 | Requisito | Onde está implementado |
 | --- | --- |
-| **R1 — Edição visual direta** | Modo "Editor de cena": `src/renderer/src/components/SceneEditor.tsx` (layout), com seleção de fundo em `BackgroundPanel.tsx` (sobre `AssetGallery.tsx`, que também importa imagens do próprio escritor — ADR-0004), elenco por lugar do palco em `CharacterPanel.tsx` (ADR-0015) com os sprites agrupados por personagem em `characters.ts` (convenção `identidade_expressao`, ADR-0016), a sequência de falas em `DialogueEditor.tsx` (falante e expressão escolhidos em seletores; texto por formulário) e o resultado em tempo real em `ScenePreview.tsx`/`SceneStage.tsx` (a fala selecionada define o texto e a expressão exibidos). Não existe nenhum campo de código ou script na interface. |
+| **R1 — Edição visual direta** | Modo "Editor de cena": `src/renderer/src/components/SceneEditor.tsx` (layout), com seleção de fundo em `BackgroundPanel.tsx` (o que entra no projeto vem de `AssetGallery.tsx`, que também importa imagens do próprio escritor — ADR-0004, ADR-0038; lista em `escolhidos.ts`), elenco por lugar do palco em `CharacterPanel.tsx` (ADR-0015) com os sprites agrupados por personagem em `characters.ts` (convenção `identidade_expressao`, ADR-0016), a sequência de falas em `DialogueEditor.tsx` (falante e expressão escolhidos em seletores; texto por formulário) e o resultado em tempo real em `ScenePreview.tsx`/`SceneStage.tsx` (a fala selecionada define o texto e a expressão exibidos). Não existe nenhum campo de código ou script na interface. |
 | **R2 — Controle autoral** | Propriedade transversal, verificável por ausência: os únicos pontos de entrada de texto narrativo são `DialogueEditor.tsx` (falas, pergunta e opções de escolha; falante e expressão são seleção, não geração), o título da cena (`SceneEditor.tsx`) e o título/texto "Sobre" do jogo (`MenuEditor.tsx`) — todos digitação manual. Não há dependência nem chamada de IA no projeto (ver tabela de dependências); a CSP (`src/renderer/index.html`) bloqueia qualquer origem externa. |
 | **R3 — Execução desktop** | `src/main/index.ts` cria a janela nativa (mesmo processo principal para editor e jogo). Exportação como executável **pela própria interface**: `components/ExportDialog.tsx` (escolha do sistema operacional e da pasta, progresso ao vivo) sobre o IPC `jogo:exportar` em `src/main/index.ts`, que roda o build dedicado do jogo (`App.tsx` + `GameApp.tsx` + história pelo alias `@story` em `electron.vite.config.ts`) e o electron-builder — ADR-0017. Verificado: o artefato roda noutra máquina sem a engine, carregando de `file://` dentro do próprio `app.asar`, e não contém as telas de edição (ADR-0010). O modo "Jogar" do editor e o jogo exportado usam o mesmo `player/StoryPlayer.tsx`. Importação de imagens 100% local como data URLs (`AssetGallery.tsx`). *Persistência de projetos não deriva de R3 — ver seção seguinte.* |
 | **R4 — Edição visual de ramificações** | Modelo de dados em `types.ts` (`DialogueChoice` com `ChoiceOption[]`, `Scene.nextSceneId`, `Scene.graphPosition` — ADR-0012). Criação/edição da escolha e das opções (com destino escolhido ou criado na hora) em `DialogueEditor.tsx`. Modo "Ramificações": `BranchEditor.tsx` (grafo React Flow — cada `Scene` é um nó; aresta rotulada por opção de escolha, aresta tracejada para `nextSceneId`; conectar por arrasto, duplo clique abre a cena). No jogo, a escolha vira botões em `player/StoryPlayer.tsx`. |
@@ -164,7 +166,7 @@ não inflar a evidência de atendimento aos requisitos (ADR-0018).
 | Galeria ampliada (12 personagens e 12 cenários) | `assetCatalog.ts` (catálogo), `assets/characters` e `assets/backgrounds` (SVGs), `ferramentas/arte` (código que os desenha; não entra no aplicativo) | Nenhuma nova; conteúdo de exemplo para o R1. | ADR-0033 |
 | Revisão da história | `revisao.ts` (regras, função pura), `components/ReviewPanel.tsx` (aba), `testes/revisao.test.ts` | Nenhuma nova; apoia o R4 e respeita o R2 (só aponta, sem IA). | ADR-0034 |
 | Teclado e leitor de tela | `SceneStage.tsx` e `StoryPlayer.tsx` (anúncios), `BranchEditor.tsx` (grafo), `useDialogo.ts` (janelas), `Scene.description` | Nenhuma nova; acessibilidade do que já existia. | ADR-0035 |
-| Interface de papelaria | `assets/base.css` (variáveis), `assets/main.css` (regras) | Nenhuma nova; aparência do que já existia. | ADR-0036 |
+| Interface de papelaria | `assets/base.css` (variáveis), `assets/main.css` (regras) | Nenhuma nova; aparência do que já existia. | ADR-0036, ADR-0037 |
 
 Importação de imagens do escritor (ADR-0004), múltiplos personagens por
 cena (ADR-0015), expressões por fala (ADR-0016) e geração do executável

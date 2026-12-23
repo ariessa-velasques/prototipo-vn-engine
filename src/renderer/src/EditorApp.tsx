@@ -4,6 +4,7 @@ import { createProject, createScene, isProjectFile } from './types'
 import { buildCharacterDefinitions } from './characters'
 import { BUILTIN_BACKGROUNDS, BUILTIN_CHARACTERS } from './assetCatalog'
 import { revisarHistoria } from './revisao'
+import { adicionar, escolhidos, remover } from './escolhidos'
 import { ReviewPanel } from './components/ReviewPanel'
 import { SceneEditor } from './components/SceneEditor'
 import { BranchEditor } from './components/BranchEditor'
@@ -118,7 +119,13 @@ export function EditorApp(): JSX.Element {
     }
     recemAberto.current = true
     setProjetoId(id)
-    setStory(dados.story)
+    // ADR-0038: projeto anterior à lista ganha uma, com o que as cenas usam;
+    // senão um personagem tirado do palco sumiria do painel.
+    setStory({
+      ...dados.story,
+      chosenCharacters: escolhidos(dados.story, 'personagens'),
+      chosenBackgrounds: escolhidos(dados.story, 'fundos')
+    })
     setActiveSceneId(dados.story.startSceneId)
     setBackgrounds([...BUILTIN_BACKGROUNDS, ...dados.importedBackgrounds])
     setCharacters([...BUILTIN_CHARACTERS, ...dados.importedCharacters])
@@ -291,7 +298,7 @@ export function EditorApp(): JSX.Element {
       {mode === 'cena' && (
         <SceneEditor
           scene={activeScene}
-          allScenes={story.scenes}
+          story={story}
           backgrounds={backgrounds}
           definitions={definitions}
           onPatchScene={(patch) => patchScene(activeScene.id, patch)}
@@ -301,7 +308,11 @@ export function EditorApp(): JSX.Element {
             setActiveSceneId(sceneId)
           }}
           entradaInicial={entradaInicial}
-          onImportBackground={(asset) => setBackgrounds((list) => [...list, asset])}
+          onAdicionar={(tipo, ids) =>
+            setStory((atual) => (atual ? adicionar(atual, tipo, ids) : atual))
+          }
+          onRemover={(tipo, id) => setStory((atual) => (atual ? remover(atual, tipo, id) : atual))}
+          onImportBackgrounds={(assets) => setBackgrounds((list) => [...list, ...assets])}
           onImportCharacters={(assets) => setCharacters((list) => [...list, ...assets])}
         />
       )}

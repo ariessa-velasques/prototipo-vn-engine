@@ -29,7 +29,7 @@ export function ScenePreview({
     return (
       <div className="scene-preview" role="group" aria-label="Preview da cena">
         <div className="scene-preview-empty">
-          <p>Escolha um fundo no painel ao lado para começar a montar a cena.</p>
+          <p>Adicione um fundo no painel ao lado para começar a montar a cena.</p>
         </div>
       </div>
     )

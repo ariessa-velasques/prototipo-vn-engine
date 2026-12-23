@@ -152,6 +152,12 @@ export interface Story {
   menuBackground?: string | null
   startSceneId: string
   scenes: Scene[]
+  /**
+   * Personagens e fundos que o escritor adicionou ao projeto, por id
+   * (ADR-0038). Ausentes nos projetos anteriores: ver `escolhidos.ts`.
+   */
+  chosenCharacters?: string[]
+  chosenBackgrounds?: string[]
 }
 
 /**
@@ -248,7 +254,9 @@ export function createProject(nome: string): ProjectFile {
       about: '',
       menuBackground: null,
       startSceneId: primeira.id,
-      scenes: [primeira]
+      scenes: [primeira],
+      chosenCharacters: [],
+      chosenBackgrounds: []
     },
     importedBackgrounds: [],
     importedCharacters: []

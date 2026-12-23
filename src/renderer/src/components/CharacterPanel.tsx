@@ -1,166 +1,142 @@
-import { useRef, useState, type JSX } from 'react'
+import { useState, type JSX } from 'react'
 import type { CharacterDefinition, CharacterPosition, ImageAsset, SceneCharacters } from '../types'
+import { parseCharacterFileName } from '../characters'
+import { AssetGallery } from './AssetGallery'
 
 interface CharacterPanelProps {
-  /** Elenco disponível no projeto, já agrupado por identidade. */
+  /** Todos os personagens disponíveis, já agrupados por identidade. */
   definitions: CharacterDefinition[]
+  /** Ids dos personagens adicionados ao projeto (ADR-0038). */
+  escolhidos: string[]
   /** Personagens desta cena, por lugar do palco. */
   characters: SceneCharacters
   onCharactersChange: (characters: SceneCharacters) => void
-  /** Recebe os arquivos importados (podem ser vários de uma vez). */
+  onAdicionar: (ids: string[]) => void
+  onRemover: (id: string) => void
+  /** Em quantas cenas o personagem aparece; só sai do projeto quando é zero. */
+  cenasQueUsam: (id: string) => number
   onImport: (assets: ImageAsset[]) => void
 }
 
-const POSITIONS: { value: CharacterPosition; label: string }[] = [
+const LUGARES: { value: CharacterPosition; label: string }[] = [
   { value: 'esquerda', label: 'Esquerda' },
   { value: 'centro', label: 'Centro' },
   { value: 'direita', label: 'Direita' }
 ]
 
-let importCounter = 0
-
 /**
- * R1: painel de personagens da cena. Duas funções, ambas visuais:
- *  - gerenciar quem foi carregado no projeto (a galeria lista
- *    PERSONAGENS, não arquivos: as expressões do mesmo personagem
- *    aparecem agrupadas num card só — ADR-0016);
- *  - montar o elenco da cena: escolher um lugar do palco
- *    (esquerda/centro/direita) e clicar no personagem que ocupa ele.
+ * R1: personagens do projeto. Começa vazio, com um botão que abre a
+ * galeria; depois mostra só quem o escritor adicionou, cada um com os três
+ * lugares do palco (ADR-0038).
  *
  * O elenco vale para a cena inteira; qual expressão cada um mostra é
  * decidido fala a fala, no editor de diálogo (ADR-0016).
  */
 export function CharacterPanel({
   definitions,
+  escolhidos,
   characters,
   onCharactersChange,
+  onAdicionar,
+  onRemover,
+  cenasQueUsam,
   onImport
 }: CharacterPanelProps): JSX.Element {
-  const [activeSlot, setActiveSlot] = useState<CharacterPosition>('centro')
-  const fileInputRef = useRef<HTMLInputElement>(null)
+  const [aberta, setAberta] = useState(false)
+  const lista = escolhidos
+    .map((id) => definitions.find((d) => d.id === id))
+    .filter((d): d is CharacterDefinition => d !== undefined)
 
-  const occupantId = characters[activeSlot]
-
-  function setSlot(characterId: string | null): void {
-    onCharactersChange({ ...characters, [activeSlot]: characterId })
-  }
-
-  // R3: os arquivos são lidos como data URLs — ficam no projeto salvo e no
-  // jogo exportado (ADR-0014); nada sai do computador do escritor.
-  // R1: vários arquivos de uma vez; o agrupamento por personagem vem da
-  // convenção de nomes, sem cadastro manual (ADR-0016).
-  function handleFilesChosen(event: React.ChangeEvent<HTMLInputElement>): void {
-    const files = [...(event.target.files ?? [])]
-    if (files.length === 0) return
-    Promise.all(
-      files.map(
-        (file) =>
-          new Promise<ImageAsset>((resolve) => {
-            importCounter += 1
-            const id = `importada-${Date.now()}-${importCounter}`
-            const reader = new FileReader()
-            reader.onload = () =>
-              resolve({
-                id,
-                // O nome do arquivo (sem extensão) É a convenção.
-                label: file.name.replace(/\.[^.]+$/, ''),
-                url: String(reader.result),
-                imported: true
-              })
-            reader.readAsDataURL(file)
-          })
-      )
-    ).then(onImport)
-    event.target.value = ''
+  /** Põe no lugar (saindo de onde estava) ou, se já está nele, tira. */
+  function alternarLugar(id: string, lugar: CharacterPosition): void {
+    const novo = { ...characters }
+    const jaEsta = novo[lugar] === id
+    for (const { value } of LUGARES) if (novo[value] === id) novo[value] = null
+    if (!jaEsta) novo[lugar] = id
+    onCharactersChange(novo)
   }
 
   return (
     <section className="panel">
       <h2 className="panel-title">Personagens</h2>
       <p className="panel-hint">
-        Escolha um lugar do palco e clique num personagem para colocá-lo ali. O elenco
-        vale para a cena inteira.
+        {lista.length === 0
+          ? 'Adicione quem participa da sua história.'
+          : 'Escolha o lugar de cada um nesta cena. Clique de novo para tirar do palco.'}
       </p>
 
-      <div className="position-picker" role="group" aria-label="Lugar do palco">
-        {POSITIONS.map((pos) => (
-          <button
-            key={pos.value}
-            type="button"
-            className={`position-button ${activeSlot === pos.value ? 'is-selected' : ''}`}
-            aria-pressed={activeSlot === pos.value}
-            onClick={() => setActiveSlot(pos.value)}
-          >
-            {pos.label}
-            <span
-              className={`slot-indicator ${characters[pos.value] ? 'is-occupied' : ''}`}
-              role="img"
-              aria-label={characters[pos.value] ? 'lugar ocupado' : 'lugar vazio'}
-            />
-          </button>
-        ))}
-      </div>
-
-      <div className="gallery">
-        <button
-          type="button"
-          className={`gallery-item gallery-item--none ${occupantId === null ? 'is-selected' : ''}`}
-          aria-pressed={occupantId === null}
-          onClick={() => setSlot(null)}
-        >
-          <span>Ninguém neste lugar</span>
-        </button>
-
-        {definitions.map((definition) => {
-          const usedElsewhere = POSITIONS.some(
-            (p) => p.value !== activeSlot && characters[p.value] === definition.id
-          )
-          return (
-            <button
-              key={definition.id}
-              type="button"
-              className={`gallery-item thumb--portrait ${
-                occupantId === definition.id ? 'is-selected' : ''
-              } ${usedElsewhere ? 'is-elsewhere' : ''}`}
-              title={
-                usedElsewhere
-                  ? `${definition.name} já está em outro lugar do palco`
-                  : definition.name
-              }
-              disabled={usedElsewhere}
-              aria-pressed={occupantId === definition.id}
-              onClick={() => setSlot(definition.id)}
-            >
-              <img src={definition.expressions[0]?.url} alt="" draggable={false} />
-              <span className="gallery-item-label">
-                {definition.name}
-                {definition.expressions.length > 1 && (
-                  <span className="expression-count">
-                    {definition.expressions.length} expressões
-                  </span>
+      {lista.length > 0 && (
+        <ul className="escolhidos">
+          {lista.map((pessoa) => {
+            const emCena = LUGARES.some((l) => characters[l.value] === pessoa.id)
+            return (
+              <li
+                key={pessoa.id}
+                className={`escolhido escolhido-pessoa ${emCena ? 'is-selected' : ''}`}
+              >
+                <img src={pessoa.expressions[0]?.url} alt="" draggable={false} />
+                <span className="escolhido-nome" title={pessoa.name}>
+                  {pessoa.name}
+                </span>
+                <div className="lugares" role="group" aria-label={`Lugar de ${pessoa.name}`}>
+                  {LUGARES.map((lugar) => (
+                    <button
+                      key={lugar.value}
+                      type="button"
+                      className="lugar"
+                      aria-pressed={characters[lugar.value] === pessoa.id}
+                      onClick={() => alternarLugar(pessoa.id, lugar.value)}
+                    >
+                      {lugar.label}
+                    </button>
+                  ))}
+                </div>
+                {cenasQueUsam(pessoa.id) === 0 && (
+                  <button
+                    type="button"
+                    className="escolhido-remover"
+                    title="Tirar do projeto"
+                    aria-label={`Tirar ${pessoa.name} do projeto`}
+                    onClick={() => onRemover(pessoa.id)}
+                  >
+                    ✕
+                  </button>
                 )}
-              </span>
-            </button>
-          )
-        })}
+              </li>
+            )
+          })}
+        </ul>
+      )}
 
-        <button
-          type="button"
-          className="gallery-import"
-          onClick={() => fileInputRef.current?.click()}
-          title="Nomeie os arquivos como personagem_expressao.png para agrupar as expressões"
-        >
-          + Importar sprites (nome_expressão)
-        </button>
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/*"
-          multiple
-          hidden
-          onChange={handleFilesChosen}
+      <button
+        type="button"
+        className={`adicionar ${lista.length === 0 ? 'is-vazio' : ''}`}
+        onClick={() => setAberta(true)}
+      >
+        + Adicionar personagem
+      </button>
+
+      {aberta && (
+        <AssetGallery
+          titulo="Adicionar personagens"
+          dica="Marque quem participa da história. Para usar os seus desenhos, nomeie os arquivos como nome_expressão (ex.: maria_triste.png): as expressões se juntam sozinhas."
+          formato="retrato"
+          itens={definitions.map((d) => ({
+            id: d.id,
+            nome: d.name,
+            url: d.expressions[0]?.url ?? '',
+            detalhe:
+              d.expressions.length === 1 ? '1 expressão' : `${d.expressions.length} expressões`
+          }))}
+          noProjeto={escolhidos}
+          onImportar={(imagens) => {
+            onImport(imagens)
+            return [...new Set(imagens.map((i) => parseCharacterFileName(i.label).characterId))]
+          }}
+          onAdicionar={onAdicionar}
+          onFechar={() => setAberta(false)}
         />
-      </div>
+      )}
     </section>
   )
 }

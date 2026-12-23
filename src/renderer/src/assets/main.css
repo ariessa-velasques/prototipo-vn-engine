@@ -193,195 +193,272 @@
   color: var(--text-3);
 }
 
-/* ---- Galeria ---- */
+/* ---- Escolhidos do projeto e botão de adicionar (ADR-0038) ---- */
 
-.gallery {
+.escolhidos {
+  list-style: none;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 10px;
+}
+
+.escolhido {
+  position: relative;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--bg-panel);
+}
+
+.escolhido.is-selected {
+  border-color: var(--accent);
+  box-shadow: var(--folhas-perto);
+}
+
+.escolhido-remover {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  background: var(--bg-panel);
+  color: var(--text-2);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.escolhido-remover:hover {
+  color: var(--perigo-ink);
+  border-color: var(--perigo-border);
+  background: var(--perigo);
+}
+
+.escolhido-fundo {
+  display: block;
+  width: 100%;
+  padding: 6px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.escolhido-fundo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.escolhido-nome {
+  display: block;
+  padding: 5px 5px 1px;
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.escolhido-pessoa {
+  display: grid;
+  grid-template-columns: 62px 1fr;
+  gap: 2px 10px;
+  padding: 7px;
+}
+
+.escolhido-pessoa img {
+  grid-row: span 2;
+  width: 62px;
+  height: 78px;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 4px;
+  background: #f3f2ef;
+}
+
+.escolhido-pessoa .escolhido-nome {
+  padding: 4px 32px 0 0;
+}
+
+.lugares {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  align-self: end;
+}
+
+.lugar {
+  min-height: 34px;
+  padding: 0 2px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--bg-panel);
+  color: var(--text-2);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.lugar:hover {
+  border-color: var(--accent);
+}
+
+.lugar[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.adicionar {
+  min-height: 52px;
+  padding: 10px;
+  border: 1.5px dashed var(--traco);
+  border-radius: 8px;
+  background: var(--bg-panel);
+  color: var(--accent);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.adicionar:hover {
+  border-style: solid;
+  background: var(--accent-soft);
+}
+
+.adicionar.is-vazio {
+  min-height: 132px;
+}
+
+/* ---- Janela da galeria ---- */
+
+.modal.modal--galeria {
+  width: min(880px, 94vw);
+  overflow: hidden;
+}
+
+.galeria-grade {
+  list-style: none;
+  padding: 4px 6px 6px 2px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.galeria-grade--fundo {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
 }
 
 .gallery-item {
   position: relative;
-  padding: 6px 6px 36px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
+  width: 100%;
+  padding: 6px 6px 8px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 8px;
   background: var(--bg-panel);
   cursor: pointer;
-  overflow: hidden;
-  transition:
-    border-color 0.12s ease,
-    box-shadow 0.12s ease,
-    transform 0.12s ease;
+  text-align: left;
 }
 
 .gallery-item:hover:enabled {
-  border-color: var(--border-strong);
-  transform: translateY(-1px);
+  border-color: var(--accent);
 }
 
 .gallery-item.is-selected {
-  border: 2px solid var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
   box-shadow: var(--folhas-perto);
-  padding: 5px 5px 35px;
+}
+
+.gallery-item:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 
 .gallery-item img {
   display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 3px;
-}
-
-.thumb--landscape {
   aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 4px;
+  background: #f3f2ef;
 }
 
-.thumb--portrait {
+.gallery-item--retrato img {
   aspect-ratio: 4 / 5;
-  background: var(--bg-panel);
-}
-
-.thumb--portrait img {
   object-fit: contain;
-  padding: 8px 0 0;
-  background: #f7f4fb;
+  padding-top: 8px;
 }
 
 .gallery-item-label {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 0 10px;
-  font-size: 12.5px;
+  display: block;
+  padding: 7px 5px 0;
+  font-size: 13px;
   font-weight: 600;
-  color: var(--text-1);
-  background: transparent;
-  border-top: none;
-  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  text-align: left;
-  height: 35px;
+  white-space: nowrap;
 }
 
-.expression-count {
-  flex-shrink: 0;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--azul);
-  color: var(--azul-ink);
-  font-size: 10.5px;
-  font-weight: 600;
+.gallery-item-detalhe {
+  display: block;
+  padding: 0 5px;
+  font-size: 12px;
+  color: var(--text-3);
 }
 
-.gallery-item--none {
+.gallery-item.is-selected .gallery-item-detalhe {
+  color: var(--text-2);
+}
+
+.gallery-item-marca {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.galeria-rodape {
   display: flex;
   align-items: center;
-  justify-content: center;
-  min-height: 46px;
-  aspect-ratio: auto;
-  font-size: 12.5px;
-  color: var(--text-2);
-  background: var(--bg-panel-soft);
-  padding: 10px;
+  gap: 10px;
 }
 
-.gallery-item--none.is-selected {
-  padding: 9px;
+.galeria-rodape .toolbar-button:first-child {
+  margin-right: auto;
 }
 
-.gallery-item.is-elsewhere {
-  opacity: 0.45;
-  cursor: default;
-}
-
-.gallery-item.is-elsewhere:hover {
-  transform: none;
-  border-color: var(--border);
-}
-
+/* Usado também em "+ Enviar imagem de fundo", no editor de menu. */
 .gallery-import {
   min-height: 44px;
   padding: 10px;
-  border: 1px dashed var(--border-strong);
-  border-radius: 10px;
+  border: 1.5px dashed var(--traco);
+  border-radius: 8px;
   background: var(--bg-panel);
   color: var(--text-2);
   font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
-  transition:
-    color 0.12s ease,
-    border-color 0.12s ease;
 }
 
 .gallery-import:hover {
   color: var(--accent);
   border-color: var(--accent);
-}
-
-/* ---- Lugares do palco ---- */
-
-.position-picker {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 7px;
-}
-
-.position-button {
-  position: relative;
-  min-height: 48px;
-  padding: 7px 4px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--raio-campo);
-  background: var(--bg-panel);
-  color: var(--text-1);
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-  transition:
-    background 0.12s ease,
-    border-color 0.12s ease;
-}
-
-.position-button:hover:enabled {
-  border-color: var(--accent-border);
-}
-
-.position-button.is-selected {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--accent);
-  font-weight: 600;
-}
-
-.position-button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.slot-indicator {
-  display: block;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #ded7cf;
-}
-
-.slot-indicator.is-occupied {
-  background: var(--menta-ink);
 }
 
 /* ============================================================
@@ -465,6 +542,9 @@
  * texto não pode depender da imagem (ADR-0021).
  */
 .dialogue-box {
+  --caixa-fundo: rgba(255, 255, 255, 0.97);
+  --caixa-traco: var(--traco);
+  --caixa-fita: var(--fita-kraft);
   position: absolute;
   z-index: 2;
   left: 4%;
@@ -472,8 +552,8 @@
   bottom: 7%;
   padding: 22px 26px 18px;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.97);
-  border: 1.5px solid var(--traco);
+  background: var(--caixa-fundo);
+  border: 1.5px solid var(--caixa-traco);
   box-shadow: var(--folhas), 0 10px 26px rgba(42, 38, 34, 0.16);
 }
 
@@ -483,7 +563,7 @@
   top: -17px;
   left: 20px;
   padding: 5px 20px;
-  background: var(--fita-lavanda);
+  background: var(--caixa-fita);
   clip-path: var(--picote);
   color: var(--accent-strong);
   font-size: 14px;
@@ -603,8 +683,8 @@
 
 .dialogue-entry.is-selected {
   border: 2px solid var(--accent);
-  background: #fbfafe;
-  box-shadow: 0 0 0 3px rgba(91, 70, 168, 0.14);
+  background: #fafafa;
+  box-shadow: 0 0 0 3px rgba(58, 70, 78, 0.14);
   padding: 8px 10px;
 }
 
@@ -742,7 +822,7 @@
   gap: 10px;
   padding: 14px;
   border: 1px dashed var(--accent-border);
-  background: #fbf9fe;
+  background: #f8f9f9;
 }
 
 .dialogue-entry--choice.is-selected {
@@ -978,11 +1058,11 @@
   background: var(--bg-app);
   /* As variáveis "-default" são redefinidas pelo próprio .react-flow, que
      é descendente daqui; sobrescrever as diretas é o que vale. */
-  --xy-edge-stroke: #5b46a8;
+  --xy-edge-stroke: #3a464e;
   --xy-edge-stroke-width: 2;
-  --xy-edge-stroke-selected: #42317d;
+  --xy-edge-stroke-selected: #252e34;
   --xy-edge-label-background-color: #f6f4f1;
-  --xy-edge-label-color: #5b46a8;
+  --xy-edge-label-color: #3a464e;
 }
 
 /* Nós: uma cena por nó */
@@ -1022,7 +1102,7 @@
 }
 
 .react-flow__edge.story-edge--selected {
-  --xy-edge-stroke: #42317d;
+  --xy-edge-stroke: #252e34;
   --xy-edge-stroke-width: 3;
 }
 
@@ -1176,17 +1256,17 @@
   top: 10px;
   bottom: 10px;
   width: 18px;
-  background: var(--marcador, #cdbdf2);
+  background: var(--marcador, #c4ad83);
   clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 50%, 100% 100%, 0 100%);
   transition: width 0.12s ease;
 }
 
 .player-choice-button:nth-of-type(3n + 2) {
-  --marcador: #f2b8cd;
+  --marcador: #a3afb6;
 }
 
 .player-choice-button:nth-of-type(3n + 3) {
-  --marcador: #a9d9c1;
+  --marcador: #a9b394;
 }
 
 .player-choice-button:hover:enabled::before,
@@ -1323,7 +1403,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: #fbf8f4;
+  background: #f7f6f3;
 }
 
 /* Página pontilhada com três fitas coladas nos cantos (ADR-0036). */
@@ -1335,7 +1415,7 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: var(--pontos) #fbf8f4;
+  background: var(--pontos) #f7f6f3;
 }
 
 .game-menu:not(.game-menu--com-imagem)::before,
@@ -1350,14 +1430,14 @@
 .game-menu:not(.game-menu--com-imagem)::before {
   top: 46px;
   left: -70px;
-  background: var(--fita-rosa);
+  background: var(--fita-cinza);
   transform: rotate(-38deg);
 }
 
 .game-menu:not(.game-menu--com-imagem)::after {
   right: -70px;
   bottom: 46px;
-  background: var(--fita-menta);
+  background: var(--fita-salvia);
   transform: rotate(-38deg);
 }
 
@@ -1378,7 +1458,7 @@
   width: 190px;
   height: 16px;
   margin: 14px auto 0;
-  background: var(--fita-lavanda);
+  background: var(--fita-kraft);
   clip-path: var(--picote);
   transform: rotate(-0.8deg);
 }
@@ -1737,7 +1817,7 @@
   top: 0;
   bottom: 0;
   width: 22px;
-  background: var(--fita-lavanda);
+  background: var(--fita-kraft);
   border-right: 1.5px solid var(--border-strong);
 }
 
@@ -1748,11 +1828,11 @@
 }
 
 .projeto-item:nth-child(3n + 2)::before {
-  background: var(--fita-rosa);
+  background: var(--fita-cinza);
 }
 
 .projeto-item:nth-child(3n + 3)::before {
-  background: var(--fita-menta);
+  background: var(--fita-salvia);
 }
 
 .projeto-abrir {
@@ -1836,7 +1916,7 @@
   background-image: none;
   background-size: cover;
   background-position: center;
-  background-color: #fbf8f4;
+  background-color: #f7f6f3;
 }
 
 .game-menu-conteudo {
@@ -2210,6 +2290,6 @@
 }
 
 .react-flow__edge:focus-visible {
-  --xy-edge-stroke: #42317d;
+  --xy-edge-stroke: #252e34;
   --xy-edge-stroke-width: 4;
 }
