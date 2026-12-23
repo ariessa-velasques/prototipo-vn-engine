@@ -75,9 +75,6 @@ const ROTULOS_GRAFO: Partial<AriaLabelConfig> = {
   'handle.ariaLabel': 'Conector'
 }
 
-/** Quantas ações do grafo o "Desfazer" guarda (ADR-0031). */
-const LIMITE_DESFAZER = 50
-
 export function BranchEditor({
   story,
   onStoryChange,
@@ -91,11 +88,6 @@ export function BranchEditor({
   // ADR-0029: excluir cena pede confirmação. Guarda o id da cena em
   // confirmação; trocar a seleção cancela sozinho (o id deixa de bater).
   const [confirmarExclusao, setConfirmarExclusao] = useState<string | null>(null)
-  // ADR-0031: desfazer no grafo. Cada ação guarda a Story de antes dela;
-  // como a Story é imutável (ADR-0002), a versão anterior é só uma
-  // referência — não há cópia. A pilha vive enquanto a aba está aberta.
-  const [anteriores, setAnteriores] = useState<Story[]>([])
-
   const cenaSelecionada = story.scenes.find((s) => s.id === selectedSceneId)
   const terminaEmEscolha = cenaSelecionada?.dialogue.at(-1)?.type === 'choice'
   const direcao = direcaoAtual(story.scenes, story.graphDirection)
@@ -107,7 +99,6 @@ export function BranchEditor({
 
   /** ADR-0045: arruma as cenas num sentido; "Desfazer" volta atrás. */
   function organizar(nova: DirecaoGrafo): void {
-    registrar()
     const destino = organizarGrafo(story.scenes, story.startSceneId, nova)
     onStoryChange({
       ...story,
@@ -149,34 +140,6 @@ export function BranchEditor({
     setDeslizando(origem)
     quadro.current = requestAnimationFrame(passo)
   }
-
-  /** Guarda a versão atual antes de uma ação que muda o grafo. */
-  function registrar(): void {
-    setAnteriores((pilha) => [...pilha.slice(-(LIMITE_DESFAZER - 1)), story])
-  }
-
-  function desfazer(): void {
-    const anterior = anteriores[anteriores.length - 1]
-    if (!anterior) return
-    setAnteriores(anteriores.slice(0, -1))
-    onStoryChange(anterior)
-    setSelectedSceneId(null)
-    setSelectedEdgeId(null)
-    setConfirmarExclusao(null)
-  }
-
-  // Ctrl+Z (Cmd+Z no macOS), fora de campos de texto.
-  useEffect(() => {
-    function aoTeclar(e: KeyboardEvent): void {
-      if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.key.toLowerCase() !== 'z') return
-      const alvo = e.target as HTMLElement | null
-      if (alvo?.closest('input, textarea, select, [contenteditable="true"]')) return
-      e.preventDefault()
-      desfazer()
-    }
-    window.addEventListener('keydown', aoTeclar)
-    return () => window.removeEventListener('keydown', aoTeclar)
-  })
 
   // R4: cada Scene vira um nó do grafo, na posição escolhida pelo escritor.
   const nodes: Node[] = useMemo(
@@ -264,12 +227,6 @@ export function BranchEditor({
     }
   }
 
-  // Mover pelas setas também entra no "Desfazer", uma vez por toque.
-  function handleTeclaNoGrafo(e: React.KeyboardEvent): void {
-    const no = (e.target as HTMLElement).closest('.react-flow__node')
-    if (no && selectedSceneId && e.key.startsWith('Arrow') && !e.repeat) registrar()
-  }
-
   // Aplica de volta à Story apenas as mudanças de posição (arrastar nó);
   // o restante do grafo é sempre derivado.
   function handleNodesChange(changes: NodeChange[]): void {
@@ -294,7 +251,6 @@ export function BranchEditor({
   // nextSceneId — a manipulação direta substitui a aresta anterior.
   function handleConnect(connection: Pick<Connection, 'source' | 'target'>): void {
     if (!connection.source || !connection.target) return
-    registrar()
     onStoryChange({
       ...story,
       scenes: story.scenes.map((s) => {
@@ -322,7 +278,6 @@ export function BranchEditor({
   }
 
   function addScene(): void {
-    registrar()
     const scene = onAddScene(cenaSelecionada)
     setSelectedSceneId(scene.id)
     setSelectedEdgeId(null)
@@ -330,7 +285,6 @@ export function BranchEditor({
 
   function duplicarCena(): void {
     if (!cenaSelecionada) return
-    registrar()
     const copia = duplicateScene(
       cenaSelecionada,
       posicaoLivre(story.scenes, cenaSelecionada, direcao, true)
@@ -344,7 +298,6 @@ export function BranchEditor({
     if (!selectedSceneId) return
     const cena = story.scenes.find((s) => s.id === selectedSceneId)
     if (cena?.dialogue[cena.dialogue.length - 1]?.type === 'choice') return
-    registrar()
     onStoryChange({
       ...story,
       scenes: story.scenes.map((s) => {
@@ -363,7 +316,6 @@ export function BranchEditor({
 
   function removeSelectedScene(): void {
     if (!selectedSceneId || selectedSceneId === story.startSceneId) return
-    registrar()
     onStoryChange({
       ...story,
       scenes: story.scenes
@@ -389,7 +341,6 @@ export function BranchEditor({
   // Remove a conexão selecionada: opção de escolha ou continuação linear.
   function removeSelectedEdge(): void {
     if (!selectedEdgeId) return
-    registrar()
     if (selectedEdgeId.startsWith(NEXT_EDGE_PREFIX)) {
       const sceneId = selectedEdgeId.slice(NEXT_EDGE_PREFIX.length)
       onStoryChange({
@@ -432,19 +383,10 @@ export function BranchEditor({
   )
 
   return (
-    <div className="branch-editor">
+    <main className="branch-editor">
       <div className="branch-toolbar">
         <button type="button" className="toolbar-button" onClick={addScene}>
           + Nova cena
-        </button>
-        <button
-          type="button"
-          className="toolbar-button"
-          disabled={anteriores.length === 0}
-          title="Desfaz a última mudança no grafo (Ctrl+Z)"
-          onClick={desfazer}
-        >
-          ↶ Desfazer
         </button>
         <div className="segmentos" role="group" aria-label="Organizar as cenas">
           {DIRECOES.map((d) => (
@@ -479,6 +421,7 @@ export function BranchEditor({
               <button
                 type="button"
                 className="toolbar-button"
+                data-foco-inicial
                 onClick={() => setConfirmarExclusao(null)}
               >
                 Cancelar
@@ -547,7 +490,7 @@ export function BranchEditor({
         </div>
       </div>
 
-      <div className="branch-canvas" onKeyDownCapture={handleTeclaNoGrafo}>
+      <div className="branch-canvas">
         <ReactFlow
           nodes={nodes}
           edges={edges}
@@ -562,8 +505,6 @@ export function BranchEditor({
           onNodesChange={handleNodesChange}
           onEdgesChange={handleEdgesChange}
           onConnect={handleConnect}
-          // Arrastar um nó é UMA ação de desfazer, não uma por movimento.
-          onNodeDragStart={registrar}
           onNodeClick={(_, node) => {
             setSelectedSceneId(node.id)
             setSelectedEdgeId(null)
@@ -582,6 +523,6 @@ export function BranchEditor({
           <Controls showInteractive={false} />
         </ReactFlow>
       </div>
-    </div>
+    </main>
   )
 }

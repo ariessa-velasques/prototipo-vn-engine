@@ -17,6 +17,16 @@ import { MenuEditor } from './components/MenuEditor'
 import { ExportDialog } from './components/ExportDialog'
 import { ProjectLibrary } from './components/ProjectLibrary'
 import { StoryPlayer } from './player/StoryPlayer'
+import { focarArea, trocarDeArea } from './foco'
+import {
+  HISTORICO_VAZIO,
+  PAUSA_MS,
+  guardar,
+  mover,
+  pontoDaMudanca,
+  type Historico
+} from './historico'
+import { ShortcutsDialog } from './components/ShortcutsDialog'
 
 /** Os modos da ferramenta de autoria (dentro de um projeto aberto). */
 type EditorMode = 'cena' | 'grafo' | 'aparencia' | 'revisar' | 'jogar'
@@ -25,6 +35,17 @@ type EditorMode = 'cena' | 'grafo' | 'aparencia' | 'revisar' | 'jogar'
 type EstadoSalvamento = { tipo: 'ocioso' } | { tipo: 'salvando' } | { tipo: 'salvo'; em: string } | { tipo: 'erro' }
 
 const ESPERA_SALVAMENTO_MS = 1200
+
+/** As abas, na ordem da tela: Ctrl+1 a Ctrl+4 (ADR-0051). */
+const ABAS: { id: EditorMode; label: string }[] = [
+  { id: 'cena', label: 'Cena' },
+  { id: 'grafo', label: 'Ramificações' },
+  { id: 'aparencia', label: 'Aparência' },
+  { id: 'revisar', label: 'Revisar' }
+]
+
+const horaCurta = (): string =>
+  new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
 
 /**
  * Junta sprites novos. O de mesmo nome que um desenho provisório entra no
@@ -39,6 +60,14 @@ function receberSprites(lista: ImageAsset[], novos: ImageAsset[]): ImageAsset[] 
     return novo
   })
   return [...atual, ...novos.filter((n) => !trocados.has(n.id))]
+}
+
+/** O que o desfazer guarda: a história e os arquivos que ela usa. */
+interface EstadoDoProjeto {
+  story: Story
+  backgrounds: ImageAsset[]
+  characters: ImageAsset[]
+  sons: SoundAsset[]
 }
 
 /**
@@ -74,6 +103,39 @@ export function EditorApp(): JSX.Element {
 
   // Evita salvar logo ao abrir um projeto (nada mudou ainda).
   const recemAberto = useRef(false)
+
+  // ADR-0051: desfazer vale para o projeto inteiro, em qualquer aba.
+  const [historico, setHistorico] = useState<Historico<EstadoDoProjeto>>(HISTORICO_VAZIO)
+  const ultimoEstado = useRef<{ projeto: string; estado: EstadoDoProjeto } | null>(null)
+  const ultimaMudanca = useRef(0)
+  useEffect(() => {
+    if (!story || !projetoId) return
+    const estado = { story, backgrounds, characters, sons }
+    const antes = ultimoEstado.current
+    ultimoEstado.current = { projeto: projetoId, estado }
+    if (antes?.projeto !== projetoId) {
+      ultimaMudanca.current = 0
+      setHistorico(HISTORICO_VAZIO)
+      return
+    }
+    const a = antes.estado
+    if (
+      a.story === story &&
+      a.backgrounds === backgrounds &&
+      a.characters === characters &&
+      a.sons === sons
+    )
+      return
+    const agora = performance.now()
+    const continua = agora - ultimaMudanca.current < PAUSA_MS
+    ultimaMudanca.current = agora
+    setHistorico((h) => guardar(h, a, continua))
+  }, [story, backgrounds, characters, sons, projetoId])
+
+  const [abaAntesDoJogo, setAbaAntesDoJogo] = useState<EditorMode>('cena')
+  const [verTeclas, setVerTeclas] = useState(false)
+  /** Dito pelo leitor de tela quando um atalho age sem mover o foco. */
+  const [recado, setRecado] = useState('')
 
   // R1: o elenco do projeto é DERIVADO dos arquivos de sprite, agrupados
   // pela convenção `nome_expressao` — não há cadastro manual (ADR-0016).
@@ -116,7 +178,7 @@ export function EditorApp(): JSX.Element {
       if (r?.ok) {
         setSalvamento({
           tipo: 'salvo',
-          em: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+          em: horaCurta()
         })
       } else {
         setSalvamento({ tipo: 'erro' })
@@ -206,6 +268,130 @@ export function EditorApp(): JSX.Element {
     }
   }
 
+  function moverNoHistorico(sentido: 'desfazer' | 'refazer'): void {
+    const antes = ultimoEstado.current
+    const passo = antes && mover(historico, antes.estado, sentido)
+    if (!antes || !passo) {
+      setRecado(sentido === 'desfazer' ? 'Nada para desfazer.' : 'Nada para refazer.')
+      return
+    }
+    const { atual } = passo
+    ultimoEstado.current = { ...antes, estado: atual }
+    ultimaMudanca.current = 0
+    setHistorico(passo.historico)
+    setStory(atual.story)
+    setBackgrounds(atual.backgrounds)
+    setCharacters(atual.characters)
+    setSons(atual.sons)
+    // Mudou outra cena? Vai até ela: desfazer sem ver o quê confunde.
+    const mudadas = atual.story.scenes.filter((s) => !antes.estado.story.scenes.includes(s))
+    if (mudadas.length > 0 && !mudadas.some((s) => s.id === activeSceneId))
+      setActiveSceneId(mudadas[0].id)
+    setRecado(sentido === 'desfazer' ? 'Desfeito.' : 'Refeito.')
+
+    const campo = document.activeElement
+    if (campo instanceof HTMLTextAreaElement || campo instanceof HTMLInputElement) {
+      const texto = campo.value
+      // A fala em uso pode deixar de existir (desfazer um Enter): o cursor
+      // volta para o fim da fala de cima.
+      const fala = campo.closest<HTMLElement>('[data-entrada]')
+      const acima = (fala?.previousElementSibling as HTMLElement | null)?.dataset.entrada
+      requestAnimationFrame(() => {
+        if (!campo.isConnected && acima) {
+          const vizinha = document.querySelector<HTMLTextAreaElement>(
+            `[data-entrada="${acima}"] textarea`
+          )
+          vizinha?.focus()
+          vizinha?.setSelectionRange(vizinha.value.length, vizinha.value.length)
+          return
+        }
+        if (!campo.isConnected || campo.value === texto || !/^text/.test(campo.type)) return
+        const cursor = pontoDaMudanca(texto, campo.value)
+        campo.setSelectionRange(cursor, cursor)
+      })
+    }
+  }
+
+  function jogar(cena: string | null): void {
+    setEntradaInicial(null)
+    setJogarDe(cena)
+    if (mode !== 'jogar') setAbaAntesDoJogo(mode)
+    setMode('jogar')
+  }
+
+  /** O teste termina na aba de onde se veio, já pronta para o teclado. */
+  function sairDoJogo(): void {
+    setMode(abaAntesDoJogo)
+    setTimeout(() => {
+      if (document.activeElement === document.body) focarArea(document.querySelector('main'))
+    })
+  }
+
+  /** O salvamento é automático; Ctrl+S é para quem quer ter certeza. */
+  async function salvarAgora(): Promise<void> {
+    if (!projetoId) return
+    const r = await window.api?.biblioteca.gravar(
+      projetoId,
+      JSON.stringify(montarArquivo(), null, 2)
+    )
+    setSalvamento(r?.ok ? { tipo: 'salvo', em: horaCurta() } : { tipo: 'erro' })
+    if (r?.ok) setRecado('Projeto salvo.')
+  }
+
+  // ADR-0051: atalhos de todas as abas. Com uma janela aberta, o teclado é dela.
+  useEffect(() => {
+    function aoTeclar(e: KeyboardEvent): void {
+      if (!story || e.isComposing || document.querySelector('[aria-modal="true"]')) return
+      const ctrl = (e.ctrlKey || e.metaKey) && !e.altKey
+      const tecla = e.key.toLowerCase()
+      const usar = (acao: () => void): void => {
+        e.preventDefault()
+        if (!e.repeat || tecla === 'z' || tecla === 'y') acao()
+      }
+      if (ctrl && /^[1-4]$/.test(e.key)) {
+        usar(() => {
+          setEntradaInicial(null)
+          setMode(ABAS[Number(e.key) - 1].id)
+          document.querySelectorAll<HTMLElement>('.mode-tab')[Number(e.key) - 1]?.focus()
+        })
+        return
+      }
+      if (e.key === 'F6') return usar(() => trocarDeArea(e.shiftKey))
+      // Durante o teste, o resto das teclas é do jogo.
+      if (mode === 'jogar') return
+      if (e.key === 'F1') usar(() => setVerTeclas(true))
+      else if (e.key === 'F5') usar(() => jogar(e.shiftKey ? activeSceneId : null))
+      else if (ctrl && tecla === 's') usar(salvarAgora)
+      else if (ctrl && tecla === 'z')
+        usar(() => moverNoHistorico(e.shiftKey ? 'refazer' : 'desfazer'))
+      else if (ctrl && tecla === 'y') usar(() => moverNoHistorico('refazer'))
+      else if (ctrl && mode === 'cena' && (e.key === 'PageUp' || e.key === 'PageDown'))
+        usar(() => {
+          const i = story.scenes.findIndex((s) => s.id === activeSceneId)
+          const cena = story.scenes[i + (e.key === 'PageUp' ? -1 : 1)]
+          if (cena) {
+            setEntradaInicial(null)
+            setActiveSceneId(cena.id)
+          }
+          setRecado(
+            cena
+              ? `Cena ${cena.title}.`
+              : e.key === 'PageUp'
+                ? 'Esta é a primeira cena.'
+                : 'Esta é a última cena.'
+          )
+        })
+    }
+    window.addEventListener('keydown', aoTeclar)
+    return () => window.removeEventListener('keydown', aoTeclar)
+  })
+
+  // O nome da janela diz o projeto e a parte em que se está.
+  const nomeDaAba = mode === 'jogar' ? 'Jogar' : ABAS.find((a) => a.id === mode)?.label
+  useEffect(() => {
+    document.title = projetoId && story ? `${story.title} — ${nomeDaAba}` : 'Seus projetos'
+  }, [projetoId, story, nomeDaAba])
+
   /** Volta para a biblioteca garantindo que o trabalho foi gravado. */
   async function voltarParaBiblioteca(): Promise<void> {
     const arquivo = montarArquivo()
@@ -266,13 +452,6 @@ export function EditorApp(): JSX.Element {
     return scene
   }
 
-  const tabs: { id: EditorMode; label: string }[] = [
-    { id: 'cena', label: 'Cena' },
-    { id: 'grafo', label: 'Ramificações' },
-    { id: 'aparencia', label: 'Aparência' },
-    { id: 'revisar', label: 'Revisar' }
-  ]
-
   const rotuloSalvamento =
     salvamento.tipo === 'salvando'
       ? 'salvando…'
@@ -301,17 +480,35 @@ export function EditorApp(): JSX.Element {
         >
           {rotuloSalvamento}
         </span>
+        {(historico.passado.length > 0 || historico.futuro.length > 0) && (
+          <button
+            type="button"
+            className="voltar-biblioteca desfazer"
+            title="Desfazer (Ctrl+Z)"
+            aria-label="Desfazer"
+            aria-keyshortcuts="Control+Z"
+            aria-disabled={historico.passado.length === 0}
+            onClick={() => moverNoHistorico('desfazer')}
+          >
+            ↶
+          </button>
+        )}
+        <span role="status" className="so-leitor">
+          {recado}
+        </span>
         {/* Só a falha interrompe quem usa leitor de tela (ADR-0035). */}
         <span role="alert" className="so-leitor">
           {salvamento.tipo === 'erro' ? 'Não foi possível salvar o projeto.' : ''}
         </span>
         <nav className="mode-tabs" aria-label="Modo do editor">
-          {tabs.map((tab) => (
+          {ABAS.map((tab, i) => (
             <button
               key={tab.id}
               type="button"
               className={`mode-tab ${mode === tab.id ? 'is-active' : ''}`}
               aria-current={mode === tab.id ? 'page' : undefined}
+              aria-keyshortcuts={`Control+${i + 1}`}
+              title={`Ctrl+${i + 1}`}
               onClick={() => {
                 setEntradaInicial(null)
                 setMode(tab.id)
@@ -344,16 +541,16 @@ export function EditorApp(): JSX.Element {
             type="button"
             className="toolbar-button toolbar-button--primary"
             aria-current={mode === 'jogar' ? 'page' : undefined}
-            onClick={() => {
-              setEntradaInicial(null)
-              setJogarDe(null)
-              setMode('jogar')
-            }}
+            aria-keyshortcuts="F5"
+            title="Joga a história do início (F5)"
+            onClick={() => jogar(null)}
           >
             ▶ Jogar
           </button>
         </div>
       </header>
+
+      {verTeclas && <ShortcutsDialog onFechar={() => setVerTeclas(false)} />}
 
       {exporting && (
         <ExportDialog
@@ -381,11 +578,8 @@ export function EditorApp(): JSX.Element {
           onRemover={(tipo, id) => setStory((atual) => (atual ? remover(atual, tipo, id) : atual))}
           sons={sons}
           onImportarSom={(som) => setSons((lista) => [...lista, som])}
-          onJogarDaqui={() => {
-            setEntradaInicial(null)
-            setJogarDe(activeScene.id)
-            setMode('jogar')
-          }}
+          onJogarDaqui={() => jogar(activeScene.id)}
+          onVerTeclas={() => setVerTeclas(true)}
           onImportBackgrounds={(assets) => setBackgrounds((list) => [...list, ...assets])}
           onImportCharacters={(assets) => setCharacters((list) => receberSprites(list, assets))}
           importadas={characters.filter((a) => a.imported)}
@@ -425,7 +619,7 @@ export function EditorApp(): JSX.Element {
       )}
 
       {mode === 'aparencia' && (
-        <div className="aparencia">
+        <main className="aparencia">
           <div className="segmentos" role="group" aria-label="O que você quer mudar">
             <button
               type="button"
@@ -461,7 +655,7 @@ export function EditorApp(): JSX.Element {
               }
             />
           )}
-        </div>
+        </main>
       )}
 
       {mode === 'revisar' && (
@@ -484,8 +678,9 @@ export function EditorApp(): JSX.Element {
           characters={definitions}
           sons={sons}
           key={jogarDe}
+          escSai
           inicio={jogarDe ? { sceneId: jogarDe, entryIndex: 0 } : null}
-          onExit={() => setMode(jogarDe ? 'cena' : 'grafo')}
+          onExit={sairDoJogo}
         />
       )}
     </div>

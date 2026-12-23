@@ -43,6 +43,7 @@ interface DialogueEditorProps {
   onAddScene: () => Scene
   /** Cria a próxima cena, define nextSceneId e navega para editá-la. */
   onCreateNextScene: () => void
+  onVerTeclas: () => void
 }
 
 /**
@@ -69,7 +70,8 @@ export function DialogueEditor({
   onDialogueChange,
   onNextSceneChange,
   onAddScene,
-  onCreateNextScene
+  onCreateNextScene,
+  onVerTeclas
 }: DialogueEditorProps): JSX.Element {
   const lastEntry = dialogue[dialogue.length - 1]
   const endsInChoice = lastEntry?.type === 'choice'
@@ -486,7 +488,10 @@ export function DialogueEditor({
           </>
         )}
         <span className="falas-dica">
-          <kbd>Enter</kbd> próxima fala · <kbd>Alt</kbd> <kbd>↑</kbd> <kbd>↓</kbd> muda de lugar
+          <kbd>Enter</kbd> próxima fala ·{' '}
+          <button type="button" aria-keyshortcuts="F1" onClick={onVerTeclas}>
+            Ver todas as teclas
+          </button>
         </span>
       </div>
 

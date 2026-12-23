@@ -2,6 +2,7 @@ import { useEffect, useState, type JSX } from 'react'
 import type { CharacterDefinition, ImageAsset, Scene, Story, SoundAsset } from '../types'
 import { caixaDaHistoria } from '../caixaDialogo'
 import { falasComExpressao } from '../expressoes'
+import { andarNaLista } from '../foco'
 import { cenasQueUsam, escolhidos, type TipoEscolhido } from '../escolhidos'
 import { findCharacter } from '../characters'
 import { BackgroundPanel } from './BackgroundPanel'
@@ -45,6 +46,7 @@ interface SceneEditorProps {
   onImportarSom: (som: SoundAsset) => void
   /** Testa a história a partir desta cena. */
   onJogarDaqui: () => void
+  onVerTeclas: () => void
 }
 
 /**
@@ -76,7 +78,8 @@ export function SceneEditor({
   onApagarExpressao,
   sons,
   onImportarSom,
-  onJogarDaqui
+  onJogarDaqui,
+  onVerTeclas
 }: SceneEditorProps): JSX.Element {
   // Qual entrada da sequência aparece na caixa de diálogo do preview.
   const [selectedEntryId, setSelectedEntryId] = useState<string | null>(entradaInicial)
@@ -126,7 +129,7 @@ export function SceneEditor({
             <button
               type="button"
               className="scene-ir"
-              title="Testa a história a partir desta cena"
+              title="Testa a história a partir desta cena (Shift+F5)"
               onClick={onJogarDaqui}
             >
               Jogar daqui
@@ -137,7 +140,16 @@ export function SceneEditor({
               <button type="button" className="scene-ir" popoverTarget="lista-cenas">
                 Trocar de cena
               </button>
-              <div id="lista-cenas" popover="auto" className="lista-cenas">
+              <div
+                id="lista-cenas"
+                popover="auto"
+                className="lista-cenas"
+                onToggle={(e) => {
+                  if (e.newState !== 'open') return
+                  e.currentTarget.querySelector<HTMLElement>('[aria-current]')?.focus()
+                }}
+                onKeyDown={(e) => andarNaLista(e, e.currentTarget)}
+              >
                 {story.scenes.map((s) => (
                   <button
                     key={s.id}
@@ -182,6 +194,7 @@ export function SceneEditor({
           onNextSceneChange={(nextSceneId) => onPatchScene({ nextSceneId })}
           onAddScene={onAddScene}
           onCreateNextScene={createNextScene}
+          onVerTeclas={onVerTeclas}
         />
 
         <details className="scene-mais">

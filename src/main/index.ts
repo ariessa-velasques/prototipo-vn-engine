@@ -1,4 +1,4 @@
-import { app, shell, dialog, ipcMain, BrowserWindow } from 'electron'
+import { app, shell, dialog, ipcMain, BrowserWindow, Menu } from 'electron'
 import { readFile, writeFile, mkdtemp, mkdir, readdir, rename, rm, stat } from 'fs/promises'
 import { existsSync } from 'fs'
 import { randomUUID } from 'crypto'
@@ -365,6 +365,41 @@ function registerExportIpc(): void {
   })
 }
 
+/**
+ * Menu da janela (aparece com Alt). Existe pelos atalhos: aumentar a tela é
+ * o que mais ajuda quem enxerga pouco, e vale também no jogo (ADR-0051).
+ */
+function criarMenu(): void {
+  Menu.setApplicationMenu(
+    Menu.buildFromTemplate([
+      ...(process.platform === 'darwin' ? [{ role: 'appMenu' as const }] : []),
+      {
+        label: 'Editar',
+        submenu: [
+          { role: 'cut', label: 'Recortar' },
+          { role: 'copy', label: 'Copiar' },
+          { role: 'paste', label: 'Colar' },
+          { role: 'selectAll', label: 'Selecionar tudo' }
+        ]
+      },
+      {
+        label: 'Exibir',
+        submenu: [
+          { role: 'zoomIn', label: 'Aumentar', accelerator: 'CmdOrCtrl+Plus' },
+          // O mesmo, sem precisar do Shift e no teclado numérico.
+          { role: 'zoomIn', accelerator: 'CmdOrCtrl+=', visible: false },
+          { role: 'zoomIn', accelerator: 'CmdOrCtrl+numadd', visible: false },
+          { role: 'zoomOut', label: 'Diminuir', accelerator: 'CmdOrCtrl+-' },
+          { role: 'zoomOut', accelerator: 'CmdOrCtrl+numsub', visible: false },
+          { role: 'resetZoom', label: 'Tamanho normal', accelerator: 'CmdOrCtrl+0' },
+          { type: 'separator' },
+          { role: 'togglefullscreen', label: 'Tela cheia', accelerator: 'F11' }
+        ]
+      }
+    ])
+  )
+}
+
 function createWindow(): void {
   const mainWindow = new BrowserWindow({
     width: 1280,
@@ -404,13 +439,14 @@ app.whenReady().then(() => {
   electronApp.setAppUserModelId('br.unipampa.vn-editor-prototipo')
 
   app.on('browser-window-created', (_, window) => {
-    optimizer.watchWindowShortcuts(window)
+    optimizer.watchWindowShortcuts(window, { zoom: true })
   })
 
   // O jogo exportado não salva nem abre projetos — o IPC de persistência
   // existe só na ferramenta de autoria.
   // O jogo exportado só precisa dos saves; biblioteca e exportação são
   // da ferramenta de autoria.
+  criarMenu()
   registerSavesIpc()
   if (!isPlayerBuild) {
     registerBibliotecaIpc()

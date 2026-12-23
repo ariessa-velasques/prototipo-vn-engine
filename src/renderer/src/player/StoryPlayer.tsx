@@ -4,6 +4,7 @@ import type { CharacterDefinition, ImageAsset, SoundAsset, Story } from '../type
 import { findCharacter, resolveStageCharacters } from '../characters'
 import { caixaDaHistoria } from '../caixaDialogo'
 import { SceneStage } from '../components/SceneStage'
+import { andarNaLista } from '../foco'
 import { useDialogo } from '../useDialogo'
 import { SOM_AVANCAR, SOM_ESCOLHER } from '../soundCatalog'
 import { musicaAoChegar, musicaDaCena } from '../trilha'
@@ -39,6 +40,8 @@ interface StoryPlayerProps {
   onExit?: () => void
   /** Rótulo do botão de saída na tela de fim (padrão: voltar ao editor). */
   exitLabel?: string
+  /** Esc sai (teste no editor). Senão, abre as opções: sair perderia a partida. */
+  escSai?: boolean
 }
 
 /**
@@ -66,7 +69,8 @@ export function StoryPlayer({
   characters,
   sons,
   onExit,
-  exitLabel = 'Voltar ao editor'
+  exitLabel = 'Voltar ao editor',
+  escSai = false
 }: StoryPlayerProps): JSX.Element {
   // Um save aponta para ids de cena. Se a história mudou e a cena sumiu,
   // a partida recomeça do início em vez de quebrar (ADR-0025).
@@ -233,8 +237,36 @@ export function StoryPlayer({
   useEffect(() => {
     function aoTeclar(e: KeyboardEvent): void {
       if (e.key === 'Tab') focoPorTeclado.current = true
-      if (e.key !== ' ' && e.key !== 'Enter') return
       if (escolhendoSlot || opcoesAbertas) return
+      // ADR-0051: nenhuma letra sozinha, que atrapalha quem usa a voz.
+      const ctrl = e.ctrlKey || e.metaKey
+      if (ctrl && e.key.toLowerCase() === 's') {
+        e.preventDefault()
+        if (!finished && !e.repeat) abrirTelaDeSave()
+        return
+      }
+      if (ctrl || e.altKey) return
+      if (e.key === 'F1' || e.key === 'Escape') {
+        e.preventDefault()
+        if (e.key === 'Escape' && escSai) onExit?.()
+        else setOpcoesAbertas(true)
+        return
+      }
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault()
+        if (!e.repeat) voltar()
+        return
+      }
+      if (andarNaLista(e, document.querySelector('.player-choices, .player-end-actions'))) {
+        focoPorTeclado.current = true
+        return
+      }
+      if (e.key === 'ArrowRight') {
+        e.preventDefault()
+        if (!e.repeat && !finished) handleStageClick()
+        return
+      }
+      if (e.key !== ' ' && e.key !== 'Enter') return
       const foco = document.activeElement
       if (
         focoPorTeclado.current &&
@@ -295,7 +327,7 @@ export function StoryPlayer({
       : ''
 
   return (
-    <div
+    <main
       className="player-root"
       style={{ '--escala-fonte': ESCALAS_FONTE[preferencias.nivelFonte] } as CSSProperties}
       onClick={handleStageClick}
@@ -455,7 +487,8 @@ export function StoryPlayer({
           <button
             type="button"
             className="player-exit"
-            title="Volta à fala anterior"
+            title="Volta à fala anterior (←)"
+            aria-keyshortcuts="ArrowLeft"
             disabled={historico.length === 0}
             onClick={(e) => {
               e.stopPropagation()
@@ -467,7 +500,8 @@ export function StoryPlayer({
           <button
             type="button"
             className="player-exit"
-            title="Guarda este ponto da história para continuar depois"
+            title="Guarda este ponto da história para continuar depois (Ctrl+S)"
+            aria-keyshortcuts="Control+S"
             onClick={(e) => {
               e.stopPropagation()
               abrirTelaDeSave()
@@ -478,7 +512,8 @@ export function StoryPlayer({
           <button
             type="button"
             className="player-exit"
-            title="Tamanho do texto, música e efeitos"
+            title="Tamanho do texto, música, efeitos e teclas (F1)"
+            aria-keyshortcuts="F1"
             onClick={(e) => {
               e.stopPropagation()
               setOpcoesAbertas(true)
@@ -500,6 +535,6 @@ export function StoryPlayer({
           )}
         </div>
       )}
-    </div>
+    </main>
   )
 }

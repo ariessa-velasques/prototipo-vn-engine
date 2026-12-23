@@ -565,7 +565,7 @@
   border-radius: 6px;
   background: var(--bg-panel);
   color: var(--text-2);
-  font-size: 11.5px;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -1472,6 +1472,17 @@
   font-size: 12px;
 }
 
+.falas-dica button {
+  min-height: 28px;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.teclas kbd,
 .falas-dica kbd {
   padding: 1px 5px;
   border: 1px solid var(--border-strong);
@@ -1970,6 +1981,7 @@
 }
 
 .opcao input[type='range'] {
+  height: 28px;
   width: 100%;
   min-width: 0;
 }
@@ -1981,8 +1993,18 @@
 
 .opcao input[type='checkbox'] {
   justify-self: start;
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
+}
+
+.opcoes-teclas {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.opcoes-teclas summary {
+  min-height: 32px;
+  cursor: pointer;
 }
 
 .opcao-fonte {
@@ -3308,6 +3330,218 @@
   width: 18px;
   height: 18px;
   accent-color: var(--accent);
+}
+
+/* ---- Teclado, tela ampliada e alto contraste (ADR-0051) ---- */
+
+.desfazer {
+  margin-left: 0;
+}
+
+.desfazer[aria-disabled='true'] {
+  color: var(--text-disabled);
+  cursor: default;
+}
+
+summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.game-menu-title:focus {
+  outline: none;
+}
+
+.modal.modal--teclas {
+  width: min(760px, 94vw);
+}
+
+.teclas {
+  columns: 2;
+  column-gap: 34px;
+}
+
+.teclas section {
+  break-inside: avoid;
+  padding-bottom: 16px;
+}
+
+.teclas h3 {
+  padding-bottom: 4px;
+  font-size: 14px;
+}
+
+.teclas dl > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 32px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.teclas dt {
+  order: 1;
+  display: flex;
+  flex-shrink: 0;
+  gap: 4px;
+}
+
+/* A janela tem no mínimo 1024 px: menos que isso é tela ampliada. */
+@media (max-width: 900px) {
+  .editor-header {
+    flex-wrap: wrap;
+    gap: 2px 8px;
+    padding: 4px 12px 0;
+  }
+
+  .editor-header h1 {
+    flex: 1 1 90px;
+  }
+
+  .header-acoes {
+    margin-left: 0;
+  }
+
+  .mode-tabs {
+    order: 1;
+    width: 100%;
+    min-height: 38px;
+    margin-left: 0;
+    overflow-x: auto;
+  }
+
+  .editor-body {
+    display: block;
+    overflow-y: auto;
+  }
+
+  .editor-stage,
+  .editor-sidebar {
+    overflow: visible;
+  }
+
+  .editor-stage {
+    padding-inline: 14px;
+  }
+
+  .editor-sidebar {
+    border-left: none;
+    border-top: 1px solid var(--border);
+  }
+
+  .dialogue-entry {
+    flex-wrap: wrap;
+  }
+
+  .dialogue-entry .entry-text {
+    flex-basis: 60%;
+  }
+
+  .menu-editor {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+
+  .menu-editor-form,
+  .menu-editor-preview {
+    position: static;
+    width: 100%;
+  }
+
+  .branch-editor {
+    overflow-y: auto;
+  }
+
+  .branch-canvas {
+    flex: 1 0 260px;
+  }
+
+  .biblioteca {
+    padding: 22px 20px;
+  }
+
+  /* Embaixo, cobriria a caixa de diálogo. */
+  .player-barra {
+    top: 10px;
+    bottom: auto;
+  }
+
+  .teclas {
+    columns: 1;
+  }
+
+  /* A prévia encolhe e as opções rolam junto com a janela. */
+  .modal.modal--vestir {
+    height: auto;
+    overflow-y: auto;
+  }
+
+  .vestir-corpo {
+    flex: none;
+    grid-template-columns: 170px minmax(0, 1fr);
+  }
+
+  .vestir-espelho {
+    position: sticky;
+    top: 0;
+    align-self: start;
+  }
+
+  .vestir-espelho img {
+    height: 220px;
+    flex: none;
+  }
+
+  .vestir-opcoes {
+    overflow: visible;
+  }
+}
+
+/* Alto contraste do Windows: o sistema troca as cores e tira sombras e
+   fundos. O que era marcado só por eles ganha contorno. */
+@media (forced-colors: active) {
+  .vestir-cor,
+  .caixa-cor-amostra,
+  .caixa-mini,
+  .scene-stage {
+    forced-color-adjust: none;
+  }
+
+  [aria-pressed='true'],
+  .is-selected,
+  .story-node--selected,
+  .lista-cenas [aria-current],
+  .vestir-pecas label:has(:checked),
+  .caixa-formato:has(:checked),
+  .vestir-cores :checked + .vestir-cor,
+  .caixa-cor:has(:checked) .caixa-cor-amostra {
+    outline: 3px solid Highlight;
+    outline-offset: 1px;
+  }
+
+  .mode-tab.is-active::after,
+  .dialogue-entry.is-selected::before {
+    background: Highlight;
+  }
+
+  :focus-visible,
+  label:has(:focus-visible),
+  :focus-visible + .vestir-cor,
+  .caixa-cor:has(:focus-visible) .caixa-cor-amostra {
+    outline: 3px dashed CanvasText !important;
+    outline-offset: 3px;
+  }
+
+  .vestir-outra .vestir-cor {
+    forced-color-adjust: auto;
+  }
+
+  .desfazer[aria-disabled='true'] {
+    color: GrayText;
+  }
 }
 
 /* ============================================================

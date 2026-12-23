@@ -38,8 +38,8 @@ pelas abas do topo:
    clicar no personagem; até três em cena, fixos durante toda a cena); preview em
    tempo real no estilo visual novel clássico e, abaixo do palco, a
    sequência de diálogo: Enter cria a próxima fala, Alt+↑/↓ ou arrastar pelo
-   número muda a ordem, colar um roteiro cria uma fala por linha, e remover
-   pode ser desfeito (ADR-0048); adicionar/editar/remover falas (quem fala,
+   número muda a ordem, colar um roteiro cria uma fala por linha (ADR-0048),
+   e Ctrl+Z desfaz qualquer mudança do projeto (ADR-0051); adicionar/editar/remover falas (quem fala,
    com que expressão, e o texto), converter
    a última fala numa escolha (pergunta + opções, cada uma apontando para
    uma cena existente ou criada na hora), definir a próxima cena ou criar
@@ -123,6 +123,7 @@ de rastreabilidade requisito → código do
 | **Galeria ampliada** | Mais 12 personagens (seis expressões cada) e 12 cenários embutidos, desenhados em código. | Nenhuma nova: é conteúdo de exemplo para o R1, que já é atendido pela seleção e pela importação de imagens. | ADR-0033 |
 | **Revisão da história** | Aba "Revisar" que aponta pontas soltas (opção sem destino, cena inalcançável, fala em branco) e abre a cena de cada uma. Regras fixas, sem IA. | Nenhuma nova; apoia o R4 e respeita o R2, pois só aponta. | ADR-0034 |
 | **Teclado e leitor de tela** | Falas anunciadas no jogo, descrição de cena, grafo operável pelo teclado, janelas que fecham com Esc. | Nenhuma nova; acessibilidade do que já existia. | ADR-0035 |
+| **Atalhos, tela ampliada e alto contraste** | Desfazer geral, atalhos em todas as abas e no jogo (F1 mostra a lista), foco que não se perde, tela ampliada até 200% e alto contraste do Windows. | Nenhuma nova; acessibilidade do que já existia. | ADR-0051 |
 | **Interface de papelaria** | Editor e jogo com página pontilhada, fitas adesivas e marcadores de página, desenhados em CSS, em tons neutros. | Nenhuma nova; aparência do que já existia. | ADR-0036, ADR-0037 |
 | **Música e efeitos sonoros** | Seis músicas e nove efeitos embutidos, ou arquivos do escritor; volume nas opções do jogo. | Nenhuma; o mapeamento não trata de som. Respeita R3: tudo local. | ADR-0046 |
 | **Criar personagem** | Cabelo, rosto, roupa, cores e detalhes à escolha; a arte definitiva entra no lugar depois. | Nenhuma nova: conteúdo provisório para o R1. | ADR-0050 |
@@ -234,6 +235,8 @@ prototipo/
             ├── ajuste.ts          # encaixe do sprite importado no quadro (ADR-0039)
             ├── expressoes.ts      # troca de expressão nas falas ao apagar (ADR-0042)
             ├── organizarGrafo.ts  # desenho automático do grafo (ADR-0045)
+            ├── historico.ts       # desfazer e refazer do projeto (ADR-0051)
+            ├── foco.ts            # foco do teclado (ADR-0051)
             ├── vestir.ts          # personagem montado por peças (ADR-0050)
             ├── palco.ts           # quem está no palco em cada fala (ADR-0049)
             ├── falas.ts           # dividir, mover e colar falas (ADR-0048)

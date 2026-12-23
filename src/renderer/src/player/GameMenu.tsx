@@ -1,5 +1,6 @@
-import { useState, type JSX } from 'react'
+import { useState, type JSX, type KeyboardEvent } from 'react'
 import type { SaveJogo } from '../../../preload'
+import { andarNaLista } from '../foco'
 import { Opcoes } from './Opcoes'
 import { SaveSlots } from './SaveSlots'
 
@@ -47,11 +48,17 @@ export function GameMenu({
   const estilo = background ? { backgroundImage: `url(${background})` } : undefined
   const ultimoSave = saves[0]
 
+  /** ADR-0051: setas entre os botões; Esc volta ao menu. */
+  function aoTeclar(e: KeyboardEvent<HTMLDivElement>): void {
+    if (e.key === 'Escape' && tela !== 'menu') setTela('menu')
+    else if (!(e.target instanceof HTMLInputElement)) andarNaLista(e, e.currentTarget)
+  }
+
   if (tela === 'sobre') {
     return (
-      <div className={classe} style={estilo}>
+      <div key={tela} className={classe} style={estilo} onKeyDown={aoTeclar}>
         <div className="game-menu-conteudo">
-          <h1 className="game-menu-title game-menu-title--small">Sobre</h1>
+          <h1 className="game-menu-title game-menu-title--small" tabIndex={-1} data-foco-inicial>Sobre</h1>
           <p className="game-about-text">
             {about.trim() !== '' ? about : 'O escritor ainda não preencheu esta tela.'}
           </p>
@@ -71,9 +78,9 @@ export function GameMenu({
 
   if (tela === 'opcoes') {
     return (
-      <div className={classe} style={estilo}>
+      <div key={tela} className={classe} style={estilo} onKeyDown={aoTeclar}>
         <div className="game-menu-conteudo">
-          <h1 className="game-menu-title game-menu-title--small">Opções</h1>
+          <h1 className="game-menu-title game-menu-title--small" tabIndex={-1} data-foco-inicial>Opções</h1>
           <div className="game-menu-opcoes">
             <Opcoes />
           </div>
@@ -93,9 +100,9 @@ export function GameMenu({
 
   if (tela === 'saves') {
     return (
-      <div className={classe} style={estilo}>
+      <div key={tela} className={classe} style={estilo} onKeyDown={aoTeclar}>
         <div className="game-menu-conteudo">
-          <h1 className="game-menu-title game-menu-title--small">Suas partidas</h1>
+          <h1 className="game-menu-title game-menu-title--small" tabIndex={-1} data-foco-inicial>Suas partidas</h1>
           <SaveSlots
             saves={saves}
             modo="carregar"
@@ -109,7 +116,7 @@ export function GameMenu({
   }
 
   return (
-    <div className={classe} style={estilo}>
+    <div key={tela} className={classe} style={estilo} onKeyDown={aoTeclar}>
       <div className="game-menu-conteudo">
         <h1 className="game-menu-title">{title}</h1>
         <div className="game-menu-actions">

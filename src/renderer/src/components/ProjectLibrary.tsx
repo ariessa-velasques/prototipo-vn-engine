@@ -83,7 +83,7 @@ export function ProjectLibrary({
   const maisRecente = projetos[0]
 
   return (
-    <div className="biblioteca">
+    <main className="biblioteca">
       <header className="biblioteca-topo">
         <div>
           <h1>Seus projetos</h1>
@@ -213,6 +213,7 @@ export function ProjectLibrary({
                       <button
                         type="button"
                         className="toolbar-button"
+                        data-foco-inicial
                         onClick={() => setConfirmarExclusao(null)}
                       >
                         Cancelar
@@ -239,6 +240,6 @@ export function ProjectLibrary({
         Os projetos ficam guardados neste computador e são salvos sozinhos enquanto você
         escreve.
       </p>
-    </div>
+    </main>
   )
 }

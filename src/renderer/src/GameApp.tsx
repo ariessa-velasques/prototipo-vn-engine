@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useState, type JSX } from 'react'
+import { useCallback, useEffect, useRef, useState, type JSX } from 'react'
 import type { SaveJogo } from '../../preload'
 import type { ProjectFile } from './types'
 import { BUILTIN_BACKGROUNDS, BUILTIN_CHARACTERS } from './assetCatalog'
 import { buildCharacterDefinitions } from './characters'
 import { BUILTIN_SOUNDS, SOM_ESCOLHER } from './soundCatalog'
 import { tocarEfeito, tocarMusica } from './player/som'
+import { andarNaLista } from './foco'
 import { StoryPlayer, type PontoDaHistoria } from './player/StoryPlayer'
 import { GameMenu } from './player/GameMenu'
 import projectData from '@story'
@@ -43,6 +44,17 @@ export function GameApp(): JSX.Element {
     document.title = story.title || 'Visual Novel'
   }, [])
 
+  // No menu, as setas valem desde a primeira tecla.
+  const raiz = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (jogando) return
+    function aoTeclar(e: KeyboardEvent): void {
+      if (document.activeElement === document.body) andarNaLista(e, raiz.current)
+    }
+    window.addEventListener('keydown', aoTeclar)
+    return () => window.removeEventListener('keydown', aoTeclar)
+  }, [jogando])
+
   /** ADR-0025: as partidas salvas ficam no disco, por projeto. */
   const recarregarSaves = useCallback(async () => {
     const r = await window.api?.saves.listar(project.id)
@@ -66,7 +78,7 @@ export function GameApp(): JSX.Element {
   }
 
   return (
-    <div className="game-app">
+    <div className="game-app" ref={raiz} role={jogando ? undefined : 'main'}>
       {jogando ? (
         <StoryPlayer
           story={story}

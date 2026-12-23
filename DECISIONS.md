@@ -1600,3 +1600,46 @@ sorteadas saem completas; sombras e luzes acompanham a cor) e, no
 aplicativo, criar, mudar o visual e trocar pela arte definitiva.
 
 ---
+
+## ADR-0051 — Atalhos, foco, tela ampliada e alto contraste (2026-12-23)
+
+**Decisão:** exame de todas as telas, com correção do que apareceu, e um
+conjunto de atalhos para usar a ferramenta e o jogo sem mouse.
+
+**O que o exame achou e foi corrigido:**
+
+- Ctrl e "+" não aumentava a tela: estava bloqueado. Agora funciona no
+  editor e no jogo, assim como F11 (tela cheia).
+- Com a tela a 200%, "Jogar" saía da vista e as falas ficavam cortadas.
+  Agora as partes se empilham e rolam.
+- Ao excluir algo ou trocar de tela, o foco do teclado voltava ao começo da
+  página. Agora vai para o vizinho mais próximo (`foco.ts`).
+- No alto contraste do Windows, as cores e o que estava selecionado sumiam.
+- Só o grafo tinha desfazer completo. Agora Ctrl+Z e Ctrl+Y valem para o
+  projeto inteiro, em qualquer aba, e levam até a cena que mudou.
+
+**Atalhos do editor:** Ctrl+1 a 4 (abas), F5 (jogar), Shift+F5 (jogar desta
+cena), Ctrl+S, Ctrl+Page Up/Down (cenas), F6 (próxima parte da tela), F1
+(lista de teclas).
+
+**Atalhos do jogo:** → avança, ← volta, ↑ e ↓ andam pelas opções, Ctrl+S
+salva, F1 abre as opções. Esc sai do teste no editor; no jogo exportado abre
+as opções, para ninguém perder a partida sem querer.
+
+**Por que nenhuma letra ou número sozinho:** quem controla o computador pela
+voz dispararia esses atalhos ao falar (WCAG 2.1.4).
+
+**Tela leve:** a lista de teclas abre por F1 ou pelo texto que já existia
+embaixo das falas. O botão de desfazer saiu do grafo e fica no topo, só
+quando há o que desfazer.
+
+**Substitui:** o desfazer próprio do grafo (ADR-0031).
+
+**Verificado:** 4 testes automáticos do desfazer; no aplicativo, um roteiro
+para os atalhos e outro que procura, em cada tela, contraste baixo, alvo
+pequeno, controle sem nome e falta de área principal. Restou só o crédito da
+biblioteca do grafo, que é um link pequeno.
+
+**Limites:** não testado com NVDA nem com pessoas.
+
+---

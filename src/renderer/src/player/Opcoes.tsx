@@ -79,6 +79,13 @@ export function Opcoes({ onMudar }: OpcoesProps): JSX.Element {
           onChange={(e) => mudar({ textoAosPoucos: e.target.checked })}
         />
       </label>
+      <details className="opcoes-teclas">
+        <summary>Teclas</summary>
+        <p>
+          Espaço, Enter ou → avança. ← volta uma fala. ↑ e ↓ andam pelas opções, e Enter escolhe.
+          Ctrl+S salva. F1 abre esta tela. Ctrl e + aumenta tudo. F11 usa a tela cheia.
+        </p>
+      </details>
     </div>
   )
 }
