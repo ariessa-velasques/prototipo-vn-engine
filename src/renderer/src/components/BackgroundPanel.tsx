@@ -1,4 +1,4 @@
-import { useState, type JSX } from 'react'
+import { useRef, useState, type JSX } from 'react'
 import type { ImageAsset } from '../types'
 import { AssetGallery } from './AssetGallery'
 
@@ -33,21 +33,39 @@ export function BackgroundPanel({
   onImport
 }: BackgroundPanelProps): JSX.Element {
   const [aberta, setAberta] = useState(false)
+  const mais = useRef<HTMLButtonElement>(null)
+
+  /** O botão grande some com o primeiro item; o foco vai para o "+". */
+  function fecharGaleria(): void {
+    setAberta(false)
+    requestAnimationFrame(() => {
+      if (document.activeElement === document.body) mais.current?.focus()
+    })
+  }
   const lista = escolhidos
     .map((id) => backgrounds.find((b) => b.id === id))
     .filter((b): b is ImageAsset => b !== undefined)
 
   return (
     <section className="panel">
-      <h2 className="panel-title">Fundo da cena</h2>
-      <p className="panel-hint">
-        {lista.length === 0
-          ? 'Adicione os lugares da sua história.'
-          : 'Clique num fundo para usá-lo nesta cena.'}
-      </p>
+      <div className="panel-topo">
+        <h2 className="panel-title">Fundo</h2>
+        {lista.length > 0 && (
+          <button
+            ref={mais}
+            type="button"
+            className="panel-mais"
+            aria-label="Adicionar fundo"
+            title="Adicionar fundo"
+            onClick={() => setAberta(true)}
+          >
+            +
+          </button>
+        )}
+      </div>
 
       {lista.length > 0 && (
-        <ul className="escolhidos">
+        <ul className="escolhidos escolhidos--fundos">
           {lista.map((fundo) => {
             const emUso = selectedId === fundo.id
             return (
@@ -78,13 +96,11 @@ export function BackgroundPanel({
         </ul>
       )}
 
-      <button
-        type="button"
-        className={`adicionar ${lista.length === 0 ? 'is-vazio' : ''}`}
-        onClick={() => setAberta(true)}
-      >
-        + Adicionar fundo
-      </button>
+      {lista.length === 0 && (
+        <button type="button" className="adicionar" onClick={() => setAberta(true)}>
+          + Adicionar fundo
+        </button>
+      )}
 
       {aberta && (
         <AssetGallery
@@ -103,7 +119,7 @@ export function BackgroundPanel({
             return imagens.map((i) => i.id)
           }}
           onAdicionar={onAdicionar}
-          onFechar={() => setAberta(false)}
+          onFechar={fecharGaleria}
         />
       )}
     </section>

@@ -64,6 +64,15 @@ export function CharacterPanel({
   onApagarExpressao
 }: CharacterPanelProps): JSX.Element {
   const [aberta, setAberta] = useState(false)
+  const mais = useRef<HTMLButtonElement>(null)
+
+  /** O botão grande some com o primeiro item; o foco vai para o "+". */
+  function fecharGaleria(): void {
+    setAberta(false)
+    requestAnimationFrame(() => {
+      if (document.activeElement === document.body) mais.current?.focus()
+    })
+  }
   // Imagens escolhidas no computador, à espera de posição. Só entram no
   // projeto quando o escritor conclui (ADR-0040).
   const [aPosicionar, setAPosicionar] = useState<{
@@ -73,6 +82,8 @@ export function CharacterPanel({
   } | null>(null)
   const [verExpressoesDe, setVerExpressoesDe] = useState<string | null>(null)
   const pessoaVista = definitions.find((d) => d.id === verExpressoesDe)
+  // Um personagem aberto por vez: os outros são só uma linha (ADR-0044).
+  const [abertoId, setAbertoId] = useState<string | null>(null)
   const [erro, setErro] = useState('')
   const arquivo = useRef<HTMLInputElement>(null)
   const pedida = useRef<CharacterDefinition | null>(null)
@@ -144,69 +155,87 @@ export function CharacterPanel({
 
   return (
     <section className="panel">
-      <h2 className="panel-title">Personagens</h2>
-      <p className="panel-hint">
-        {lista.length === 0
-          ? 'Adicione quem participa da sua história.'
-          : 'Escolha o lugar de cada um nesta cena. Clique de novo para tirar do palco.'}
-      </p>
+      <div className="panel-topo">
+        <h2 className="panel-title">Personagens</h2>
+        {lista.length > 0 && (
+          <button
+            ref={mais}
+            type="button"
+            className="panel-mais"
+            aria-label="Adicionar personagem"
+            title="Adicionar personagem"
+            onClick={() => setAberta(true)}
+          >
+            +
+          </button>
+        )}
+      </div>
 
       {lista.length > 0 && (
-        <ul className="escolhidos">
+        <ul className="pessoas">
           {lista.map((pessoa) => {
-            const emCena = LUGARES.some((l) => characters[l.value] === pessoa.id)
+            const lugarAtual = LUGARES.find((l) => characters[l.value] === pessoa.id)
+            const aberto = abertoId === pessoa.id
             return (
-              <li
-                key={pessoa.id}
-                className={`escolhido escolhido-pessoa ${emCena ? 'is-selected' : ''}`}
-              >
-                <img src={pessoa.expressions[0]?.url} alt="" draggable={false} />
-                <span className="escolhido-nome" title={pessoa.name}>
-                  {pessoa.name}
-                </span>
-                <div className="expressoes">
-                  <button
-                    type="button"
-                    className="expressoes-ver"
-                    aria-label={`Ver expressões de ${pessoa.name}`}
-                    onClick={() => setVerExpressoesDe(pessoa.id)}
-                  >
-                    {pessoa.expressions.length === 1
-                      ? '1 expressão'
-                      : `${pessoa.expressions.length} expressões`}
-                  </button>
-                  <button
-                    type="button"
-                    className="lugar"
-                    aria-label={`Adicionar expressão de ${pessoa.name}`}
-                    onClick={() => pedirImagem(pessoa)}
-                  >
-                    + Expressão
-                  </button>
-                </div>
-                <div className="lugares" role="group" aria-label={`Lugar de ${pessoa.name}`}>
-                  {LUGARES.map((lugar) => (
-                    <button
-                      key={lugar.value}
-                      type="button"
-                      className="lugar"
-                      aria-pressed={characters[lugar.value] === pessoa.id}
-                      onClick={() => alternarLugar(pessoa.id, lugar.value)}
-                    >
-                      {lugar.label}
-                    </button>
-                  ))}
-                </div>
-                {cenasQueUsam(pessoa.id) === 0 && (
-                  <button
-                    type="button"
-                    className="escolhido-remover"
-                    title="Tirar do projeto"
-                    aria-label={`Tirar ${pessoa.name} do projeto`}
-                    onClick={() => onRemover(pessoa.id)}
-                  >
-                    ✕
-                  </button>
+              <li key={pessoa.id} className={`pessoa ${aberto ? 'is-aberta' : ''}`}>
+                <button
+                  type="button"
+                  className="pessoa-linha"
+                  aria-expanded={aberto}
+                  onClick={() => setAbertoId(aberto ? null : pessoa.id)}
+                >
+                  <img src={pessoa.expressions[0]?.url} alt="" draggable={false} />
+                  <span className="escolhido-nome" title={pessoa.name}>
+                    {pessoa.name}
+                  </span>
+                  {lugarAtual && <span className="pessoa-lugar">{lugarAtual.label}</span>}
+                </button>
+                {aberto && (
+                  <div className="pessoa-detalhe">
+                    <div className="lugares" role="group" aria-label={`Lugar de ${pessoa.name}`}>
+                      {LUGARES.map((lugar) => (
+                        <button
+                          key={lugar.value}
+                          type="button"
+                          className="lugar"
+                          aria-pressed={characters[lugar.value] === pessoa.id}
+                          onClick={() => alternarLugar(pessoa.id, lugar.value)}
+                        >
+                          {lugar.label}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="pessoa-acoes">
+                      <button
+                        type="button"
+                        className="expressoes-ver"
+                        aria-label={`Ver expressões de ${pessoa.name}`}
+                        onClick={() => setVerExpressoesDe(pessoa.id)}
+                      >
+                        {pessoa.expressions.length === 1
+                          ? '1 expressão'
+                          : `${pessoa.expressions.length} expressões`}
+                      </button>
+                      <button
+                        type="button"
+                        className="expressoes-ver"
+                        aria-label={`Adicionar expressão de ${pessoa.name}`}
+                        onClick={() => pedirImagem(pessoa)}
+                      >
+                        + Expressão
+                      </button>
+                      {cenasQueUsam(pessoa.id) === 0 && (
+                        <button
+                          type="button"
+                          className="expressoes-ver pessoa-tirar"
+                          aria-label={`Tirar ${pessoa.name} do projeto`}
+                          onClick={() => onRemover(pessoa.id)}
+                        >
+                          Tirar
+                        </button>
+                      )}
+                    </div>
+                  </div>
                 )}
               </li>
             )
@@ -221,13 +250,11 @@ export function CharacterPanel({
         </p>
       )}
 
-      <button
-        type="button"
-        className={`adicionar ${lista.length === 0 ? 'is-vazio' : ''}`}
-        onClick={() => setAberta(true)}
-      >
-        + Adicionar personagem
-      </button>
+      {lista.length === 0 && (
+        <button type="button" className="adicionar" onClick={() => setAberta(true)}>
+          + Adicionar personagem
+        </button>
+      )}
 
       {aberta && (
         <AssetGallery
@@ -258,7 +285,7 @@ export function CharacterPanel({
             })
           }
           onAdicionar={onAdicionar}
-          onFechar={() => setAberta(false)}
+          onFechar={fecharGaleria}
         />
       )}
 

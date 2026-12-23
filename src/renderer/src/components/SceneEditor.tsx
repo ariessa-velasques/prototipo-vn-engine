@@ -101,46 +101,40 @@ export function SceneEditor({
 
   return (
     <div className="editor-body">
-      <aside className="editor-sidebar">
-        <BackgroundPanel
-          backgrounds={backgrounds}
-          escolhidos={escolhidos(story, 'fundos')}
-          selectedId={scene.backgroundId}
-          onSelect={(id) => onPatchScene({ backgroundId: id })}
-          onAdicionar={(ids) => {
-            onAdicionar('fundos', ids)
-            // Quem adiciona um fundo a uma cena sem fundo quer vê-lo nela.
-            if (scene.backgroundId === null) onPatchScene({ backgroundId: ids[0] })
-          }}
-          onRemover={(id) => onRemover('fundos', id)}
-          cenasQueUsam={(id) => cenasQueUsam(story, 'fundos', id)}
-          onImport={onImportBackgrounds}
-        />
-      </aside>
-
       <main className="editor-stage">
         <div className="scene-title-bar">
-          <label htmlFor="scene-title">Cena</label>
           <input
             id="scene-title"
             type="text"
+            aria-label="Nome da cena"
             value={scene.title}
             maxLength={60}
             onChange={(e) => onPatchScene({ title: e.target.value })}
           />
-        </div>
-
-        <div className="scene-title-bar">
-          <span className="scene-title-rotulo">Descrição</span>
-          <CampoTexto
-            className="scene-descricao"
-            value={scene.description ?? ''}
-            placeholder="O que se vê na cena, para quem joga com leitor de tela (opcional)"
-            ariaLabel="Descrição da cena para leitor de tela"
-            limite={LIMITE_DESCRICAO}
-            linhasMax={2}
-            onChange={(description) => onPatchScene({ description })}
-          />
+          {story.scenes.length > 1 && (
+            <>
+              <button type="button" className="scene-ir" popoverTarget="lista-cenas">
+                Trocar de cena
+              </button>
+              <div id="lista-cenas" popover="auto" className="lista-cenas">
+                {story.scenes.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    aria-current={s.id === scene.id ? 'true' : undefined}
+                    popoverTarget="lista-cenas"
+                    popoverTargetAction="hide"
+                    onClick={() => {
+                      setSelectedEntryId(null)
+                      onNavigateToScene(s.id)
+                    }}
+                  >
+                    {s.title || 'Cena sem nome'}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
         </div>
 
         <ScenePreview
@@ -163,9 +157,39 @@ export function SceneEditor({
           onAddScene={onAddScene}
           onCreateNextScene={createNextScene}
         />
+
+        <details className="scene-mais">
+          <summary>
+            Descrição para leitor de tela
+            <span>{scene.description?.trim() ? 'preenchida' : 'opcional'}</span>
+          </summary>
+          <CampoTexto
+            className="scene-descricao"
+            value={scene.description ?? ''}
+            placeholder="O que se vê nesta cena?"
+            ariaLabel="Descrição da cena para leitor de tela"
+            limite={LIMITE_DESCRICAO}
+            linhasMax={4}
+            onChange={(description) => onPatchScene({ description })}
+          />
+        </details>
       </main>
 
       <aside className="editor-sidebar">
+        <BackgroundPanel
+          backgrounds={backgrounds}
+          escolhidos={escolhidos(story, 'fundos')}
+          selectedId={scene.backgroundId}
+          onSelect={(id) => onPatchScene({ backgroundId: id })}
+          onAdicionar={(ids) => {
+            onAdicionar('fundos', ids)
+            // Quem adiciona um fundo a uma cena sem fundo quer vê-lo nela.
+            if (scene.backgroundId === null) onPatchScene({ backgroundId: ids[0] })
+          }}
+          onRemover={(id) => onRemover('fundos', id)}
+          cenasQueUsam={(id) => cenasQueUsam(story, 'fundos', id)}
+          onImport={onImportBackgrounds}
+        />
         <CharacterPanel
           definitions={definitions}
           escolhidos={escolhidos(story, 'personagens')}

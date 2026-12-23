@@ -33,12 +33,6 @@ export function MenuEditor({ story, onStoryChange }: MenuEditorProps): JSX.Eleme
   return (
     <div className="menu-editor">
       <section className="menu-editor-form">
-        <h2 className="panel-title">Menu do jogo</h2>
-        <p className="panel-hint">
-          O menu tem botões fixos — Jogar, Sobre e Sair. Você escreve o título do jogo,
-          o conteúdo da tela &quot;Sobre&quot; e escolhe a imagem de fundo.
-        </p>
-
         <div className="menu-editor-field">
           <label htmlFor="game-title">Título do jogo</label>
           <input
@@ -55,7 +49,7 @@ export function MenuEditor({ story, onStoryChange }: MenuEditorProps): JSX.Eleme
           <textarea
             id="game-about"
             value={story.about}
-            rows={8}
+            rows={6}
             maxLength={2000}
             placeholder={'Escreva aqui as informações do seu jogo:\nautoria, créditos, agradecimentos…'}
             onChange={(e) => onStoryChange({ about: e.target.value })}
@@ -94,10 +88,6 @@ export function MenuEditor({ story, onStoryChange }: MenuEditorProps): JSX.Eleme
               + Enviar imagem de fundo
             </button>
           )}
-          <span className="panel-hint">
-            Sem imagem, o menu usa o fundo padrão. O título e os botões ficam sobre uma
-            faixa clara, para continuarem legíveis em qualquer imagem.
-          </span>
           <input
             ref={inputImagem}
             type="file"
@@ -109,7 +99,7 @@ export function MenuEditor({ story, onStoryChange }: MenuEditorProps): JSX.Eleme
       </section>
 
       <section className="menu-editor-preview">
-        <h2 className="panel-title">Preview do menu</h2>
+        <h2 className="panel-title">Como fica no jogo</h2>
         <div className="menu-editor-preview-frame">
           <GameMenu
             title={story.title}

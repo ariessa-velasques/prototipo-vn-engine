@@ -187,12 +187,7 @@ export function DialogueEditor({
 
   return (
     <section className="dialogue-editor">
-      <div className="dialogue-editor-head">
-        <h2>Sequência de diálogo</h2>
-        <span className="dialogue-editor-hint">
-          O fundo e os personagens valem para a cena inteira; as falas correm sobre eles.
-        </span>
-      </div>
+      <h2 className="panel-title">Falas</h2>
 
       {dialogue.length === 0 && (
         <p className="dialogue-empty-hint">Nenhuma fala ainda — adicione a primeira.</p>
@@ -293,20 +288,15 @@ export function DialogueEditor({
               title="A última fala vira a pergunta de uma escolha"
               onClick={convertLastLineToChoice}
             >
-              Terminar a cena com uma escolha
+              Terminar com uma escolha
             </button>
           </>
-        )}
-        {endsInChoice && (
-          <span className="dialogue-editor-hint">
-            A cena termina na escolha acima — cada opção leva a outra cena.
-          </span>
         )}
       </div>
 
       {!endsInChoice && (
         <div className="next-scene-row">
-          <label htmlFor="next-scene">Ao terminar as falas, seguir para</label>
+          <label htmlFor="next-scene">Depois, ir para</label>
           <select
             id="next-scene"
             value={nextSceneId ?? ''}

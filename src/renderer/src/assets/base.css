@@ -112,7 +112,7 @@ option {
 body {
   min-height: 100vh;
   color: var(--text-1);
-  background: var(--pontos) var(--bg-app);
+  background: var(--bg-app);
   line-height: 1.5;
   font-family: var(--fonte-ui);
   text-rendering: optimizeLegibility;

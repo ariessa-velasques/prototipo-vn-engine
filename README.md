@@ -31,11 +31,11 @@ ao final da sequência, e cenas podem se encadear automaticamente
 (`nextSceneId`). A ferramenta de autoria tem quatro modos, navegáveis
 pelas abas do topo:
 
-1. **Editor de cena (R1):** fundos e personagens entram no
+1. **Cena (R1):** fundos e personagens entram no
    projeto pelo botão "+ Adicionar", que abre a galeria com 15 fundos
    embutidos (ADR-0038); elenco pelos três lugares
-   do palco (esquerda/centro/direita, escolhidos no
-   cartão de cada personagem; até três em cena, fixos durante toda a cena); preview em
+   do palco (esquerda/centro/direita, escolhidos ao
+   clicar no personagem; até três em cena, fixos durante toda a cena); preview em
    tempo real no estilo visual novel clássico e, abaixo do palco, a
    sequência de diálogo: adicionar/editar/remover falas (quem fala,
    com que expressão, e o texto), converter
@@ -56,16 +56,17 @@ pelas abas do topo:
    = opção de escolha; aresta tracejada = continuação automática
    (`nextSceneId`). "+ Nova cena" cria um nó; arrastar do conector de um
    nó até outro conecta cenas; duplo clique abre a cena no editor.
+   "Vertical" e "Horizontal" organizam o grafo inteiro (ADR-0045).
    Excluir uma cena pede confirmação e avisa quantas ligações ficarão
    sem destino (ADR-0029). "↶ Desfazer" (ou Ctrl+Z) desfaz as ações do grafo
    (ADR-0031).
-3. **Caixa de diálogo:** seis formatos e cores à escolha, com prévia; a
+3. **Aparência, caixa de diálogo:** seis formatos e cores à escolha, com prévia; a
    cor das letras se ajusta para ficar sempre legível (ADR-0043).
-4. **Menu do jogo:** edita o título do jogo e o texto da tela "Sobre"
+4. **Aparência, menu do jogo:** edita o título do jogo e o texto da tela "Sobre"
    (autoria, créditos), com preview ao vivo do menu (estrutura fixa:
    Jogar, Sobre, Sair — **adicional de demonstração, adicionado depois
    e fora do escopo formal R1–R4**, ADR-0011/0013).
-4. **Jogar:** percorre a história em tela cheia — cada clique avança uma
+5. **Jogar:** percorre a história em tela cheia — cada clique avança uma
    fala, e uma seta piscante no canto da caixa de diálogo indica que há
    mais adiante; Espaço e Enter também avançam, e "← Voltar" retorna à
    fala anterior, inclusive para antes de uma escolha (ADR-0030); A− e
@@ -77,7 +78,7 @@ A ferramenta abre numa **biblioteca de projetos**: a lista do que você já
 criou, pelo nome, para continuar de onde parou (**adicional, fora de
 R1–R4**, ADR-0023). Dentro de um projeto o trabalho é **salvo sozinho**
 enquanto você escreve — o cabeçalho mostra o estado do salvamento e
-**← Projetos** volta para a lista. **⤓ Gerar executável** (ao lado de
+**←** volta para a lista. **Gerar executável** (ao lado de
 "Jogar") produz o jogo como aplicativo independente para Windows, Linux
 ou macOS (R3, ADR-0017).
 
@@ -109,7 +110,7 @@ de rastreabilidade requisito → código do
 
 | Funcionalidade | O que faz | Relação com R1–R4 | ADR |
 | --- | --- | --- | --- |
-| **Menu inicial do jogo + editor de menu** | O jogo exportado abre num menu (Jogar / Sobre / Sair); a aba "Menu do jogo" edita título e texto "Sobre". | Nenhuma; adicional de demonstração da experiência de jogo. | ADR-0011, ADR-0013 |
+| **Menu inicial do jogo + editor de menu** | O jogo exportado abre num menu (Jogar / Sobre / Sair); "Aparência" → "Menu do jogo" edita título e texto "Sobre". | Nenhuma; adicional de demonstração da experiência de jogo. | ADR-0011, ADR-0013 |
 | **Persistência de projetos (`.vnproj`)** | Arquivo único e autocontido (história + imagens importadas), gravado de forma atômica. | Nenhuma; o mapeamento não trata de salvar/abrir projetos. Respeita R3 por ser 100% local. | ADR-0014 |
 | **Biblioteca de projetos + salvamento automático** | Primeira tela: lista os projetos pelo nome, com continuar, criar, duplicar, excluir e importar. O projeto aberto é salvo sozinho. | Nenhuma; é o que permite ao escritor voltar ao próprio trabalho. Respeita R3 por ser 100% local. | ADR-0023, ADR-0026 |
 | **Imagem de fundo do menu** | O escritor envia a arte de fundo do menu do jogo. | Nenhuma; extensão do menu, que já é adicional. | ADR-0024 |
@@ -163,7 +164,7 @@ python ferramentas/arte/gerar.py
 
 Pela própria ferramenta (ADR-0017), sem linha de comando:
 
-1. Clique em **⤓ Gerar executável**, ao lado da aba "Jogar".
+1. Clique em **Gerar executável**, ao lado da aba "Jogar".
 2. Escolha o **sistema operacional** — Windows (`.exe`), Linux
    (`AppImage`) ou macOS (`.dmg`).
 3. Clique em **"Escolher pasta e gerar"** e indique onde salvar. O
@@ -224,6 +225,7 @@ prototipo/
             ├── escolhidos.ts      # personagens e fundos do projeto (ADR-0038)
             ├── ajuste.ts          # encaixe do sprite importado no quadro (ADR-0039)
             ├── expressoes.ts      # troca de expressão nas falas ao apagar (ADR-0042)
+            ├── organizarGrafo.ts  # desenho automático do grafo (ADR-0045)
             ├── caixaDialogo.ts    # formatos, cores e contraste da caixa (ADR-0043)
             ├── nomeSprite.ts      # nomes de personagem e expressão (ADR-0041, ADR-0042)
             ├── medirImagem.ts     # acha o desenho dentro da imagem importada

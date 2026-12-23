@@ -27,8 +27,8 @@ O protótipo segue a arquitetura padrão de três processos do Electron:
 O mesmo código-fonte gera **dois artefatos** (ver ADR-0010):
 
 - **Ferramenta de autoria** (`npm run build`): o editor completo, com
-  quatro modos navegáveis por abas — Editor de cena (R1), Ramificações
-  (R4), Menu do jogo e Jogar (preview executável da história) — e as
+  modos navegáveis por abas — Cena (R1), Ramificações (R4), Aparência e
+  Revisar, mais Jogar (preview executável da história) — e as
   ações de arquivo Abrir/Salvar/Exportar no cabeçalho.
 - **Jogo exportado** (`npm run build:game` + electron-builder): abre
   direto na experiência de jogo (menu inicial → player), com a história
@@ -92,7 +92,7 @@ App (App.tsx) — escolhe a raiz pelo modo de build (ADR-0010)
 │
 ├── EditorApp (ferramenta de autoria; dona do estado: Story + assets + modo)
 │   ├── ProjectLibrary ─ primeira tela sem projeto aberto (ADR-0023)
-│   ├── SceneEditor  ─ modo "Editor de cena" (R1)
+│   ├── SceneEditor  ─ modo "Cena" (R1)
 │   │   ├── BackgroundPanel ── AssetGallery (fundos do projeto; a galeria abre
 │   │   │     numa janela, com importação — ADR-0038)
 │   │   ├── CharacterPanel ─── AssetGallery, SpriteAdjuster, ExpressionsDialog (personagens do projeto, cada um com
@@ -102,8 +102,8 @@ App (App.tsx) — escolhe a raiz pelo modo de build (ADR-0010)
 │   │   └── DialogueEditor (sequência de falas + escolha + próxima cena — ADR-0012)
 │   │         └── CampoTexto (quebra linha, limite visível — ADR-0022)
 │   ├── BranchEditor ─ modo "Ramificações" (R4; React Flow)
-│   ├── DialogueBoxEditor ─ modo "Caixa de diálogo" (formato e cores; ADR-0043)
-│   ├── MenuEditor   ─ modo "Menu do jogo" (título + texto "Sobre"; preview do GameMenu)
+│   ├── DialogueBoxEditor ─ "Aparência", caixa de diálogo (formato e cores; ADR-0043)
+│   ├── MenuEditor   ─ "Aparência", menu do jogo (título + texto "Sobre"; preview do GameMenu)
 │   ├── StoryPlayer  ─ modo "Jogar" (percorre a história)
 │   ├── ReviewPanel  ─ aba "Revisar" (pontas soltas, ADR-0034)
 │   └── ExportDialog ─ gerar executável: sistema operacional, destino, progresso (R3)
@@ -143,7 +143,7 @@ Princípios:
 
 | Requisito | Onde está implementado |
 | --- | --- |
-| **R1 — Edição visual direta** | Modo "Editor de cena": `src/renderer/src/components/SceneEditor.tsx` (layout), com seleção de fundo em `BackgroundPanel.tsx` (o que entra no projeto vem de `AssetGallery.tsx`, que também importa imagens do próprio escritor — ADR-0004, ADR-0038; lista em `escolhidos.ts`), elenco por lugar do palco em `CharacterPanel.tsx` (ADR-0015) com os sprites agrupados por personagem em `characters.ts` (convenção `identidade_expressao`, ADR-0016), posicionamento ao importar em `SpriteAdjuster.tsx` sobre `ajuste.ts` (ADR-0039, ADR-0040), expressão nova nomeada pela ferramenta em `nomeSprite.ts` (ADR-0041), e janela de expressões em `ExpressionsDialog.tsx` (ADR-0042), a sequência de falas em `DialogueEditor.tsx` (falante e expressão escolhidos em seletores; texto por formulário) e o resultado em tempo real em `ScenePreview.tsx`/`SceneStage.tsx` (a fala selecionada define o texto e a expressão exibidos). Não existe nenhum campo de código ou script na interface. |
+| **R1 — Edição visual direta** | Modo "Cena": `src/renderer/src/components/SceneEditor.tsx` (layout), com seleção de fundo em `BackgroundPanel.tsx` (o que entra no projeto vem de `AssetGallery.tsx`, que também importa imagens do próprio escritor — ADR-0004, ADR-0038; lista em `escolhidos.ts`), elenco por lugar do palco em `CharacterPanel.tsx` (ADR-0015) com os sprites agrupados por personagem em `characters.ts` (convenção `identidade_expressao`, ADR-0016), posicionamento ao importar em `SpriteAdjuster.tsx` sobre `ajuste.ts` (ADR-0039, ADR-0040), expressão nova nomeada pela ferramenta em `nomeSprite.ts` (ADR-0041), e janela de expressões em `ExpressionsDialog.tsx` (ADR-0042), a sequência de falas em `DialogueEditor.tsx` (falante e expressão escolhidos em seletores; texto por formulário) e o resultado em tempo real em `ScenePreview.tsx`/`SceneStage.tsx` (a fala selecionada define o texto e a expressão exibidos). Não existe nenhum campo de código ou script na interface. |
 | **R2 — Controle autoral** | Propriedade transversal, verificável por ausência: os únicos pontos de entrada de texto narrativo são `DialogueEditor.tsx` (falas, pergunta e opções de escolha; falante e expressão são seleção, não geração), o título da cena (`SceneEditor.tsx`) e o título/texto "Sobre" do jogo (`MenuEditor.tsx`) — todos digitação manual. Não há dependência nem chamada de IA no projeto (ver tabela de dependências); a CSP (`src/renderer/index.html`) bloqueia qualquer origem externa. |
 | **R3 — Execução desktop** | `src/main/index.ts` cria a janela nativa (mesmo processo principal para editor e jogo). Exportação como executável **pela própria interface**: `components/ExportDialog.tsx` (escolha do sistema operacional e da pasta, progresso ao vivo) sobre o IPC `jogo:exportar` em `src/main/index.ts`, que roda o build dedicado do jogo (`App.tsx` + `GameApp.tsx` + história pelo alias `@story` em `electron.vite.config.ts`) e o electron-builder — ADR-0017. Verificado: o artefato roda noutra máquina sem a engine, carregando de `file://` dentro do próprio `app.asar`, e não contém as telas de edição (ADR-0010). O modo "Jogar" do editor e o jogo exportado usam o mesmo `player/StoryPlayer.tsx`. Importação de imagens 100% local como data URLs (`AssetGallery.tsx`). *Persistência de projetos não deriva de R3 — ver seção seguinte.* |
 | **R4 — Edição visual de ramificações** | Modelo de dados em `types.ts` (`DialogueChoice` com `ChoiceOption[]`, `Scene.nextSceneId`, `Scene.graphPosition` — ADR-0012). Criação/edição da escolha e das opções (com destino escolhido ou criado na hora) em `DialogueEditor.tsx`. Modo "Ramificações": `BranchEditor.tsx` (grafo React Flow — cada `Scene` é um nó; aresta rotulada por opção de escolha, aresta tracejada para `nextSceneId`; conectar por arrasto, duplo clique abre a cena). No jogo, a escolha vira botões em `player/StoryPlayer.tsx`. |
@@ -160,6 +160,7 @@ não inflar a evidência de atendimento aos requisitos (ADR-0018).
 | Funcionalidade | Onde está | Relação com R1–R4 | ADR |
 | --- | --- | --- | --- |
 | Menu inicial do jogo e editor de menu | `player/GameMenu.tsx`, `components/MenuEditor.tsx`, campos `title`/`about` em `types.ts` | Nenhuma; adicional de demonstração. | ADR-0011, ADR-0013 |
+| Organização automática do grafo | `organizarGrafo.ts`, `OptionEdge.tsx`, `BranchEditor.tsx`, `Story.graphDirection` | R4; só muda posições. | ADR-0045 |
 | Aparência da caixa de diálogo | `DialogueBoxEditor.tsx`, `DialogueBox.tsx`, `caixaDialogo.ts`, `Story.dialogueBox` | R1 (edição visual); extensão do palco. | ADR-0043 |
 | Imagem de fundo do menu | `MenuEditor.tsx` (envio), `GameMenu.tsx` (superfície de leitura), `Story.menuBackground` | Nenhuma; extensão do menu, que já é adicional. | ADR-0024 |
 | Persistência de projetos (`.vnproj`) | Tipo `ProjectFile` em `types.ts`, gravação atômica no processo principal | Nenhuma; o mapeamento não trata de salvar/abrir. Respeita R3 por ser 100% local. | ADR-0014 |

@@ -149,6 +149,9 @@ export interface Scene {
   graphPosition: { x: number; y: number }
 }
 
+/** Sentido em que a história corre no grafo. */
+export type DirecaoGrafo = 'vertical' | 'horizontal'
+
 export type FormatoCaixa = 'papel' | 'simples' | 'balao' | 'faixa' | 'moldura' | 'recortada'
 
 /** Aparência da caixa de diálogo do jogo. Cores em `#rrggbb`. */
@@ -177,6 +180,8 @@ export interface Story {
   dialogueBox?: CaixaDialogo
   startSceneId: string
   scenes: Scene[]
+  /** Sentido do grafo; ausente = deduzido das posições (ADR-0045). */
+  graphDirection?: DirecaoGrafo
   /**
    * Personagens e fundos que o escritor adicionou ao projeto, por id
    * (ADR-0038). Ausentes nos projetos anteriores: ver `escolhidos.ts`.
@@ -251,6 +256,25 @@ export function createScene(graphPosition: { x: number; y: number }): Scene {
 /** Cria uma fala vazia (narração), a preencher pelo escritor. */
 export function createLine(): DialogueLine {
   return { id: newId('fala'), type: 'line', speakerId: '', expression: '', text: '' }
+}
+
+/** Copia uma cena, com ids próprios para as falas e opções. */
+export function duplicateScene(scene: Scene, graphPosition: { x: number; y: number }): Scene {
+  return {
+    ...scene,
+    id: newId('cena'),
+    title: `${scene.title} (cópia)`.slice(0, 60),
+    dialogue: scene.dialogue.map((e) =>
+      e.type === 'line'
+        ? { ...e, id: newId('fala') }
+        : {
+            ...e,
+            id: newId('escolha'),
+            options: e.options.map((o) => ({ ...o, id: newId('opcao') }))
+          }
+    ),
+    graphPosition
+  }
 }
 
 /** Cria uma opção de escolha com destino em aberto. */

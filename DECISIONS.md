@@ -1372,3 +1372,70 @@ próprio, sem seguir as cores da caixa.
 **Verificado:** 3 testes automáticos, um deles com 1.000 cores de caixa.
 No app: os seis formatos com cores claras e escuras, texto no maior
 tamanho, teclado, salvar, modo Jogar e build do jogo.
+
+---
+
+## ADR-0044 — Interface mais leve: mostrar só o que serve agora (2026-12-23)
+
+**Decisão:** a tela passa a mostrar o necessário para o que está em uso; o
+resto fica a um clique. Nenhuma função foi retirada.
+
+- **Cabeçalho:** quatro abas (Cena, Ramificações, Aparência, Revisar), no
+  lugar de sete. "Jogar" é o botão de destaque. Caixa de diálogo e menu do
+  jogo ficam juntos em "Aparência".
+- **Cena:** um painel lateral, no lugar de dois. Os fundos viram uma grade
+  pequena. Cada personagem é uma linha com o lugar dele no palco; clicar
+  abre os lugares e as expressões, um personagem por vez.
+- **Falas:** os campos perdem a moldura, que aparece ao passar o mouse e no
+  foco. "Remover" só aparece na fala em uso. A descrição para leitor de tela
+  fica recolhida, com aviso de "opcional" ou "preenchida".
+- **Ramificações:** a barra mostra só as ações da cena ou da conexão
+  selecionada. Antes eram oito botões, quase todos apagados.
+- **Visual:** saem os contornos duplos, as folhas sobrepostas e o fundo
+  pontilhado da área de edição. O estilo de papelaria (ADR-0036) continua
+  no jogo.
+- **Novo:** "Trocar de cena" vai de uma cena a outra sem passar pelo grafo.
+
+**Contexto:** cada função nova tinha acrescentado um botão sempre visível.
+Um personagem ocupava cinco botões, mesmo fora da cena.
+
+**Acessibilidade:** o que está recolhido usa controles nativos
+(`aria-expanded`, `<details>`, `popover`), alcançáveis pelo teclado. O que
+aparece ao passar o mouse aparece também com o foco.
+
+**Limite:** é uma decisão de projeto, ainda não medida com escritores.
+
+**Verificado:** os roteiros automáticos de biblioteca, painéis, importação,
+expressões e grafo, refeitos sobre a tela nova.
+
+---
+
+## ADR-0045 — Organizar as ramificações na vertical ou na horizontal (2026-12-23)
+
+**Decisão:** dois botões, "Vertical" e "Horizontal", arrumam o grafo
+inteiro de uma vez. As linhas saem do lado para onde a história corre, e o
+sentido fica guardado no projeto (`Story.graphDirection`). "Desfazer" volta
+às posições de antes; depois de organizar, dá para continuar arrastando.
+
+**Contexto:** as linhas sempre saíam por baixo e entravam por cima, mesmo
+com a história montada da esquerda para a direita, o que criava laços. E
+arrumar dezenas de cenas à mão é trabalho que não é de escrita.
+
+**Como:** desenho em camadas (`organizarGrafo.ts`), sem dependência nova:
+cada cena fica depois de todas as que levam a ela, a ordem busca menos
+cruzamentos, e quem escolhe fica no meio das opções. Laços da história e
+cenas soltas são aceitos.
+
+**Também:** rótulos de opção com até duas linhas, perto do destino; cena
+nova nasce num lugar livre depois da cena de origem; "Duplicar" copia uma
+cena.
+
+**Projeto anterior:** sem sentido guardado, vale o das posições atuais.
+Nada muda de lugar até o escritor pedir.
+
+**Movimento:** as cenas deslizam até o lugar novo; quem pediu menos
+movimento ao sistema vê a mudança direta.
+
+**Verificado:** 5 testes automáticos (sentido, laço, cena solta, história de
+exemplo sem sobreposição e 400 cenas em menos de um segundo) e no
+aplicativo.

@@ -1,27 +1,45 @@
-import { useEffect, useMemo, useState, type JSX } from 'react'
+import { useEffect, useMemo, useRef, useState, type JSX } from 'react'
 import {
   ReactFlow,
   Background,
   Controls,
   MarkerType,
+  Position,
   type Connection,
   type AriaLabelConfig,
   type Edge,
   type EdgeChange,
   type Node,
-  type NodeChange
+  type NodeChange,
+  type ReactFlowInstance
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
-import type { DialogueEntry, Scene, Story } from '../types'
-import { createOption, lineToChoice, createLine } from '../types'
+import type { DialogueEntry, DirecaoGrafo, Scene, Story } from '../types'
+import { createOption, duplicateScene, lineToChoice, createLine } from '../types'
+import { ALTURA_NO, LARGURA_NO, direcaoAtual, organizarGrafo, posicaoLivre } from '../organizarGrafo'
+import { OptionEdge } from './OptionEdge'
 
 const NEXT_EDGE_PREFIX = 'next--'
+const TIPOS_DE_ARESTA = { opcao: OptionEdge }
+
+const DIRECOES: { valor: DirecaoGrafo; seta: string; nome: string; dica: string }[] = [
+  { valor: 'vertical', seta: '↓', nome: 'Vertical', dica: 'Organiza as cenas de cima para baixo' },
+  {
+    valor: 'horizontal',
+    seta: '→',
+    nome: 'Horizontal',
+    dica: 'Organiza as cenas da esquerda para a direita'
+  }
+]
+
+/** Quanto dura o deslizar das cenas ao organizar. */
+const DURACAO_MS = 420
 
 interface BranchEditorProps {
   story: Story
   onStoryChange: (story: Story) => void
   /** Cria uma cena nova na história e a devolve (botão "+ Nova cena"). */
-  onAddScene: () => Scene
+  onAddScene: (origem?: Scene) => Scene
   /** Chamado quando o escritor pede para editar uma cena (duplo clique no nó). */
   onEditScene: (sceneId: string) => void
 }
@@ -78,6 +96,56 @@ export function BranchEditor({
   // referência — não há cópia. A pilha vive enquanto a aba está aberta.
   const [anteriores, setAnteriores] = useState<Story[]>([])
 
+  const cenaSelecionada = story.scenes.find((s) => s.id === selectedSceneId)
+  const terminaEmEscolha = cenaSelecionada?.dialogue.at(-1)?.type === 'choice'
+  const direcao = direcaoAtual(story.scenes, story.graphDirection)
+  const grafo = useRef<ReactFlowInstance | null>(null)
+  // Enquanto as cenas deslizam para o lugar novo, valem estas posições.
+  const [deslizando, setDeslizando] = useState<Map<string, { x: number; y: number }> | null>(null)
+  const quadro = useRef(0)
+  useEffect(() => () => cancelAnimationFrame(quadro.current), [])
+
+  /** ADR-0045: arruma as cenas num sentido; "Desfazer" volta atrás. */
+  function organizar(nova: DirecaoGrafo): void {
+    registrar()
+    const destino = organizarGrafo(story.scenes, story.startSceneId, nova)
+    onStoryChange({
+      ...story,
+      graphDirection: nova,
+      scenes: story.scenes.map((s) => ({ ...s, graphPosition: destino.get(s.id)! }))
+    })
+    const calmo = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const pontos = [...destino.values()]
+    const xs = pontos.map((p) => p.x)
+    const ys = pontos.map((p) => p.y)
+    const area = {
+      x: Math.min(...xs),
+      y: Math.min(...ys),
+      width: Math.max(...xs) - Math.min(...xs) + LARGURA_NO,
+      height: Math.max(...ys) - Math.min(...ys) + ALTURA_NO
+    }
+    grafo.current?.fitBounds(area, { padding: 0.08, duration: calmo ? 0 : DURACAO_MS })
+    cancelAnimationFrame(quadro.current)
+    if (calmo) return
+    const origem = new Map(story.scenes.map((s) => [s.id, s.graphPosition]))
+    const comeco = performance.now()
+    const passo = (): void => {
+      const t = Math.min(1, (performance.now() - comeco) / DURACAO_MS)
+      if (t === 1) return setDeslizando(null)
+      const suave = 1 - (1 - t) ** 3
+      setDeslizando(
+        new Map(
+          [...destino].map(([id, fim]) => {
+            const ini = origem.get(id)!
+            return [id, { x: ini.x + (fim.x - ini.x) * suave, y: ini.y + (fim.y - ini.y) * suave }]
+          })
+        )
+      )
+      quadro.current = requestAnimationFrame(passo)
+    }
+    passo()
+  }
+
   /** Guarda a versão atual antes de uma ação que muda o grafo. */
   function registrar(): void {
     setAnteriores((pilha) => [...pilha.slice(-(LIMITE_DESFAZER - 1)), story])
@@ -111,7 +179,9 @@ export function BranchEditor({
     () =>
       story.scenes.map((scene) => ({
         id: scene.id,
-        position: scene.graphPosition,
+        position: deslizando?.get(scene.id) ?? scene.graphPosition,
+        sourcePosition: direcao === 'vertical' ? Position.Bottom : Position.Right,
+        targetPosition: direcao === 'vertical' ? Position.Top : Position.Left,
         selected: scene.id === selectedSceneId,
         ariaLabel: `Cena ${scene.title}${scene.id === story.startSceneId ? ', início da história' : ''}`,
         data: {
@@ -124,7 +194,7 @@ export function BranchEditor({
           scene.id === selectedSceneId ? 'story-node--selected' : ''
         ].join(' ')
       })),
-    [story, selectedSceneId]
+    [story, selectedSceneId, deslizando, direcao]
   )
 
   // R4: arestas derivadas do diálogo — opções de escolha (rotuladas) e
@@ -141,6 +211,7 @@ export function BranchEditor({
             id: option.id,
             source: scene.id,
             target: option.targetSceneId,
+            type: 'opcao',
             label: option.text,
             selected: option.id === selectedEdgeId,
             ariaLabel: `Opção "${option.text}": de ${scene.title} para ${titulo.get(option.targetSceneId) ?? 'cena removida'}`,
@@ -248,9 +319,20 @@ export function BranchEditor({
 
   function addScene(): void {
     registrar()
-    const scene = onAddScene()
+    const scene = onAddScene(cenaSelecionada)
     setSelectedSceneId(scene.id)
     setSelectedEdgeId(null)
+  }
+
+  function duplicarCena(): void {
+    if (!cenaSelecionada) return
+    registrar()
+    const copia = duplicateScene(
+      cenaSelecionada,
+      posicaoLivre(story.scenes, cenaSelecionada, direcao, true)
+    )
+    onStoryChange({ ...story, scenes: [...story.scenes, copia] })
+    setSelectedSceneId(copia.id)
   }
 
   // Transforma o fecho da cena selecionada em escolha (atalho do grafo).
@@ -329,7 +411,6 @@ export function BranchEditor({
   const canRemoveScene =
     selectedSceneId !== null && selectedSceneId !== story.startSceneId
   const confirmandoExclusao = canRemoveScene && confirmarExclusao === selectedSceneId
-  const cenaSelecionada = story.scenes.find((s) => s.id === selectedSceneId)
   // Quantas continuações e opções de escolha apontam para a cena selecionada.
   const ligacoesParaCena = story.scenes.reduce(
     (total, s) =>
@@ -361,95 +442,114 @@ export function BranchEditor({
         >
           ↶ Desfazer
         </button>
-        <button
-          type="button"
-          className="toolbar-button"
-          disabled={selectedSceneId === null}
-          onClick={() => selectedSceneId && onEditScene(selectedSceneId)}
-        >
-          Editar cena selecionada
-        </button>
-        <button
-          type="button"
-          className="toolbar-button"
-          disabled={selectedSceneId === null}
-          onClick={endSelectedSceneWithChoice}
-        >
-          Terminar cena com escolha
-        </button>
-        <div className="branch-conectar">
-          <select
-            value={destinoId}
-            aria-label="Cena para onde ligar a cena selecionada"
-            disabled={selectedSceneId === null}
-            onChange={(e) => setDestinoId(e.target.value)}
-          >
-            <option value="">Ligar a cena a…</option>
-            {story.scenes.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.title}
-              </option>
-            ))}
-          </select>
-          <button
-            type="button"
-            className="toolbar-button"
-            disabled={selectedSceneId === null || destinoId === ''}
-            onClick={conectarPelaLista}
-          >
-            Ligar
-          </button>
+        <div className="segmentos" role="group" aria-label="Organizar as cenas">
+          {DIRECOES.map((d) => (
+            <button
+              key={d.valor}
+              type="button"
+              aria-pressed={direcao === d.valor}
+              title={d.dica}
+              onClick={() => organizar(d.valor)}
+            >
+              <span aria-hidden="true">{d.seta}</span> {d.nome}
+            </button>
+          ))}
         </div>
-        {confirmandoExclusao ? (
-          <>
-            <span className="branch-confirmar" role="alert">
-              Excluir &quot;{cenaSelecionada?.title}&quot;?
-              {ligacoesParaCena > 0 &&
-                ` ${ligacoesParaCena} ${ligacoesParaCena === 1 ? 'ligação chega' : 'ligações chegam'} nela e ${ligacoesParaCena === 1 ? 'ficará' : 'ficarão'} sem destino.`}
-            </span>
+
+        {/* Só o que serve para o que está selecionado (ADR-0044). */}
+        <div className="branch-contexto">
+          {confirmandoExclusao ? (
+            <>
+              <span className="branch-confirmar" role="alert">
+                Excluir &quot;{cenaSelecionada?.title}&quot;?
+                {ligacoesParaCena > 0 &&
+                  ` ${ligacoesParaCena} ${ligacoesParaCena === 1 ? 'ligação chega' : 'ligações chegam'} nela e ${ligacoesParaCena === 1 ? 'ficará' : 'ficarão'} sem destino.`}
+              </span>
+              <button
+                type="button"
+                className="toolbar-button toolbar-button--danger"
+                onClick={removeSelectedScene}
+              >
+                Excluir mesmo
+              </button>
+              <button
+                type="button"
+                className="toolbar-button"
+                onClick={() => setConfirmarExclusao(null)}
+              >
+                Cancelar
+              </button>
+            </>
+          ) : cenaSelecionada ? (
+            <>
+              <button
+                type="button"
+                className="toolbar-button toolbar-button--primary"
+                onClick={() => onEditScene(cenaSelecionada.id)}
+              >
+                Abrir cena
+              </button>
+              {!terminaEmEscolha && (
+                <button type="button" className="toolbar-button" onClick={endSelectedSceneWithChoice}>
+                  Terminar com escolha
+                </button>
+              )}
+              <div className="branch-conectar">
+                <select
+                  value={destinoId}
+                  aria-label="Cena para onde ligar a cena selecionada"
+                  onChange={(e) => setDestinoId(e.target.value)}
+                >
+                  <option value="">Ligar a…</option>
+                  {story.scenes.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.title}
+                    </option>
+                  ))}
+                </select>
+                {destinoId !== '' && (
+                  <button type="button" className="toolbar-button" onClick={conectarPelaLista}>
+                    Ligar
+                  </button>
+                )}
+              </div>
+              <button type="button" className="toolbar-button" onClick={duplicarCena}>
+                Duplicar
+              </button>
+              {canRemoveScene && (
+                <button
+                  type="button"
+                  className="toolbar-button toolbar-button--danger"
+                  onClick={() => setConfirmarExclusao(selectedSceneId)}
+                >
+                  Excluir cena
+                </button>
+              )}
+            </>
+          ) : selectedEdgeId !== null ? (
             <button
               type="button"
               className="toolbar-button toolbar-button--danger"
-              onClick={removeSelectedScene}
+              onClick={removeSelectedEdge}
             >
-              Excluir mesmo
+              Remover conexão
             </button>
-            <button
-              type="button"
-              className="toolbar-button"
-              onClick={() => setConfirmarExclusao(null)}
-            >
-              Cancelar
-            </button>
-          </>
-        ) : (
-          <button
-            type="button"
-            className="toolbar-button toolbar-button--danger"
-            disabled={!canRemoveScene}
-            onClick={() => setConfirmarExclusao(selectedSceneId)}
-          >
-            Excluir cena
-          </button>
-        )}
-        <button
-          type="button"
-          className="toolbar-button toolbar-button--danger"
-          disabled={selectedEdgeId === null}
-          onClick={removeSelectedEdge}
-        >
-          Remover conexão
-        </button>
-        <span className="branch-hint">
-          Arraste do conector de um nó até outro para conectar cenas · rotulada = opção
-          de escolha · tracejada = continuação automática · duplo clique abre a cena
-        </span>
+          ) : (
+            <span className="branch-hint">
+              Clique numa cena para ver o que dá para fazer. Arraste de uma bolinha a outra para
+              ligar.
+            </span>
+          )}
+        </div>
       </div>
 
       <div className="branch-canvas" onKeyDownCapture={handleTeclaNoGrafo}>
         <ReactFlow
           nodes={nodes}
           edges={edges}
+          edgeTypes={TIPOS_DE_ARESTA}
+          onInit={(instancia) => (grafo.current = instancia)}
+          minZoom={0.15}
           colorMode="light"
           fitView={story.scenes.length > 1}
           ariaLabelConfig={ROTULOS_GRAFO}

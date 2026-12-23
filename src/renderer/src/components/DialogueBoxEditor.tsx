@@ -109,12 +109,6 @@ export function DialogueBoxEditor({
   return (
     <div className="menu-editor">
       <section className="menu-editor-form">
-        <h2 className="panel-title">Caixa de diálogo</h2>
-        <p className="panel-hint">
-          Vale para a história inteira. A cor das letras se ajusta sozinha, para o texto ficar
-          sempre fácil de ler.
-        </p>
-
         <fieldset className="caixa-campo">
           <legend>Formato</legend>
           <div className="caixa-formatos">

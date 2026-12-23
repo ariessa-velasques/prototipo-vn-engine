@@ -9,6 +9,7 @@ import { trocarExpressao } from './expressoes'
 import { ReviewPanel } from './components/ReviewPanel'
 import { SceneEditor } from './components/SceneEditor'
 import { BranchEditor } from './components/BranchEditor'
+import { direcaoAtual, posicaoLivre } from './organizarGrafo'
 import { DialogueBoxEditor } from './components/DialogueBoxEditor'
 import { MenuEditor } from './components/MenuEditor'
 import { ExportDialog } from './components/ExportDialog'
@@ -16,7 +17,7 @@ import { ProjectLibrary } from './components/ProjectLibrary'
 import { StoryPlayer } from './player/StoryPlayer'
 
 /** Os modos da ferramenta de autoria (dentro de um projeto aberto). */
-type EditorMode = 'cena' | 'grafo' | 'caixa' | 'menu' | 'revisar' | 'jogar'
+type EditorMode = 'cena' | 'grafo' | 'aparencia' | 'revisar' | 'jogar'
 
 /** Estado do salvamento automático, mostrado no cabeçalho (ADR-0023). */
 type EstadoSalvamento = { tipo: 'ocioso' } | { tipo: 'salvando' } | { tipo: 'salvo'; em: string } | { tipo: 'erro' }
@@ -41,6 +42,7 @@ export function EditorApp(): JSX.Element {
   const [story, setStory] = useState<Story | null>(null)
   const [activeSceneId, setActiveSceneId] = useState<string>('')
   const [mode, setMode] = useState<EditorMode>('cena')
+  const [parteAparencia, setParteAparencia] = useState<'caixa' | 'menu'>('caixa')
   const [backgrounds, setBackgrounds] = useState<ImageAsset[]>(BUILTIN_BACKGROUNDS)
   const [characters, setCharacters] = useState<ImageAsset[]>(BUILTIN_CHARACTERS)
   // Fala a destacar quando a cena é aberta pela revisão (ADR-0034).
@@ -203,11 +205,12 @@ export function EditorApp(): JSX.Element {
     )
   }
 
-  function addScene(): Scene {
-    const offset = story!.scenes.length
+  /** Cria uma cena; no grafo ela fica logo depois da cena de origem. */
+  function addScene(origem?: Scene): Scene {
+    const { scenes, graphDirection } = story!
     const scene = {
-      ...createScene({ x: 120 + (offset % 4) * 220, y: 120 + offset * 70 }),
-      title: `Cena ${offset + 1}`
+      ...createScene(posicaoLivre(scenes, origem, direcaoAtual(scenes, graphDirection))),
+      title: `Cena ${scenes.length + 1}`
     }
     setStory((current) =>
       current ? { ...current, scenes: [...current.scenes, scene] } : current
@@ -216,12 +219,10 @@ export function EditorApp(): JSX.Element {
   }
 
   const tabs: { id: EditorMode; label: string }[] = [
-    { id: 'cena', label: 'Editor de cena' },
+    { id: 'cena', label: 'Cena' },
     { id: 'grafo', label: 'Ramificações' },
-    { id: 'caixa', label: 'Caixa de diálogo' },
-    { id: 'menu', label: 'Menu do jogo' },
-    { id: 'revisar', label: 'Revisar' },
-    { id: 'jogar', label: '▶ Jogar' }
+    { id: 'aparencia', label: 'Aparência' },
+    { id: 'revisar', label: 'Revisar' }
   ]
 
   const rotuloSalvamento =
@@ -240,9 +241,10 @@ export function EditorApp(): JSX.Element {
           type="button"
           className="voltar-biblioteca"
           title="Volta para a lista dos seus projetos"
+          aria-label="Voltar para os seus projetos"
           onClick={voltarParaBiblioteca}
         >
-          ← Projetos
+          ←
         </button>
         <h1>{story.title}</h1>
         <span
@@ -281,14 +283,27 @@ export function EditorApp(): JSX.Element {
         </nav>
         {/* R3: gerar o executável fica ao lado de "Jogar" — testar a
             história e distribuí-la são a mesma família de ação. */}
-        <button
-          type="button"
-          className="mode-tab mode-tab--export"
-          title="Gera um executável do jogo para rodar em outro computador"
-          onClick={() => setExporting(true)}
-        >
-          ⤓ Gerar executável
-        </button>
+        <div className="header-acoes">
+          <button
+            type="button"
+            className="header-exportar"
+            title="Gera um executável do jogo para rodar em outro computador"
+            onClick={() => setExporting(true)}
+          >
+            Gerar executável
+          </button>
+          <button
+            type="button"
+            className="toolbar-button toolbar-button--primary"
+            aria-current={mode === 'jogar' ? 'page' : undefined}
+            onClick={() => {
+              setEntradaInicial(null)
+              setMode('jogar')
+            }}
+          >
+            ▶ Jogar
+          </button>
+        </div>
       </header>
 
       {exporting && (
@@ -305,7 +320,7 @@ export function EditorApp(): JSX.Element {
           backgrounds={backgrounds}
           definitions={definitions}
           onPatchScene={(patch) => patchScene(activeScene.id, patch)}
-          onAddScene={addScene}
+          onAddScene={() => addScene(activeScene)}
           onNavigateToScene={(sceneId) => {
             setEntradaInicial(null)
             setActiveSceneId(sceneId)
@@ -351,24 +366,42 @@ export function EditorApp(): JSX.Element {
         />
       )}
 
-      {mode === 'caixa' && (
-        <DialogueBoxEditor
-          story={story}
-          backgrounds={backgrounds}
-          definitions={definitions}
-          onChange={(dialogueBox) =>
-            setStory((atual) => (atual ? { ...atual, dialogueBox } : atual))
-          }
-        />
-      )}
-
-      {mode === 'menu' && (
-        <MenuEditor
-          story={story}
-          onStoryChange={(patch) =>
-            setStory((current) => (current ? { ...current, ...patch } : current))
-          }
-        />
+      {mode === 'aparencia' && (
+        <div className="aparencia">
+          <div className="segmentos" role="group" aria-label="O que você quer mudar">
+            <button
+              type="button"
+              aria-pressed={parteAparencia === 'caixa'}
+              onClick={() => setParteAparencia('caixa')}
+            >
+              Caixa de diálogo
+            </button>
+            <button
+              type="button"
+              aria-pressed={parteAparencia === 'menu'}
+              onClick={() => setParteAparencia('menu')}
+            >
+              Menu do jogo
+            </button>
+          </div>
+          {parteAparencia === 'caixa' ? (
+            <DialogueBoxEditor
+              story={story}
+              backgrounds={backgrounds}
+              definitions={definitions}
+              onChange={(dialogueBox) =>
+                setStory((atual) => (atual ? { ...atual, dialogueBox } : atual))
+              }
+            />
+          ) : (
+            <MenuEditor
+              story={story}
+              onStoryChange={(patch) =>
+                setStory((current) => (current ? { ...current, ...patch } : current))
+              }
+            />
+          )}
+        </div>
       )}
 
       {mode === 'revisar' && (
