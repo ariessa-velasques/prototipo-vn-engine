@@ -44,8 +44,9 @@ pelas abas do topo:
    uma com "+ Criar próxima cena". A fala selecionada aparece no palco.
    A galeria traz 15 personagens embutidos, 12 deles com seis
    expressões (ADR-0033). Importação de imagens do computador do escritor (salvas junto com o
-   projeto). Ao importar um personagem, uma tela mostra outro da galeria
-   apagado ao fundo, para acertar tamanho e posição (ADR-0039).
+   projeto). Ao importar um personagem, o escritor arrasta e dá zoom na
+   imagem, como numa foto de perfil, com um personagem da galeria apagado
+   ao fundo como referência (ADR-0040).
    **Sprites de personagem** seguem a convenção de nome
    `personagem_expressao.png` (ex.: `maria_triste.png`): ao importar
    vários arquivos, as expressões do mesmo personagem são agrupadas
@@ -234,7 +235,7 @@ prototipo/
             │   ├── BackgroundPanel.tsx # fundos do projeto + adicionar (R1, ADR-0038)
             │   ├── CharacterPanel.tsx  # personagens do projeto + lugares do palco (R1)
             │   ├── AssetGallery.tsx    # janela da galeria, aberta pelos dois painéis
-            │   ├── SpriteAdjuster.tsx  # ajuste do personagem importado (ADR-0039)
+            │   ├── SpriteAdjuster.tsx  # posicionar o personagem ao importar (ADR-0040)
             │   ├── DialogueEditor.tsx  # falas (quem fala + expressão), escolha, próxima cena (R1/R4)
             │   ├── ScenePreview.tsx    # moldura do preview no editor (R1)
             │   ├── SceneStage.tsx      # palco compartilhado editor/jogo

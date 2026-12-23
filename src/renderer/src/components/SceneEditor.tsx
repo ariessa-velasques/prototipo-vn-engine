@@ -1,5 +1,5 @@
 import { useEffect, useState, type JSX } from 'react'
-import type { AjusteSprite, CharacterDefinition, ImageAsset, Scene, Story } from '../types'
+import type { CharacterDefinition, ImageAsset, Scene, Story } from '../types'
 import { cenasQueUsam, escolhidos, type TipoEscolhido } from '../escolhidos'
 import { findCharacter } from '../characters'
 import { BackgroundPanel } from './BackgroundPanel'
@@ -31,9 +31,6 @@ interface SceneEditorProps {
   onRemover: (tipo: TipoEscolhido, id: string) => void
   onImportBackgrounds: (assets: ImageAsset[]) => void
   onImportCharacters: (assets: ImageAsset[]) => void
-  /** Sprites importados, no original, e o ajuste deles (ADR-0039). */
-  spritesImportados: ImageAsset[]
-  onAjustarSprites: (ajustes: Record<string, AjusteSprite>) => void
 }
 
 /**
@@ -59,9 +56,7 @@ export function SceneEditor({
   onAdicionar,
   onRemover,
   onImportBackgrounds,
-  onImportCharacters,
-  spritesImportados,
-  onAjustarSprites
+  onImportCharacters
 }: SceneEditorProps): JSX.Element {
   // Qual entrada da sequência aparece na caixa de diálogo do preview.
   const [selectedEntryId, setSelectedEntryId] = useState<string | null>(entradaInicial)
@@ -170,8 +165,6 @@ export function SceneEditor({
           onRemover={(id) => onRemover('personagens', id)}
           cenasQueUsam={(id) => cenasQueUsam(story, 'personagens', id)}
           onImport={onImportCharacters}
-          importadas={spritesImportados}
-          onAjustar={onAjustarSprites}
         />
       </aside>
     </div>

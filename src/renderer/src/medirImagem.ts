@@ -6,8 +6,6 @@ export interface MedidaImagem {
   largura: number
   altura: number
   area: AreaDesenhada
-  /** false = a imagem é um retângulo cheio, com fundo próprio. */
-  temTransparencia: boolean
 }
 
 const LADO_MAXIMO = 320
@@ -33,13 +31,9 @@ export async function medirImagem(url: string): Promise<MedidaImagem> {
   const pixels = ctx.getImageData(0, 0, w, h).data
 
   let [x0, y0, x1, y1] = [w, h, -1, -1]
-  let transparentes = 0
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      if (pixels[(y * w + x) * 4 + 3] <= ALFA_MINIMO) {
-        transparentes++
-        continue
-      }
+      if (pixels[(y * w + x) * 4 + 3] <= ALFA_MINIMO) continue
       if (x < x0) x0 = x
       if (x > x1) x1 = x
       if (y < y0) y0 = y
@@ -53,7 +47,6 @@ export async function medirImagem(url: string): Promise<MedidaImagem> {
     altura,
     area: vazia
       ? { esquerda: 0, topo: 0, direita: 1, base: 1 }
-      : { esquerda: x0 / w, topo: y0 / h, direita: (x1 + 1) / w, base: (y1 + 1) / h },
-    temTransparencia: transparentes > w * h * 0.01
+      : { esquerda: x0 / w, topo: y0 / h, direita: (x1 + 1) / w, base: (y1 + 1) / h }
   }
 }

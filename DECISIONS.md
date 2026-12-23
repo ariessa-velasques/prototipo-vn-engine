@@ -1192,6 +1192,9 @@ um projeto anterior aberto com o elenco correto.
 
 ## ADR-0039 — Ajuste do personagem importado, com referência (2026-12-23)
 
+> Tela simplificada pela ADR-0040. Continuam valendo a posição inicial
+> automática, o modelo de dados e a imagem original preservada.
+
 **Decisão:** depois de importar sprites de personagem, abre uma tela em
 que um personagem da galeria aparece atrás, com opacidade baixa. O
 escritor arrasta e redimensiona o seu até os dois combinarem. A tela
@@ -1234,3 +1237,39 @@ ferramenta não remove o fundo de uma imagem.
 desenhadas fora do centro: posição automática, arrastar, teclado, tamanho,
 fila de dois personagens, salvar, reabrir, palco e modo Jogar; e no build
 do jogo, com um personagem ajustado.
+
+---
+
+## ADR-0040 — Posicionar o personagem como uma foto de perfil (2026-12-23)
+
+**Decisão:** a tela da ADR-0039 fica só com o essencial, no modelo
+conhecido de trocar a foto de perfil: escolher a imagem, arrastar, dar
+zoom e concluir. O personagem de referência continua ao fundo.
+
+**O que saiu:** o botão "Ajustar tamanho e posição" do painel de
+personagens, a escolha da referência, a opção de trazê-la para a frente,
+os controles por expressão, os de posição e o aviso de transparência.
+
+**Contexto:** a posição é um padrão do personagem, decidida uma vez e
+igual em todas as cenas. Um botão de ajuste no painel, ao lado da cena
+aberta, daria a entender que a mudança vale só ali, e o personagem
+acabaria em posições diferentes ao longo da história. Além disso, eram
+opções demais para uma tarefa rápida.
+
+**Referência:** um personagem da galeria ou, ao importar uma expressão
+nova de quem já existe, o próprio personagem, para a nova expressão
+ficar no mesmo lugar das outras.
+
+**Comportamento:** a imagem só entra no projeto ao concluir; cancelar não
+importa nada. Expressões do mesmo personagem e do mesmo tamanho são
+posicionadas de uma vez; havendo outros grupos, a tela passa ao próximo.
+
+**Teclado:** as setas movem a imagem, e o zoom é um controle deslizante
+(ADR-0035). A roda do mouse também dá zoom.
+
+**Consequência:** para mudar a posição depois, é preciso importar a imagem
+de novo.
+
+**Verificado no app:** cancelar, arrastar, setas, zoom, dois personagens
+em sequência, mesma posição em duas cenas, expressão nova sobre o próprio
+personagem, arquivo salvo e build do jogo.

@@ -443,23 +443,18 @@
   margin-right: auto;
 }
 
-/* ---- Ajuste de personagem importado (ADR-0039) ---- */
+/* ---- Posicionar personagem ao importar (ADR-0040) ---- */
 
 .modal.modal--ajuste {
-  width: min(760px, 94vw);
+  width: min(420px, 94vw);
   max-height: 94vh;
-}
-
-.ajuste-corpo {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 24px;
-  align-items: start;
 }
 
 .ajuste-quadro {
   position: relative;
-  height: min(500px, 56vh);
+  align-self: center;
+  flex-shrink: 0;
+  height: min(480px, 54vh);
   aspect-ratio: 2 / 3;
   overflow: hidden;
   border: 1.5px solid var(--traco);
@@ -467,6 +462,12 @@
   background: #ffffff;
   cursor: grab;
   touch-action: none;
+}
+
+.ajuste-quadro:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--foco-halo);
 }
 
 .ajuste-quadro:active {
@@ -487,76 +488,17 @@
   opacity: 0.35;
 }
 
-.ajuste-guia {
-  position: absolute;
-  pointer-events: none;
-}
-
-.ajuste-guia--centro {
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  border-left: 1px dashed var(--traco);
-}
-
-.ajuste-guia--topo {
-  left: 0;
-  right: 0;
-  border-top: 1px dashed var(--traco);
-}
-
-.ajuste-controles {
+.ajuste-zoom {
   display: flex;
-  flex-direction: column;
-  gap: 13px;
-}
-
-.ajuste-controles label {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.ajuste-controles .ajuste-marcar {
-  flex-direction: row;
   align-items: center;
-  gap: 8px;
-  font-weight: 400;
+  justify-content: center;
+  gap: 12px;
+  font-size: 18px;
 }
 
-.ajuste-controles select {
-  min-height: 38px;
-  padding: 0 10px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--raio-campo);
-  background: var(--bg-input);
-}
-
-.ajuste-controles input {
+.ajuste-zoom input {
+  flex: 0 1 260px;
   accent-color: var(--accent);
-}
-
-.ajuste-controles input[type='checkbox'] {
-  width: 18px;
-  height: 18px;
-}
-
-.ajuste-aviso {
-  padding: 9px 12px;
-  border-radius: 8px;
-  background: var(--pessego);
-  color: var(--pessego-ink);
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.escolhido-pessoa .escolhido-ajustar {
-  grid-column: 1 / -1;
-  min-height: 32px;
-  margin-top: 6px;
-  font-size: 12.5px;
 }
 
 /* Usado também em "+ Enviar imagem de fundo", no editor de menu. */

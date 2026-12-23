@@ -19,8 +19,11 @@ interface AssetGalleryProps {
   /** Já estão no projeto: aparecem, mas não podem ser escolhidos de novo. */
   noProjeto: string[]
   formato: 'fundo' | 'retrato'
-  /** Guarda as imagens importadas e devolve os ids dos itens que elas formam. */
-  onImportar: (imagens: ImageAsset[]) => string[]
+  /**
+   * Guarda as imagens importadas e devolve os ids dos itens que elas
+   * formam; vazio se o escritor desistiu.
+   */
+  onImportar: (imagens: ImageAsset[]) => string[] | Promise<string[]>
   onAdicionar: (ids: string[]) => void
   onFechar: () => void
 }
@@ -63,7 +66,7 @@ export function AssetGallery({
     event.target.value = ''
     if (arquivos.length === 0) return
     try {
-      const ids = onImportar(await importarImagens(arquivos))
+      const ids = await onImportar(await importarImagens(arquivos))
       setErro('')
       setImportados((atual) => [...new Set([...ids, ...atual])])
       setMarcados((atual) => [

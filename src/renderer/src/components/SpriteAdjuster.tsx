@@ -1,95 +1,88 @@
 import { useEffect, useRef, useState, type JSX } from 'react'
 import type { AjusteSprite, CharacterDefinition, ImageAsset } from '../types'
-import { QUADRO, TOPO_CABECA, ajusteAutomatico, redimensionar } from '../ajuste'
+import { QUADRO, ajusteAutomatico, redimensionar } from '../ajuste'
 import { medirImagem, type MedidaImagem } from '../medirImagem'
 import { parseCharacterFileName } from '../characters'
 import { useDialogo } from '../useDialogo'
 
 interface SpriteAdjusterProps {
-  nome: string
-  /** Imagens importadas deste personagem, uma por expressão. */
+  /** Imagens que o escritor acabou de escolher no computador. */
   imagens: ImageAsset[]
-  /** Personagens embutidos, que servem de referência. */
-  referencias: CharacterDefinition[]
-  /** Rótulo do botão que sai sem ajustar ("Pular" logo após importar). */
-  rotuloSair: string
-  onSalvar: (ajustes: Record<string, AjusteSprite>) => void
-  onFechar: () => void
+  /** Personagens que já existem, de onde sai a referência ao fundo. */
+  existentes: CharacterDefinition[]
+  /** Devolve as imagens já com a posição. */
+  onConcluir: (prontas: ImageAsset[]) => void
+  onCancelar: () => void
 }
 
-type Ajustes = Record<string, AjusteSprite>
+/** Imagens posicionadas de uma vez: expressões iguais em tamanho. */
+interface Etapa {
+  imagens: ImageAsset[]
+  medida: MedidaImagem
+}
+
+const TAMANHO_MIN = 200
+const TAMANHO_MAX = 4000
+const PASSO_TECLA = 5
 
 /**
- * R1: ajuste visual de um personagem importado (ADR-0039). Um personagem
- * da galeria aparece atrás, com opacidade baixa, e o escritor arrasta e
- * redimensiona o seu até os dois combinarem.
- *
- * Tudo o que se faz arrastando também se faz pelos controles deslizantes,
- * com o teclado ou com cliques.
+ * R1: posicionar o personagem ao importar, como se faz com uma foto de
+ * perfil (ADR-0040): arrastar, dar zoom e concluir. Com o teclado, as
+ * setas movem a imagem.
  */
 export function SpriteAdjuster({
-  nome,
   imagens,
-  referencias,
-  rotuloSair,
-  onSalvar,
-  onFechar
+  existentes,
+  onConcluir,
+  onCancelar
 }: SpriteAdjusterProps): JSX.Element {
-  const [medidas, setMedidas] = useState<Record<string, MedidaImagem> | null>(null)
-  const [ajustes, setAjustes] = useState<Ajustes>({})
-  const [atualId, setAtualId] = useState(imagens[0].id)
-  const [juntas, setJuntas] = useState(true)
-  const [referenciaId, setReferenciaId] = useState(referencias[0]?.id ?? '')
-  const [naFrente, setNaFrente] = useState(false)
+  const [etapas, setEtapas] = useState<Etapa[]>([])
+  const [ajustes, setAjustes] = useState<AjusteSprite[]>([])
+  const [n, setN] = useState(0)
   const [erro, setErro] = useState('')
   const quadro = useRef<HTMLDivElement>(null)
   const arraste = useRef<{ px: number; py: number; inicio: AjusteSprite } | null>(null)
-  const janela = useDialogo(true, onFechar)
+  const janela = useDialogo(true, onCancelar)
 
-  // Mede uma vez, ao abrir. Quem já foi ajustado abre como estava.
   useEffect(() => {
     let vivo = true
     Promise.all(imagens.map((i) => medirImagem(i.url)))
-      .then((lista) => {
+      .then((medidas) => {
         if (!vivo) return
-        const mesmaMedida = lista.every(
-          (m) => m.largura === lista[0].largura && m.altura === lista[0].altura
-        )
-        const iniciais = imagens.map(
-          (imagem, i) =>
-            imagem.ajuste ??
-            // Expressões do mesmo tamanho partem iguais: medir cada uma
-            // faria o personagem pular ao mudar de expressão.
-            ajusteAutomatico(lista[i].proporcao, lista[mesmaMedida ? 0 : i].area)
-        )
-        const iguais = iniciais.every(
-          (a) =>
-            a.x === iniciais[0].x && a.y === iniciais[0].y && a.altura === iniciais[0].altura
-        )
-        setJuntas(iguais)
-        setMedidas(Object.fromEntries(imagens.map((imagem, i) => [imagem.id, lista[i]])))
-        setAjustes(Object.fromEntries(imagens.map((imagem, i) => [imagem.id, iniciais[i]])))
+        const grupos = new Map<string, Etapa>()
+        imagens.forEach((imagem, i) => {
+          const m = medidas[i]
+          const pessoa = parseCharacterFileName(imagem.label).characterId
+          const chave = `${pessoa} ${m.largura}x${m.altura}`
+          const grupo = grupos.get(chave)
+          if (grupo) grupo.imagens.push(imagem)
+          else grupos.set(chave, { imagens: [imagem], medida: m })
+        })
+        const lista = [...grupos.values()]
+        setEtapas(lista)
+        setAjustes(lista.map((e) => ajusteAutomatico(e.medida.proporcao, e.medida.area)))
       })
-      .catch(() => vivo && setErro('Não foi possível abrir esta imagem para ajustar.'))
+      .catch(() => vivo && setErro('Não foi possível abrir esta imagem.'))
     return () => {
       vivo = false
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [imagens])
 
-  const atual = imagens.find((i) => i.id === atualId) ?? imagens[0]
-  const ajuste = ajustes[atual.id]
-  const medida = medidas?.[atual.id]
-  const referencia = referencias.find((r) => r.id === referenciaId)
+  const etapa = etapas[n]
+  const ajuste = ajustes[n]
+  // Expressão nova de quem já existe: a referência é o próprio personagem,
+  // para todas as expressões ficarem no mesmo lugar.
+  const pessoaId = etapa && parseCharacterFileName(etapa.imagens[0].label).characterId
+  const referencia = (existentes.find((d) => d.id === pessoaId) ?? existentes[0])?.expressions[0]
+    ?.url
+  const ultima = n >= etapas.length - 1
 
   function mudar(novo: AjusteSprite): void {
-    setAjustes((antes) => {
-      if (!juntas) return { ...antes, [atual.id]: novo }
-      // A proporção é do arquivo de cada expressão; o resto é comum.
-      return Object.fromEntries(
-        Object.entries(antes).map(([id, a]) => [id, { ...novo, proporcao: a.proporcao }])
-      )
-    })
+    setAjustes((antes) => antes.map((a, i) => (i === n ? novo : a)))
+  }
+
+  function mudarTamanho(altura: number): void {
+    mudar(redimensionar(ajuste, Math.min(TAMANHO_MAX, Math.max(TAMANHO_MIN, altura))))
   }
 
   function aoMover(e: React.PointerEvent): void {
@@ -103,17 +96,24 @@ export function SpriteAdjuster({
     })
   }
 
+  function aoTeclar(e: React.KeyboardEvent): void {
+    const dx = { ArrowLeft: -PASSO_TECLA, ArrowRight: PASSO_TECLA }[e.key] ?? 0
+    const dy = { ArrowUp: -PASSO_TECLA, ArrowDown: PASSO_TECLA }[e.key] ?? 0
+    if (!ajuste || (!dx && !dy)) return
+    e.preventDefault()
+    mudar({ ...ajuste, x: ajuste.x + dx, y: ajuste.y + dy })
+  }
+
+  function avancar(): void {
+    if (!ultima) {
+      setN(n + 1)
+      return
+    }
+    onConcluir(etapas.flatMap((e, i) => e.imagens.map((im) => ({ ...im, ajuste: ajustes[i] }))))
+  }
+
   const largura = ajuste ? ajuste.altura * ajuste.proporcao : 0
   const pct = (v: number, total: number): string => `${(v / total) * 100}%`
-
-  const imagemReferencia = referencia && (
-    <img
-      className="ajuste-referencia"
-      src={referencia.expressions[0]?.url}
-      alt=""
-      draggable={false}
-    />
-  )
 
   return (
     <div className="modal-backdrop">
@@ -126,167 +126,79 @@ export function SpriteAdjuster({
         tabIndex={-1}
       >
         <header className="modal-head">
-          <h2 id="titulo-ajuste">Ajustar {nome}</h2>
+          <h2 id="titulo-ajuste">
+            Posicionar personagem{etapas.length > 1 && ` (${n + 1} de ${etapas.length})`}
+          </h2>
         </header>
-        <p className="modal-hint">
-          Arraste a imagem até ela combinar com o personagem apagado ao fundo. Assim, todos
-          ficam do mesmo tamanho no palco.
-        </p>
         {erro && (
           <p role="alert" className="modal-error">
             {erro}
           </p>
         )}
 
-        <div className="ajuste-corpo">
-          <div
-            ref={quadro}
-            className="ajuste-quadro"
-            onPointerDown={(e) => {
-              if (!ajuste) return
-              e.currentTarget.setPointerCapture(e.pointerId)
-              arraste.current = { px: e.clientX, py: e.clientY, inicio: ajuste }
-            }}
-            onPointerMove={aoMover}
-            onPointerUp={() => (arraste.current = null)}
-            onPointerCancel={() => (arraste.current = null)}
-          >
-            {!naFrente && imagemReferencia}
-            {ajuste && (
-              <img
-                className="ajuste-imagem"
-                src={atual.url}
-                alt=""
-                draggable={false}
-                style={{
-                  left: pct(ajuste.x - largura / 2, QUADRO.largura),
-                  top: pct(ajuste.y - ajuste.altura / 2, QUADRO.altura),
-                  width: pct(largura, QUADRO.largura),
-                  height: pct(ajuste.altura, QUADRO.altura)
-                }}
-              />
-            )}
-            {naFrente && imagemReferencia}
-            <span className="ajuste-guia ajuste-guia--centro" />
-            <span
-              className="ajuste-guia ajuste-guia--topo"
-              style={{ top: pct(TOPO_CABECA, QUADRO.altura) }}
+        <div
+          ref={quadro}
+          className="ajuste-quadro"
+          role="group"
+          aria-label="Imagem no palco. Use as setas para mover."
+          tabIndex={0}
+          data-foco-inicial
+          onKeyDown={aoTeclar}
+          onWheel={(e) => ajuste && mudarTamanho(ajuste.altura * (e.deltaY < 0 ? 1.05 : 1 / 1.05))}
+          onPointerDown={(e) => {
+            if (!ajuste) return
+            e.currentTarget.setPointerCapture(e.pointerId)
+            arraste.current = { px: e.clientX, py: e.clientY, inicio: ajuste }
+          }}
+          onPointerMove={aoMover}
+          onPointerUp={() => (arraste.current = null)}
+          onPointerCancel={() => (arraste.current = null)}
+        >
+          {etapa && referencia && (
+            <img className="ajuste-referencia" src={referencia} alt="" draggable={false} />
+          )}
+          {ajuste && (
+            <img
+              className="ajuste-imagem"
+              src={etapa.imagens[0].url}
+              alt=""
+              draggable={false}
+              style={{
+                left: pct(ajuste.x - largura / 2, QUADRO.largura),
+                top: pct(ajuste.y - ajuste.altura / 2, QUADRO.altura),
+                width: pct(largura, QUADRO.largura),
+                height: pct(ajuste.altura, QUADRO.altura)
+              }}
             />
-          </div>
-
-          <div className="ajuste-controles">
-            <label>
-              Personagem de referência
-              <select value={referenciaId} onChange={(e) => setReferenciaId(e.target.value)}>
-                {referencias.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.name}
-                  </option>
-                ))}
-                <option value="">Nenhum</option>
-              </select>
-            </label>
-            <label className="ajuste-marcar">
-              <input
-                type="checkbox"
-                checked={naFrente}
-                disabled={!referencia}
-                onChange={(e) => setNaFrente(e.target.checked)}
-              />
-              Mostrar a referência na frente
-            </label>
-
-            {imagens.length > 1 && (
-              <>
-                <label>
-                  Expressão
-                  <select value={atual.id} onChange={(e) => setAtualId(e.target.value)}>
-                    {imagens.map((i) => (
-                      <option key={i.id} value={i.id}>
-                        {parseCharacterFileName(i.label).expression}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="ajuste-marcar">
-                  <input
-                    type="checkbox"
-                    checked={juntas}
-                    onChange={(e) => setJuntas(e.target.checked)}
-                  />
-                  Ajustar todas as expressões juntas
-                </label>
-              </>
-            )}
-
-            {ajuste && medida && (
-              <>
-                <label>
-                  Tamanho
-                  <input
-                    type="range"
-                    min={200}
-                    max={4000}
-                    step={10}
-                    value={ajuste.altura}
-                    aria-valuetext={`${Math.round((ajuste.altura / QUADRO.altura) * 100)}% da altura do quadro`}
-                    onChange={(e) => mudar(redimensionar(ajuste, Number(e.target.value)))}
-                  />
-                </label>
-                <label>
-                  Para os lados
-                  <input
-                    type="range"
-                    min={-largura / 2}
-                    max={QUADRO.largura + largura / 2}
-                    step={2}
-                    value={ajuste.x}
-                    onChange={(e) => mudar({ ...ajuste, x: Number(e.target.value) })}
-                  />
-                </label>
-                <label>
-                  Para cima e para baixo
-                  <input
-                    type="range"
-                    min={-ajuste.altura / 2}
-                    max={QUADRO.altura + ajuste.altura / 2}
-                    step={2}
-                    value={ajuste.y}
-                    onChange={(e) => mudar({ ...ajuste, y: Number(e.target.value) })}
-                  />
-                </label>
-                <button
-                  type="button"
-                  className="toolbar-button"
-                  onClick={() => mudar(ajusteAutomatico(medida.proporcao, medida.area))}
-                >
-                  Centralizar sozinho
-                </button>
-                {!medida.temTransparencia && (
-                  <p className="ajuste-aviso">
-                    Esta imagem não tem fundo transparente: no jogo, o retângulo inteiro vai
-                    aparecer sobre o cenário.
-                  </p>
-                )}
-              </>
-            )}
-          </div>
+          )}
         </div>
 
+        <label className="ajuste-zoom">
+          <span aria-hidden="true">−</span>
+          <input
+            type="range"
+            aria-label="Tamanho"
+            min={TAMANHO_MIN}
+            max={TAMANHO_MAX}
+            step={10}
+            disabled={!ajuste}
+            value={ajuste?.altura ?? TAMANHO_MIN}
+            onChange={(e) => mudarTamanho(Number(e.target.value))}
+          />
+          <span aria-hidden="true">+</span>
+        </label>
+
         <footer className="modal-actions">
-          <button type="button" className="toolbar-button" onClick={onFechar}>
-            {rotuloSair}
+          <button type="button" className="toolbar-button" onClick={onCancelar}>
+            Cancelar
           </button>
           <button
             type="button"
             className="toolbar-button toolbar-button--primary"
             disabled={!ajuste}
-            onClick={() => {
-              onSalvar(ajustes)
-              onFechar()
-            }}
+            onClick={avancar}
           >
-            Salvar ajuste
+            {ultima ? 'Concluir' : 'Próximo'}
           </button>
         </footer>
       </div>

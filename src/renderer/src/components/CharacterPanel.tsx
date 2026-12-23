@@ -1,11 +1,5 @@
 import { useState, type JSX } from 'react'
-import type {
-  AjusteSprite,
-  CharacterDefinition,
-  CharacterPosition,
-  ImageAsset,
-  SceneCharacters
-} from '../types'
+import type { CharacterDefinition, CharacterPosition, ImageAsset, SceneCharacters } from '../types'
 import { parseCharacterFileName } from '../characters'
 import { AssetGallery } from './AssetGallery'
 import { SpriteAdjuster } from './SpriteAdjuster'
@@ -23,9 +17,6 @@ interface CharacterPanelProps {
   /** Em quantas cenas o personagem aparece; só sai do projeto quando é zero. */
   cenasQueUsam: (id: string) => number
   onImport: (assets: ImageAsset[]) => void
-  /** Imagens importadas, no original (para ajustar — ADR-0039). */
-  importadas: ImageAsset[]
-  onAjustar: (ajustes: Record<string, AjusteSprite>) => void
 }
 
 const LUGARES: { value: CharacterPosition; label: string }[] = [
@@ -50,20 +41,15 @@ export function CharacterPanel({
   onAdicionar,
   onRemover,
   cenasQueUsam,
-  onImport,
-  importadas,
-  onAjustar
+  onImport
 }: CharacterPanelProps): JSX.Element {
   const [aberta, setAberta] = useState(false)
-  // Personagens à espera de ajuste: um pelo botão do cartão, ou todos os
-  // que acabaram de ser importados, em fila.
-  const [fila, setFila] = useState<{ ids: string[]; recemImportados: boolean }>({
-    ids: [],
-    recemImportados: false
-  })
-  const imagensDe = (id: string): ImageAsset[] =>
-    importadas.filter((i) => parseCharacterFileName(i.label).characterId === id)
-  const ajustando = definitions.find((d) => d.id === fila.ids[0])
+  // Imagens escolhidas no computador, à espera de posição. Só entram no
+  // projeto quando o escritor conclui (ADR-0040).
+  const [aPosicionar, setAPosicionar] = useState<{
+    imagens: ImageAsset[]
+    concluir: (prontas: ImageAsset[]) => void
+  } | null>(null)
   const lista = escolhidos
     .map((id) => definitions.find((d) => d.id === id))
     .filter((d): d is CharacterDefinition => d !== undefined)
@@ -112,16 +98,6 @@ export function CharacterPanel({
                     </button>
                   ))}
                 </div>
-                {imagensDe(pessoa.id).length > 0 && (
-                  <button
-                    type="button"
-                    className="toolbar-button escolhido-ajustar"
-                    aria-label={`Ajustar ${pessoa.name}`}
-                    onClick={() => setFila({ ids: [pessoa.id], recemImportados: false })}
-                  >
-                    Ajustar tamanho e posição
-                  </button>
-                )}
                 {cenasQueUsam(pessoa.id) === 0 && (
                   <button
                     type="button"
@@ -160,28 +136,31 @@ export function CharacterPanel({
               d.expressions.length === 1 ? '1 expressão' : `${d.expressions.length} expressões`
           }))}
           noProjeto={escolhidos}
-          onImportar={(imagens) => {
-            onImport(imagens)
-            const ids = [
-              ...new Set(imagens.map((i) => parseCharacterFileName(i.label).characterId))
-            ]
-            setFila({ ids, recemImportados: true })
-            return ids
-          }}
+          onImportar={(imagens) =>
+            new Promise((resolve) => {
+              setAPosicionar({
+                imagens,
+                concluir: (prontas) => {
+                  setAPosicionar(null)
+                  if (prontas.length > 0) onImport(prontas)
+                  resolve([
+                    ...new Set(prontas.map((i) => parseCharacterFileName(i.label).characterId))
+                  ])
+                }
+              })
+            })
+          }
           onAdicionar={onAdicionar}
           onFechar={() => setAberta(false)}
         />
       )}
 
-      {ajustando && imagensDe(ajustando.id).length > 0 && (
+      {aPosicionar && (
         <SpriteAdjuster
-          key={ajustando.id}
-          nome={ajustando.name}
-          imagens={imagensDe(ajustando.id)}
-          referencias={definitions.filter((d) => imagensDe(d.id).length === 0)}
-          rotuloSair={fila.recemImportados ? 'Pular' : 'Cancelar'}
-          onSalvar={onAjustar}
-          onFechar={() => setFila((f) => ({ ...f, ids: f.ids.slice(1) }))}
+          imagens={aPosicionar.imagens}
+          existentes={definitions}
+          onConcluir={aPosicionar.concluir}
+          onCancelar={() => aPosicionar.concluir([])}
         />
       )}
     </section>
