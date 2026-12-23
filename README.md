@@ -54,6 +54,8 @@ pelas abas do topo:
    posição ou apagar.
    "Criar personagem", na galeria, monta um personagem provisório como num
    jogo de vestir, com seis expressões (ADR-0050).
+   A história também pode ser escrita num .txt e importada, ou exportada
+   assim: o guia está em [LINGUAGEM.md](./LINGUAGEM.md) (ADR-0052).
    Cada personagem pode entrar numa fala e sair depois de outra (ADR-0049).
    Cada cena pode ter uma música e cada fala um efeito sonoro, da engine
    ou do computador (ADR-0046).
@@ -124,6 +126,7 @@ de rastreabilidade requisito → código do
 | **Revisão da história** | Aba "Revisar" que aponta pontas soltas (opção sem destino, cena inalcançável, fala em branco) e abre a cena de cada uma. Regras fixas, sem IA. | Nenhuma nova; apoia o R4 e respeita o R2, pois só aponta. | ADR-0034 |
 | **Teclado e leitor de tela** | Falas anunciadas no jogo, descrição de cena, grafo operável pelo teclado, janelas que fecham com Esc. | Nenhuma nova; acessibilidade do que já existia. | ADR-0035 |
 | **Atalhos, tela ampliada e alto contraste** | Desfazer geral, atalhos em todas as abas e no jogo (F1 mostra a lista), foco que não se perde, tela ampliada até 200% e alto contraste do Windows. | Nenhuma nova; acessibilidade do que já existia. | ADR-0051 |
+| **Roteiro em texto** | Escrever a história num .txt e importar como projeto editável, ou exportar o projeto em .txt. Guia em [LINGUAGEM.md](./LINGUAGEM.md). | Nenhuma nova; caminho opcional ao lado do R1, sem campo de código na interface. Respeita o R2: só organiza o que foi escrito. | ADR-0052 |
 | **Interface de papelaria** | Editor e jogo com página pontilhada, fitas adesivas e marcadores de página, desenhados em CSS, em tons neutros. | Nenhuma nova; aparência do que já existia. | ADR-0036, ADR-0037 |
 | **Música e efeitos sonoros** | Seis músicas e nove efeitos embutidos, ou arquivos do escritor; volume nas opções do jogo. | Nenhuma; o mapeamento não trata de som. Respeita R3: tudo local. | ADR-0046 |
 | **Criar personagem** | Cabelo, rosto, roupa, cores e detalhes à escolha; a arte definitiva entra no lugar depois. | Nenhuma nova: conteúdo provisório para o R1. | ADR-0050 |
@@ -212,6 +215,7 @@ prototipo/
 ├── README.md                  # este arquivo
 ├── ARCHITECTURE.md            # decisões técnicas e mapa requisitos → código
 ├── DECISIONS.md               # log de decisões (formato ADR)
+├── LINGUAGEM.md               # guia para escrever a história num .txt (ADR-0052)
 ├── package.json
 ├── electron.vite.config.ts    # configuração de build (electron-vite)
 ├── electron-builder.yml       # configuração de empacotamento (R3)
@@ -235,6 +239,7 @@ prototipo/
             ├── ajuste.ts          # encaixe do sprite importado no quadro (ADR-0039)
             ├── expressoes.ts      # troca de expressão nas falas ao apagar (ADR-0042)
             ├── organizarGrafo.ts  # desenho automático do grafo (ADR-0045)
+            ├── roteiro/           # lê e grava a história em texto (ADR-0052)
             ├── historico.ts       # desfazer e refazer do projeto (ADR-0051)
             ├── foco.ts            # foco do teclado (ADR-0051)
             ├── vestir.ts          # personagem montado por peças (ADR-0050)

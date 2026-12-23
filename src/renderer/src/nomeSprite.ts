@@ -54,3 +54,26 @@ export function nomeLegivel(id: string): string {
     .map((p, i) => (i > 0 && /^(da|de|do|das|dos|e)$/i.test(p) ? p : primeiraMaiuscula(p)))
     .join(' ')
 }
+
+export const DEFAULT_EXPRESSION = 'padrão'
+
+/**
+ * Interpreta o nome do arquivo (sem extensão) na convenção
+ * `identidade_expressao`. Só o primeiro "_" separa: `ana_maria_feliz`
+ * seria identidade "ana" — por isso a divisão usa o ÚLTIMO "_", que
+ * casa melhor com nomes compostos (`ana_maria_feliz` → "ana_maria" +
+ * "feliz").
+ */
+export function parseCharacterFileName(baseName: string): {
+  characterId: string
+  expression: string
+} {
+  const separator = baseName.lastIndexOf('_')
+  if (separator <= 0 || separator === baseName.length - 1) {
+    return { characterId: baseName.toLowerCase(), expression: DEFAULT_EXPRESSION }
+  }
+  return {
+    characterId: baseName.slice(0, separator).toLowerCase(),
+    expression: baseName.slice(separator + 1).toLowerCase()
+  }
+}

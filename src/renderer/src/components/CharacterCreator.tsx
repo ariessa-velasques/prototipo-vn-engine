@@ -2,7 +2,7 @@ import { useMemo, useRef, useState, type JSX, type ReactNode } from 'react'
 import type { CharacterDefinition, FichaPersonagem, ImageAsset } from '../types'
 import { idDoPersonagem, nomeDoSprite } from '../nomeSprite'
 import { useDialogo } from '../useDialogo'
-import { HUMORES, desenharPersonagem, sortear, urlDoDesenho, type Pecas } from '../vestir'
+import { CORES_ROUPA, HUMORES, desenharPersonagem, sortear, urlDoDesenho, type Pecas } from '../vestir'
 
 interface CharacterCreatorProps {
   pecas: Pecas
@@ -24,20 +24,6 @@ const ABAS: [Aba, string][] = [
 
 const SO_CABECA = '70 10 460 460'
 const SO_CORPO = '20 390 560 510'
-
-/** Cores de roupa oferecidas, além da original da peça. */
-const CORES_ROUPA: [string, string][] = [
-  ['#c8453b', 'Vermelho'],
-  ['#e8893a', 'Laranja'],
-  ['#f0c94a', 'Amarelo'],
-  ['#4f9a5f', 'Verde'],
-  ['#3f7fbf', 'Azul'],
-  ['#8a68b8', 'Roxo'],
-  ['#e58fb0', 'Rosa'],
-  ['#8a6243', 'Marrom'],
-  ['#f2f0ea', 'Branco'],
-  ['#3a3a42', 'Preto']
-]
 
 let contador = 0
 

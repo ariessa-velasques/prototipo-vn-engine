@@ -1,4 +1,6 @@
-import type { AreaDesenhada } from './ajuste'
+import { ajusteAutomatico, type AreaDesenhada } from './ajuste'
+import { parseCharacterFileName } from './nomeSprite'
+import type { AjusteSprite, ImageAsset } from './types'
 
 export interface MedidaImagem {
   /** Largura dividida pela altura. */
@@ -48,5 +50,23 @@ export async function medirImagem(url: string): Promise<MedidaImagem> {
     area: vazia
       ? { esquerda: 0, topo: 0, direita: 1, base: 1 }
       : { esquerda: x0 / w, topo: y0 / h, direita: (x1 + 1) / w, base: (y1 + 1) / h }
+  }
+}
+
+/**
+ * Posição automática para imagens que chegaram sem passar pela janela de
+ * ajuste (ADR-0052). As de uma pessoa com o mesmo tamanho recebem a mesma,
+ * para o rosto não pular ao trocar de expressão.
+ */
+export async function ajustarSozinho(imagens: ImageAsset[]): Promise<void> {
+  const prontos = new Map<string, AjusteSprite>()
+  for (const imagem of imagens) {
+    const medida = await medirImagem(imagem.url).catch(() => null)
+    if (!medida) continue
+    const { characterId } = parseCharacterFileName(imagem.label)
+    const grupo = `${characterId} ${medida.largura}x${medida.altura}`
+    const ajuste = prontos.get(grupo) ?? ajusteAutomatico(medida.proporcao, medida.area)
+    prontos.set(grupo, ajuste)
+    imagem.ajuste = ajuste
   }
 }

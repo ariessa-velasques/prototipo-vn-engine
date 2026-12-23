@@ -91,7 +91,8 @@ qualquer origem externa, o que torna a propriedade verificável.
 App (App.tsx) — escolhe a raiz pelo modo de build (ADR-0010)
 │
 ├── EditorApp (ferramenta de autoria; dona do estado: Story + assets + modo)
-│   ├── ProjectLibrary ─ primeira tela sem projeto aberto (ADR-0023)
+│   ├── ProjectLibrary ─ primeira tela sem projeto aberto (ADR-0023);
+│   │     ScriptImportDialog ao importar um .txt com pontos a conferir (ADR-0052)
 │   ├── SceneEditor  ─ modo "Cena" (R1)
 │   │   ├── BackgroundPanel ── AssetGallery (fundos do projeto; a galeria abre
 │   │   │     numa janela, com importação — ADR-0038)
@@ -175,6 +176,7 @@ não inflar a evidência de atendimento aos requisitos (ADR-0018).
 | Revisão da história | `revisao.ts` (regras, função pura), `components/ReviewPanel.tsx` (aba), `testes/revisao.test.ts` | Nenhuma nova; apoia o R4 e respeita o R2 (só aponta, sem IA). | ADR-0034 |
 | Teclado e leitor de tela | `SceneStage.tsx` e `StoryPlayer.tsx` (anúncios), `BranchEditor.tsx` (grafo), `useDialogo.ts` (janelas), `Scene.description` | Nenhuma nova; acessibilidade do que já existia. | ADR-0035 |
 | Atalhos, tela ampliada e alto contraste | `historico.ts`, `foco.ts`, `ShortcutsDialog.tsx`, `EditorApp.tsx` e `StoryPlayer.tsx` (teclas), `criarMenu` em `src/main/index.ts` (zoom), `main.css` | Nenhuma nova; acessibilidade do que já existia. | ADR-0051 |
+| Roteiro em texto | `roteiro/comum.ts` (o que é cada linha), `roteiro/ler.ts`, `roteiro/escrever.ts`, `src/main/roteiro.ts` (arquivos no disco), `ScriptImportDialog.tsx` (avisos), `ExportDialog.tsx`, `testes/roteiro.test.ts` | Nenhuma nova; opcional ao lado do R1. | ADR-0052 |
 | Interface de papelaria | `assets/base.css` (variáveis), `assets/main.css` (regras) | Nenhuma nova; aparência do que já existia. | ADR-0036, ADR-0037 |
 
 Importação de imagens do escritor (ADR-0004), múltiplos personagens por

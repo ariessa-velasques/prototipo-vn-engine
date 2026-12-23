@@ -245,7 +245,10 @@ export function EditorApp(): JSX.Element {
   }
 
   async function criarProjeto(nome: string): Promise<void> {
-    const arquivo = createProject(nome)
+    await guardarNovo(createProject(nome))
+  }
+
+  async function guardarNovo(arquivo: ProjectFile): Promise<void> {
     const r = await window.api?.biblioteca.gravar(
       arquivo.id,
       JSON.stringify(arquivo, null, 2)
@@ -418,6 +421,7 @@ export function EditorApp(): JSX.Element {
         <ProjectLibrary
           onAbrir={abrirProjeto}
           onCriar={criarProjeto}
+          onReceber={guardarNovo}
           onDuplicar={duplicarProjeto}
           recarregar={recarregarBiblioteca}
           onRecarregar={() => setRecarregarBiblioteca((n) => n + 1)}
@@ -532,10 +536,10 @@ export function EditorApp(): JSX.Element {
           <button
             type="button"
             className="header-exportar"
-            title="Gera um executável do jogo para rodar em outro computador"
+            title="Gera o jogo para rodar em outro computador ou salva o roteiro em texto"
             onClick={() => setExporting(true)}
           >
-            Gerar executável
+            Exportar
           </button>
           <button
             type="button"
@@ -554,7 +558,7 @@ export function EditorApp(): JSX.Element {
 
       {exporting && (
         <ExportDialog
-          projectContent={JSON.stringify(montarArquivo(), null, 2)}
+          projeto={montarArquivo()!}
           onClose={() => setExporting(false)}
         />
       )}

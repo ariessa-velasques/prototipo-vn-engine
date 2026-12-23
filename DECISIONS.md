@@ -1643,3 +1643,52 @@ biblioteca do grafo, que é um link pequeno.
 **Limites:** não testado com NVDA nem com pessoas.
 
 ---
+
+## ADR-0052 — Escrever a história num .txt (2026-12-23)
+
+**Decisão:** uma linguagem de roteiro em português, em texto comum.
+"Importar arquivo…" passa a aceitar .txt e cria um projeto editável; em
+"Exportar", "Salvar .txt" faz o inverso. Guia: `LINGUAGEM.md`.
+
+**Contexto:** quem escreve costuma começar num editor de texto. Até aqui era
+preciso passar tudo para a engine à mão, e não havia como tirar a história
+dela para ler ou revisar fora.
+
+**A linguagem:** parece um roteiro (`Mio (triste): Oi`), sem símbolos de
+programação. Maiúsculas e acentos não importam nos comandos e nos nomes. O que
+não for dito tem um padrão: lugar no palco, cena seguinte, e desenho
+provisório para personagem novo (ADR-0050).
+
+**Nada trava a leitura:** o que não for entendido vira um aviso com o número
+da linha e, quando há um nome parecido, a sugestão. O resto entra. Os avisos
+aparecem antes de criar o projeto; sem avisos, ele abre direto.
+
+**Ida e volta:** o texto exportado, importado de novo, dá a mesma história.
+Falas que se parecem com comandos saem protegidas (`Narração: Fim`).
+
+**Imagens e sons do escritor:** não cabem num .txt. Ficam numa pasta ao lado,
+com o mesmo nome dele, criada ao exportar e lida ao importar.
+
+**R1 e R2:** a edição visual continua sendo o caminho principal, e a interface
+não ganhou campo de código. A leitura segue regras fixas, sem IA, e não cria
+texto: só organiza o que foi escrito.
+
+**Tela leve:** nenhum botão fixo novo. "Gerar executável" virou "Exportar",
+com as duas saídas na mesma janela.
+
+**Limites:**
+
+- cada importação cria um projeto novo; não atualiza um que já existe;
+- não guarda a posição das cenas no grafo (ele é organizado de novo);
+- cenas com o mesmo nome ganham um número, porque se ligam pelo nome;
+- uma imagem apagada na engine continua na pasta de uma exportação antiga;
+- espaços no começo e no fim de cada linha se perdem.
+
+**Verificado:** 9 testes automáticos (o exemplo da engine e textos difíceis vão
+e voltam iguais; erros apontam a linha; os exemplos do guia são lidos sem
+aviso), dezenas de milhares de textos aleatórios sem falha de leitura e, no
+aplicativo, importar, corrigir, exportar e importar de novo, com imagens e som.
+
+**Não verificado:** com pessoas que escrevem.
+
+---

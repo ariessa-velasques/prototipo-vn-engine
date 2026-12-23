@@ -1,0 +1,42 @@
+# Modelo de roteiro. Linhas que começam com # são anotações e não vão para o jogo.
+# Troque tudo pela sua história e importe este arquivo na tela "Seus projetos".
+
+História: O guarda-chuva amarelo
+Sobre: Uma tarde de chuva na estação.
+Música do menu: Dia tranquilo
+
+# Quem não está na galeria ganha um desenho provisório. Descrever é opcional.
+Personagem: Lia
+Cabelo: Longo, Ruivo
+Roupa: Jaqueta, Amarelo
+
+Cena: A estação
+Fundo: Estação de trem
+Música: Saudade
+
+Texto sem nome é narração. A chuva não dá trégua.
+
+[Lia entra]
+Lia: Você também perdeu o trem?
+Davi (surpresa): Por um minuto!
+
+[Som: Trovão]
+Lia (triste): E eu só tenho um guarda-chuva.
+
+Escolha: O que Davi faz?
+* Divide o guarda-chuva -> Caminho de casa
+* Espera a chuva passar -> O próximo trem
+
+Cena: Caminho de casa
+Fundo: Rua à noite
+
+Lia (feliz): Cabe nós dois, viu?
+Fim
+
+Cena: O próximo trem
+Fundo: Estação de trem
+
+Lia: Então eu espero com você.
+[Lia sai]
+Ela foi buscar dois chocolates quentes.
+Fim

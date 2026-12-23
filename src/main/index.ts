@@ -7,6 +7,7 @@ import { tmpdir } from 'os'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
+import { lerRoteiroDoDisco, registerRoteiroIpc } from './roteiro'
 
 const PROJECT_FILTERS = [
   { name: 'Projeto de Visual Novel', extensions: ['vnproj', 'json'] }
@@ -110,10 +111,16 @@ function registerBibliotecaIpc(): void {
     const escolha = await dialog.showOpenDialog({
       title: 'Importar projeto',
       properties: ['openFile'],
-      filters: PROJECT_FILTERS
+      filters: [
+        { name: 'Projeto ou roteiro em texto', extensions: ['vnproj', 'json', 'txt'] },
+        ...PROJECT_FILTERS
+      ]
     })
     if (escolha.canceled || escolha.filePaths.length === 0) return { ok: false, canceled: true }
     try {
+      // ADR-0052: o txt volta para a interface, que o transforma em projeto.
+      if (/\.txt$/i.test(escolha.filePaths[0]))
+        return { ok: true, roteiro: await lerRoteiroDoDisco(escolha.filePaths[0]) }
       const bruto = await readFile(escolha.filePaths[0], 'utf-8')
       const dados = JSON.parse(bruto)
       if (!dados?.story || !Array.isArray(dados.story.scenes)) {
@@ -450,6 +457,7 @@ app.whenReady().then(() => {
   registerSavesIpc()
   if (!isPlayerBuild) {
     registerBibliotecaIpc()
+    registerRoteiroIpc()
     registerExportIpc()
   }
 

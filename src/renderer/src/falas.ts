@@ -47,7 +47,7 @@ export function continuarFala(
 }
 
 /** Reparte um texto longo sem perder nada: no fim de uma frase, se houver. */
-function repartir(texto: string, limite: number): string[] {
+export function repartir(texto: string, limite: number): string[] {
   const partes: string[] = []
   let resto = texto
   while (resto.length > limite) {

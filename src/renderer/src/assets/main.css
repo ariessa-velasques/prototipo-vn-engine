@@ -2448,6 +2448,57 @@
   gap: 10px;
 }
 
+/* ---- Roteiro em texto (ADR-0052) ---- */
+
+.exportar-parte {
+  font-size: 14px;
+  color: var(--text-1);
+}
+
+* + .exportar-parte {
+  margin-top: 6px;
+}
+
+.exportar-roteiro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.exportar-roteiro .toolbar-button {
+  flex-shrink: 0;
+}
+
+.roteiro-avisos {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 46vh;
+  overflow: auto;
+  padding: 0;
+  list-style: none;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.roteiro-avisos li {
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  gap: 10px;
+}
+
+.botao-texto {
+  min-height: 26px;
+  border: 0;
+  padding: 0 2px;
+  background: none;
+  font: inherit;
+  color: var(--text-1);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 /* ---- Escolha do sistema operacional ---- */
 
 .target-picker {

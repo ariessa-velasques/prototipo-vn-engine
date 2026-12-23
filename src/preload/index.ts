@@ -22,6 +22,14 @@ const api = {
       ipcRenderer.invoke('biblioteca:definirUltimo', id)
   },
 
+  /** Salva o roteiro em texto, com as imagens e os sons ao lado (ADR-0052). */
+  salvarRoteiro: (
+    nome: string,
+    texto: string,
+    arquivos: ArquivoSolto[]
+  ): Promise<ExportarResultado & { falhas?: string[] }> =>
+    ipcRenderer.invoke('roteiro:salvar', nome, texto, arquivos),
+
   /** Saves do jogo (ADR-0025) — existe também no executável exportado. */
   saves: {
     listar: (storyId: string): Promise<ListarSavesResultado> =>
@@ -92,6 +100,15 @@ export interface GravarResultado extends SimplesResultado {
 export interface ImportarResultado extends SimplesResultado {
   id?: string
   canceled?: boolean
+  /** Veio um txt: a interface é que o transforma em projeto (ADR-0052). */
+  roteiro?: { nome: string; texto: string; arquivos: ArquivoSolto[] }
+}
+
+export interface ArquivoSolto {
+  pasta: 'fundos' | 'personagens' | 'musicas' | 'efeitos' | 'menu'
+  nome: string
+  /** Data URL. */
+  url: string
 }
 
 export type ExportTarget = 'windows' | 'linux' | 'mac'

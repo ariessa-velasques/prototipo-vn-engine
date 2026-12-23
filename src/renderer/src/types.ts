@@ -1,9 +1,9 @@
 /**
  * Modelo de dados da história (cenas, sequências de diálogo e ramificações).
  *
- * Este é o único "formato" que o escritor manipula — e ele nunca o vê como
- * texto: toda edição acontece pela interface gráfica (R1 e R4). Não existe
- * linguagem de script nem campo de código no protótipo.
+ * Toda edição acontece pela interface gráfica (R1 e R4), sem nenhum campo de
+ * código. Quem preferir pode escrever a história num arquivo de texto e
+ * importá-lo: vira este mesmo modelo (`roteiro/`, ADR-0052).
  *
  * Modelo vigente (ADR-0012 e ADR-0016): uma cena é um "palco" fixo
  * (fundo + elenco posicionado) sobre o qual corre uma SEQUÊNCIA ordenada de falas
@@ -283,7 +283,7 @@ export function isProjectFile(value: unknown): value is ProjectFile {
 }
 
 let idCounter = 0
-function newId(prefix: string): string {
+export function newId(prefix: string): string {
   idCounter += 1
   return `${prefix}-${Date.now()}-${idCounter}`
 }

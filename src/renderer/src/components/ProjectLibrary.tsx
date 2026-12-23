@@ -1,12 +1,20 @@
 import { useEffect, useState, type JSX } from 'react'
 import type { ProjetoResumo } from '../../../preload'
+import { ajustarSozinho } from '../medirImagem'
+import { CATALOGO } from '../roteiro/catalogo'
+import { lerRoteiro, type RoteiroLido } from '../roteiro/ler'
+import modelo from '../roteiro/modelo.txt?raw'
+import type { ProjectFile } from '../types'
 import { useDialogo } from '../useDialogo'
+import { ScriptImportDialog } from './ScriptImportDialog'
 
 interface ProjectLibraryProps {
   /** Abre um projeto da biblioteca no editor. */
   onAbrir: (id: string) => void
   /** Cria um projeto com este nome e já o abre. */
   onCriar: (nome: string) => void
+  /** Guarda um projeto já montado (de um roteiro em texto) e o abre. */
+  onReceber: (projeto: ProjectFile) => void
   /** Recarrega a lista (após excluir, duplicar, importar). */
   recarregar: number
   onRecarregar: () => void
@@ -33,6 +41,7 @@ function dataLegivel(iso: string): string {
 export function ProjectLibrary({
   onAbrir,
   onCriar,
+  onReceber,
   recarregar,
   onRecarregar,
   onDuplicar
@@ -43,6 +52,7 @@ export function ProjectLibrary({
   const [nomeNovo, setNomeNovo] = useState('')
   const [confirmarExclusao, setConfirmarExclusao] = useState<string | null>(null)
   const [aviso, setAviso] = useState('')
+  const [roteiro, setRoteiro] = useState<RoteiroLido | null>(null)
   const janela = useDialogo(criando, () => setCriando(false))
 
   useEffect(() => {
@@ -76,8 +86,21 @@ export function ProjectLibrary({
 
   async function importar(): Promise<void> {
     const r = await window.api?.biblioteca.importar()
-    if (r?.ok && r.id) onAbrir(r.id)
+    if (r?.ok && r.roteiro) {
+      setAviso('')
+      const { texto, arquivos, nome } = r.roteiro
+      const lido = lerRoteiro(texto, CATALOGO, arquivos, nome)
+      await ajustarSozinho(lido.semPosicao)
+      if (lido.avisos.length > 0) setRoteiro(lido)
+      else onReceber(lido.projeto)
+    } else if (r?.ok && r.id) onAbrir(r.id)
     else if (r && !r.canceled) setAviso(r.error ?? 'Não foi possível importar o arquivo.')
+  }
+
+  async function salvarModelo(): Promise<void> {
+    const r = await window.api?.salvarRoteiro('Modelo de roteiro', modelo, [])
+    if (r?.ok && r.path) window.api?.abrirPasta(r.path)
+    else if (r && !r.canceled) setAviso('Não foi possível salvar o modelo.')
   }
 
   const maisRecente = projetos[0]
@@ -146,6 +169,14 @@ export function ProjectLibrary({
             </div>
           </div>
         </div>
+      )}
+
+      {roteiro && (
+        <ScriptImportDialog
+          lido={roteiro}
+          onAbrir={() => onReceber(roteiro.projeto)}
+          onClose={() => setRoteiro(null)}
+        />
       )}
 
       {aviso && <p role="alert" className="modal-error biblioteca-aviso">{aviso}</p>}
@@ -238,7 +269,11 @@ export function ProjectLibrary({
 
       <p className="biblioteca-rodape">
         Os projetos ficam guardados neste computador e são salvos sozinhos enquanto você
-        escreve.
+        escreve. Prefere escrever num .txt?{' '}
+        <button type="button" className="botao-texto" onClick={salvarModelo}>
+          Salvar um modelo
+        </button>{' '}
+        e depois importe o arquivo aqui.
       </p>
     </main>
   )

@@ -45,6 +45,20 @@ export const HUMORES: [string, string][] = [
   ['envergonhada', 'Envergonhada']
 ]
 
+/** Cores de roupa oferecidas, além da original da peça. */
+export const CORES_ROUPA: [string, string][] = [
+  ['#c8453b', 'Vermelho'],
+  ['#e8893a', 'Laranja'],
+  ['#f0c94a', 'Amarelo'],
+  ['#4f9a5f', 'Verde'],
+  ['#3f7fbf', 'Azul'],
+  ['#8a68b8', 'Roxo'],
+  ['#e58fb0', 'Rosa'],
+  ['#8a6243', 'Marrom'],
+  ['#f2f0ea', 'Branco'],
+  ['#3a3a42', 'Preto']
+]
+
 type Hsl = [number, number, number]
 
 function paraHsl(hex: string): Hsl {
