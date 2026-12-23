@@ -1267,8 +1267,7 @@ posicionadas de uma vez; havendo outros grupos, a tela passa ao próximo.
 **Teclado:** as setas movem a imagem, e o zoom é um controle deslizante
 (ADR-0035). A roda do mouse também dá zoom.
 
-**Consequência:** para mudar a posição depois, é preciso importar a imagem
-de novo.
+**Mudar a posição depois:** pela janela de expressões (ADR-0042).
 
 **Verificado no app:** cancelar, arrastar, setas, zoom, dois personagens
 em sequência, mesma posição em duas cenas, expressão nova sobre o próprio
@@ -1296,7 +1295,49 @@ cenas e aparece na lista de cada fala do personagem.
 **Continua valendo:** importar vários arquivos de uma vez pela galeria,
 já nomeados na convenção.
 
-**Limite:** ainda não há como apagar uma expressão adicionada.
+**Apagar uma expressão:** pela janela de expressões (ADR-0042).
 
 **Verificado:** 3 testes automáticos. No app: arquivo com nome qualquer,
 nome repetido, cancelar, escolha na fala, palco e arquivo salvo.
+
+---
+
+## ADR-0042 — Nomes pedidos na importação e janela de expressões (2026-12-23)
+
+**Decisão 1, importar sem renomear:** ao importar um personagem novo, a
+janela de posicionar (ADR-0040) pergunta o nome dele e a expressão de cada
+imagem. A ferramenta monta o nome da convenção `personagem_expressao`
+(ADR-0016), que vira um detalhe interno.
+
+- Arquivos já nomeados na convenção chegam com os campos preenchidos, e
+  as expressões do mesmo personagem são tratadas juntas.
+- Nomes automáticos (`IMG_0001`, "Captura de tela") deixam os campos em
+  branco, uma etapa por imagem. Ao repetir o nome de uma etapa anterior,
+  a imagem herda a posição, se tiver o mesmo tamanho.
+- Digitar o nome de quem já existe acrescenta uma expressão a essa pessoa,
+  com aviso. Expressão repetida é recusada.
+
+**Decisão 2, janela de expressões:** o número de expressões, no cartão do
+personagem, abre uma janela com todas elas. As importadas podem ter a
+posição mudada ou ser apagadas; as da galeria são fixas.
+
+**Por que uma janela à parte:** a posição é um padrão do personagem
+(ADR-0040). No painel, ao lado da cena aberta, a mudança pareceria valer
+só ali. A janela diz que vale para todas as cenas.
+
+**Mudar a posição:** imagens que estão na mesma posição, como as
+importadas juntas, mudam juntas, para o personagem não pular ao trocar de
+expressão.
+
+**Apagar:** pede confirmação e diz quantas falas usam a expressão. Essas
+falas passam a usar a primeira expressão que restar, para nenhuma apontar
+para uma imagem que não existe. A última expressão não pode ser apagada.
+
+**Limite:** um personagem importado sai do projeto (ADR-0038), mas continua
+na galeria daquele projeto.
+
+**Verificado:** 3 testes automáticos novos. No app, com desenhos da
+galeria convertidos em PNG, em telas de tamanhos diferentes, fora do
+centro e com sombra: nomes, etapas, voltar, repetição, posição, apagar com
+fala em uso, salvar e modo Jogar; e o build do jogo.
+**Pendente:** desenhos feitos por outras pessoas.

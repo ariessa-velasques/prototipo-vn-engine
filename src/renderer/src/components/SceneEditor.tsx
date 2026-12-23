@@ -1,5 +1,6 @@
 import { useEffect, useState, type JSX } from 'react'
 import type { CharacterDefinition, ImageAsset, Scene, Story } from '../types'
+import { falasComExpressao } from '../expressoes'
 import { cenasQueUsam, escolhidos, type TipoEscolhido } from '../escolhidos'
 import { findCharacter } from '../characters'
 import { BackgroundPanel } from './BackgroundPanel'
@@ -31,6 +32,10 @@ interface SceneEditorProps {
   onRemover: (tipo: TipoEscolhido, id: string) => void
   onImportBackgrounds: (assets: ImageAsset[]) => void
   onImportCharacters: (assets: ImageAsset[]) => void
+  /** Imagens de personagem importadas e o que se faz com elas (ADR-0042). */
+  importadas: ImageAsset[]
+  onReposicionar: (imagens: ImageAsset[]) => void
+  onApagarExpressao: (personagemId: string, expressao: string, substituta: string) => void
 }
 
 /**
@@ -56,7 +61,10 @@ export function SceneEditor({
   onAdicionar,
   onRemover,
   onImportBackgrounds,
-  onImportCharacters
+  onImportCharacters,
+  importadas,
+  onReposicionar,
+  onApagarExpressao
 }: SceneEditorProps): JSX.Element {
   // Qual entrada da sequência aparece na caixa de diálogo do preview.
   const [selectedEntryId, setSelectedEntryId] = useState<string | null>(entradaInicial)
@@ -165,6 +173,10 @@ export function SceneEditor({
           onRemover={(id) => onRemover('personagens', id)}
           cenasQueUsam={(id) => cenasQueUsam(story, 'personagens', id)}
           onImport={onImportCharacters}
+          importadas={importadas}
+          onReposicionar={onReposicionar}
+          falasCom={(id, expressao) => falasComExpressao(story, id, expressao)}
+          onApagarExpressao={onApagarExpressao}
         />
       </aside>
     </div>

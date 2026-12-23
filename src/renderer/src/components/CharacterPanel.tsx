@@ -1,10 +1,17 @@
 import { useRef, useState, type JSX } from 'react'
-import type { CharacterDefinition, CharacterPosition, ImageAsset, SceneCharacters } from '../types'
+import type {
+  CharacterDefinition,
+  CharacterExpression,
+  CharacterPosition,
+  ImageAsset,
+  SceneCharacters
+} from '../types'
+import { urlAjustada } from '../ajuste'
 import { parseCharacterFileName } from '../characters'
 import { importarImagens } from '../importarImagens'
-import { nomeDoSprite } from '../nomeSprite'
 import { AssetGallery } from './AssetGallery'
-import { SpriteAdjuster } from './SpriteAdjuster'
+import { ExpressionsDialog } from './ExpressionsDialog'
+import { SpriteAdjuster, type ModoPosicionar } from './SpriteAdjuster'
 
 interface CharacterPanelProps {
   /** Todos os personagens disponíveis, já agrupados por identidade. */
@@ -19,6 +26,13 @@ interface CharacterPanelProps {
   /** Em quantas cenas o personagem aparece; só sai do projeto quando é zero. */
   cenasQueUsam: (id: string) => number
   onImport: (assets: ImageAsset[]) => void
+  /** Imagens de personagem importadas, no original. */
+  importadas: ImageAsset[]
+  /** Guarda a nova posição de imagens já importadas. */
+  onReposicionar: (imagens: ImageAsset[]) => void
+  /** Em quantas falas da história a expressão aparece. */
+  falasCom: (personagemId: string, expressao: string) => number
+  onApagarExpressao: (personagemId: string, expressao: string, substituta: string) => void
 }
 
 const LUGARES: { value: CharacterPosition; label: string }[] = [
@@ -43,16 +57,22 @@ export function CharacterPanel({
   onAdicionar,
   onRemover,
   cenasQueUsam,
-  onImport
+  onImport,
+  importadas,
+  onReposicionar,
+  falasCom,
+  onApagarExpressao
 }: CharacterPanelProps): JSX.Element {
   const [aberta, setAberta] = useState(false)
   // Imagens escolhidas no computador, à espera de posição. Só entram no
   // projeto quando o escritor conclui (ADR-0040).
   const [aPosicionar, setAPosicionar] = useState<{
+    modo: ModoPosicionar
     imagens: ImageAsset[]
-    expressaoDe?: CharacterDefinition
-    concluir: (prontas: ImageAsset[], expressao: string) => void
+    concluir: (prontas: ImageAsset[]) => void
   } | null>(null)
+  const [verExpressoesDe, setVerExpressoesDe] = useState<string | null>(null)
+  const pessoaVista = definitions.find((d) => d.id === verExpressoesDe)
   const [erro, setErro] = useState('')
   const arquivo = useRef<HTMLInputElement>(null)
   const pedida = useRef<CharacterDefinition | null>(null)
@@ -76,21 +96,50 @@ export function CharacterPanel({
     const pessoa = pedida.current
     if (!pessoa || arquivos.length === 0) return
     try {
-      const [imagem] = await importarImagens(arquivos)
+      const imagens = await importarImagens(arquivos)
       setErro('')
       setAPosicionar({
-        // Já com o personagem no nome: é ele que aparece ao fundo.
-        imagens: [{ ...imagem, label: nomeDoSprite(pessoa.id, 'nova') }],
-        expressaoDe: pessoa,
-        concluir: (prontas, expressao) => {
+        modo: { tipo: 'expressao', pessoa },
+        imagens,
+        concluir: (prontas) => {
           setAPosicionar(null)
-          if (prontas.length === 0) return
-          onImport(prontas.map((p) => ({ ...p, label: nomeDoSprite(pessoa.id, expressao) })))
+          if (prontas.length > 0) onImport(prontas)
         }
       })
     } catch {
       setErro('Não foi possível ler essa imagem.')
     }
+  }
+
+  function pedirImagem(pessoa: CharacterDefinition): void {
+    pedida.current = pessoa
+    arquivo.current?.click()
+  }
+
+  /** A imagem importada por trás de uma expressão; nada, se é da galeria. */
+  function imagemDe(expressao: CharacterExpression): ImageAsset | undefined {
+    return importadas.find((i) => urlAjustada(i) === expressao.url)
+  }
+
+  /** ADR-0042: quem está na mesma posição (importadas juntas) muda junto. */
+  function mudarPosicao(pessoa: CharacterDefinition, expressao: CharacterExpression): void {
+    const escolhida = imagemDe(expressao)
+    if (!escolhida) return
+    const mesma = JSON.stringify(escolhida.ajuste)
+    const outras = importadas.filter(
+      (i) =>
+        i.id !== escolhida.id &&
+        parseCharacterFileName(i.label).characterId === pessoa.id &&
+        JSON.stringify(i.ajuste) === mesma
+    )
+    setAPosicionar({
+      modo: { tipo: 'posicao', pessoa },
+      imagens: [escolhida, ...outras],
+      concluir: (prontas) => {
+        setAPosicionar(null)
+        if (prontas.length > 0) onReposicionar(prontas)
+      }
+    })
   }
 
   return (
@@ -116,19 +165,21 @@ export function CharacterPanel({
                   {pessoa.name}
                 </span>
                 <div className="expressoes">
-                  <span>
+                  <button
+                    type="button"
+                    className="expressoes-ver"
+                    aria-label={`Ver expressões de ${pessoa.name}`}
+                    onClick={() => setVerExpressoesDe(pessoa.id)}
+                  >
                     {pessoa.expressions.length === 1
                       ? '1 expressão'
                       : `${pessoa.expressions.length} expressões`}
-                  </span>
+                  </button>
                   <button
                     type="button"
                     className="lugar"
                     aria-label={`Adicionar expressão de ${pessoa.name}`}
-                    onClick={() => {
-                      pedida.current = pessoa
-                      arquivo.current?.click()
-                    }}
+                    onClick={() => pedirImagem(pessoa)}
                   >
                     + Expressão
                   </button>
@@ -163,7 +214,7 @@ export function CharacterPanel({
         </ul>
       )}
 
-      <input ref={arquivo} type="file" accept="image/*" hidden onChange={novaExpressao} />
+      <input ref={arquivo} type="file" accept="image/*" multiple hidden onChange={novaExpressao} />
       {erro && (
         <p role="alert" className="modal-error">
           {erro}
@@ -181,7 +232,7 @@ export function CharacterPanel({
       {aberta && (
         <AssetGallery
           titulo="Adicionar personagens"
-          dica="Marque quem participa da história. Para usar os seus desenhos, nomeie os arquivos como nome_expressão (ex.: maria_triste.png): as expressões se juntam sozinhas."
+          dica="Marque quem participa da história ou importe os seus desenhos."
           formato="retrato"
           itens={definitions.map((d) => ({
             id: d.id,
@@ -194,6 +245,7 @@ export function CharacterPanel({
           onImportar={(imagens) =>
             new Promise((resolve) => {
               setAPosicionar({
+                modo: { tipo: 'personagem' },
                 imagens,
                 concluir: (prontas) => {
                   setAPosicionar(null)
@@ -210,13 +262,27 @@ export function CharacterPanel({
         />
       )}
 
+      {pessoaVista && (
+        <ExpressionsDialog
+          pessoa={pessoaVista}
+          importada={(e) => imagemDe(e) !== undefined}
+          falasCom={(expressao) => falasCom(pessoaVista.id, expressao)}
+          onAdicionar={() => pedirImagem(pessoaVista)}
+          onMudarPosicao={(e) => mudarPosicao(pessoaVista, e)}
+          onApagar={(expressao, substituta) =>
+            onApagarExpressao(pessoaVista.id, expressao, substituta)
+          }
+          onFechar={() => setVerExpressoesDe(null)}
+        />
+      )}
+
       {aPosicionar && (
         <SpriteAdjuster
+          modo={aPosicionar.modo}
           imagens={aPosicionar.imagens}
           existentes={definitions}
-          expressaoDe={aPosicionar.expressaoDe}
           onConcluir={aPosicionar.concluir}
-          onCancelar={() => aPosicionar.concluir([], '')}
+          onCancelar={() => aPosicionar.concluir([])}
         />
       )}
     </section>

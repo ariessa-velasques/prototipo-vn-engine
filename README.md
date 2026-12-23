@@ -46,14 +46,12 @@ pelas abas do topo:
    expressões (ADR-0033). Importação de imagens do computador do escritor (salvas junto com o
    projeto). Ao importar um personagem, o escritor arrasta e dá zoom na
    imagem, como numa foto de perfil, com um personagem da galeria apagado
-   ao fundo como referência (ADR-0040). Para uma expressão nova, o botão
-   "+ Expressão" do personagem pede só o nome dela, sem renomear o arquivo
-   (ADR-0041).
-   **Sprites de personagem** seguem a convenção de nome
-   `personagem_expressao.png` (ex.: `maria_triste.png`): ao importar
-   vários arquivos, as expressões do mesmo personagem são agrupadas
-   sozinhas; sem "_" no nome, o arquivo vira um personagem de expressão
-   única.
+   ao fundo como referência (ADR-0040), e diz o nome do personagem e a
+   expressão; não é preciso renomear arquivos (ADR-0041, ADR-0042). Clicar
+   no número de expressões de um personagem abre a janela para mudar a
+   posição ou apagar.
+   Arquivos que já seguem a convenção `personagem_expressao.png` (ex.:
+   `maria_triste.png`) chegam com os nomes preenchidos e agrupados.
 2. **Ramificações (R4):** grafo da história (React Flow). Aresta rotulada
    = opção de escolha; aresta tracejada = continuação automática
    (`nextSceneId`). "+ Nova cena" cria um nó; arrastar do conector de um
@@ -223,7 +221,8 @@ prototipo/
             ├── revisao.ts         # pontas soltas da história, por regras fixas (ADR-0034)
             ├── escolhidos.ts      # personagens e fundos do projeto (ADR-0038)
             ├── ajuste.ts          # encaixe do sprite importado no quadro (ADR-0039)
-            ├── nomeSprite.ts      # nome dado às expressões adicionadas (ADR-0041)
+            ├── expressoes.ts      # troca de expressão nas falas ao apagar (ADR-0042)
+            ├── nomeSprite.ts      # nomes de personagem e expressão (ADR-0041, ADR-0042)
             ├── medirImagem.ts     # acha o desenho dentro da imagem importada
             ├── importarImagens.ts # lê imagens do computador como data URLs (R3)
             ├── useDialogo.ts      # foco e Esc nas janelas sobrepostas (ADR-0035)
@@ -239,6 +238,7 @@ prototipo/
             │   ├── CharacterPanel.tsx  # personagens do projeto + lugares do palco (R1)
             │   ├── AssetGallery.tsx    # janela da galeria, aberta pelos dois painéis
             │   ├── SpriteAdjuster.tsx  # posicionar o personagem ao importar (ADR-0040)
+            │   ├── ExpressionsDialog.tsx # expressões de um personagem (ADR-0042)
             │   ├── DialogueEditor.tsx  # falas (quem fala + expressão), escolha, próxima cena (R1/R4)
             │   ├── ScenePreview.tsx    # moldura do preview no editor (R1)
             │   ├── SceneStage.tsx      # palco compartilhado editor/jogo

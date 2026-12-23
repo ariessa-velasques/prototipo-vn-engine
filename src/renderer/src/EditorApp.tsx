@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type JSX } from 'react'
 import type { ImageAsset, ProjectFile, Scene, Story } from './types'
 import { createProject, createScene, isProjectFile } from './types'
-import { buildCharacterDefinitions } from './characters'
+import { buildCharacterDefinitions, parseCharacterFileName } from './characters'
 import { BUILTIN_BACKGROUNDS, BUILTIN_CHARACTERS } from './assetCatalog'
 import { revisarHistoria } from './revisao'
 import { adicionar, escolhidos, remover } from './escolhidos'
+import { trocarExpressao } from './expressoes'
 import { ReviewPanel } from './components/ReviewPanel'
 import { SceneEditor } from './components/SceneEditor'
 import { BranchEditor } from './components/BranchEditor'
@@ -314,6 +315,24 @@ export function EditorApp(): JSX.Element {
           onRemover={(tipo, id) => setStory((atual) => (atual ? remover(atual, tipo, id) : atual))}
           onImportBackgrounds={(assets) => setBackgrounds((list) => [...list, ...assets])}
           onImportCharacters={(assets) => setCharacters((list) => [...list, ...assets])}
+          importadas={characters.filter((a) => a.imported)}
+          onReposicionar={(imagens) =>
+            setCharacters((list) =>
+              list.map((a) => {
+                const nova = imagens.find((i) => i.id === a.id)
+                return nova ? { ...a, ajuste: nova.ajuste } : a
+              })
+            )
+          }
+          onApagarExpressao={(id, expressao, substituta) => {
+            setStory((atual) => (atual ? trocarExpressao(atual, id, expressao, substituta) : atual))
+            setCharacters((list) =>
+              list.filter((a) => {
+                const nome = parseCharacterFileName(a.label)
+                return !a.imported || nome.characterId !== id || nome.expression !== expressao
+              })
+            )
+          }}
         />
       )}
 

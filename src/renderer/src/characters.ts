@@ -15,10 +15,11 @@ import type {
   Scene
 } from './types'
 import { urlAjustada } from './ajuste'
+import { nomeLegivel } from './nomeSprite'
 
 export const DEFAULT_EXPRESSION = 'padrão'
 
-/** Converte um slug em rótulo legível ("aiko" → "Aiko"). */
+/** Rótulo da expressão ("muito-brava" → "Muito brava"). */
 function toLabel(slug: string): string {
   const clean = slug.replace(/[-_]+/g, ' ').trim()
   return clean.charAt(0).toUpperCase() + clean.slice(1)
@@ -56,7 +57,7 @@ export function buildCharacterDefinitions(assets: ImageAsset[]): CharacterDefini
     const { characterId, expression } = parseCharacterFileName(asset.label)
     let definition = byCharacter.get(characterId)
     if (!definition) {
-      definition = { id: characterId, name: toLabel(characterId), expressions: [] }
+      definition = { id: characterId, name: nomeLegivel(characterId), expressions: [] }
       byCharacter.set(characterId, definition)
     }
     if (definition.expressions.some((e) => e.name === expression)) continue
