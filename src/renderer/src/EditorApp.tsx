@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type JSX } from 'react'
-import type { ImageAsset, ProjectFile, Scene, Story } from './types'
+import type { ImageAsset, ProjectFile, Scene, Story, SoundAsset } from './types'
 import { createProject, createScene, isProjectFile } from './types'
 import { buildCharacterDefinitions, parseCharacterFileName } from './characters'
 import { BUILTIN_BACKGROUNDS, BUILTIN_CHARACTERS } from './assetCatalog'
@@ -9,6 +9,8 @@ import { trocarExpressao } from './expressoes'
 import { ReviewPanel } from './components/ReviewPanel'
 import { SceneEditor } from './components/SceneEditor'
 import { BranchEditor } from './components/BranchEditor'
+import { BUILTIN_SOUNDS } from './soundCatalog'
+import { sonsEmUso } from './trilha'
 import { direcaoAtual, posicaoLivre } from './organizarGrafo'
 import { DialogueBoxEditor } from './components/DialogueBoxEditor'
 import { MenuEditor } from './components/MenuEditor'
@@ -45,6 +47,7 @@ export function EditorApp(): JSX.Element {
   const [parteAparencia, setParteAparencia] = useState<'caixa' | 'menu'>('caixa')
   const [backgrounds, setBackgrounds] = useState<ImageAsset[]>(BUILTIN_BACKGROUNDS)
   const [characters, setCharacters] = useState<ImageAsset[]>(BUILTIN_CHARACTERS)
+  const [sons, setSons] = useState<SoundAsset[]>(BUILTIN_SOUNDS)
   // Fala a destacar quando a cena é aberta pela revisão (ADR-0034).
   const [entradaInicial, setEntradaInicial] = useState<string | null>(null)
   const [exporting, setExporting] = useState(false)
@@ -73,9 +76,10 @@ export function EditorApp(): JSX.Element {
       id: projetoId,
       story,
       importedBackgrounds: backgrounds.filter((a) => a.imported),
-      importedCharacters: characters.filter((a) => a.imported)
+      importedCharacters: characters.filter((a) => a.imported),
+      importedSounds: sonsEmUso(story, sons)
     }
-  }, [story, projetoId, backgrounds, characters])
+  }, [story, projetoId, backgrounds, characters, sons])
 
   /**
    * Salvamento automático (ADR-0023): o escritor não precisa lembrar de
@@ -102,7 +106,7 @@ export function EditorApp(): JSX.Element {
       }
     }, ESPERA_SALVAMENTO_MS)
     return () => clearTimeout(t)
-  }, [story, backgrounds, characters, projetoId, montarArquivo])
+  }, [story, backgrounds, characters, sons, projetoId, montarArquivo])
 
   async function abrirProjeto(id: string): Promise<void> {
     const r = await window.api?.biblioteca.ler(id)
@@ -133,6 +137,7 @@ export function EditorApp(): JSX.Element {
     setActiveSceneId(dados.story.startSceneId)
     setBackgrounds([...BUILTIN_BACKGROUNDS, ...dados.importedBackgrounds])
     setCharacters([...BUILTIN_CHARACTERS, ...dados.importedCharacters])
+    setSons([...BUILTIN_SOUNDS, ...(dados.importedSounds ?? [])])
     setMode('cena')
     setSalvamento({ tipo: 'ocioso' })
     setAvisoBiblioteca('')
@@ -330,6 +335,8 @@ export function EditorApp(): JSX.Element {
             setStory((atual) => (atual ? adicionar(atual, tipo, ids) : atual))
           }
           onRemover={(tipo, id) => setStory((atual) => (atual ? remover(atual, tipo, id) : atual))}
+          sons={sons}
+          onImportarSom={(som) => setSons((lista) => [...lista, som])}
           onImportBackgrounds={(assets) => setBackgrounds((list) => [...list, ...assets])}
           onImportCharacters={(assets) => setCharacters((list) => [...list, ...assets])}
           importadas={characters.filter((a) => a.imported)}
@@ -396,6 +403,8 @@ export function EditorApp(): JSX.Element {
           ) : (
             <MenuEditor
               story={story}
+              sons={sons}
+              onImportarSom={(som) => setSons((lista) => [...lista, som])}
               onStoryChange={(patch) =>
                 setStory((current) => (current ? { ...current, ...patch } : current))
               }
@@ -422,6 +431,7 @@ export function EditorApp(): JSX.Element {
           storyId={projetoId}
           backgrounds={backgrounds}
           characters={definitions}
+          sons={sons}
           onExit={() => setMode('grafo')}
         />
       )}

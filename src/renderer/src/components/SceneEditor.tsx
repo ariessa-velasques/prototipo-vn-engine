@@ -1,5 +1,5 @@
 import { useEffect, useState, type JSX } from 'react'
-import type { CharacterDefinition, ImageAsset, Scene, Story } from '../types'
+import type { CharacterDefinition, ImageAsset, Scene, Story, SoundAsset } from '../types'
 import { caixaDaHistoria } from '../caixaDialogo'
 import { falasComExpressao } from '../expressoes'
 import { cenasQueUsam, escolhidos, type TipoEscolhido } from '../escolhidos'
@@ -7,11 +7,15 @@ import { findCharacter } from '../characters'
 import { BackgroundPanel } from './BackgroundPanel'
 import { CharacterPanel } from './CharacterPanel'
 import { CampoTexto } from './CampoTexto'
+import { SoundPicker } from './SoundPicker'
 import { DialogueEditor } from './DialogueEditor'
 import { ScenePreview } from './ScenePreview'
 
 /** Uma ou duas frases: o leitor de tela lê isto antes da primeira fala. */
 const LIMITE_DESCRICAO = 200
+
+/** Valor de "Sem música" na lista; no modelo é `null`. */
+const SEM_MUSICA = '__nenhuma__'
 
 interface SceneEditorProps {
   /** A cena em edição. */
@@ -37,6 +41,8 @@ interface SceneEditorProps {
   importadas: ImageAsset[]
   onReposicionar: (imagens: ImageAsset[]) => void
   onApagarExpressao: (personagemId: string, expressao: string, substituta: string) => void
+  sons: SoundAsset[]
+  onImportarSom: (som: SoundAsset) => void
 }
 
 /**
@@ -65,7 +71,9 @@ export function SceneEditor({
   onImportCharacters,
   importadas,
   onReposicionar,
-  onApagarExpressao
+  onApagarExpressao,
+  sons,
+  onImportarSom
 }: SceneEditorProps): JSX.Element {
   // Qual entrada da sequência aparece na caixa de diálogo do preview.
   const [selectedEntryId, setSelectedEntryId] = useState<string | null>(entradaInicial)
@@ -150,6 +158,8 @@ export function SceneEditor({
           nextSceneId={scene.nextSceneId}
           allScenes={story.scenes}
           cast={cast}
+          sons={sons}
+          onImportarSom={onImportarSom}
           selectedEntryId={previewEntry?.id ?? null}
           onSelectEntry={setSelectedEntryId}
           onDialogueChange={(dialogue) => onPatchScene({ dialogue })}
@@ -204,6 +214,24 @@ export function SceneEditor({
           falasCom={(id, expressao) => falasComExpressao(story, id, expressao)}
           onApagarExpressao={onApagarExpressao}
         />
+        <section className="panel">
+          <h2 className="panel-title">Música</h2>
+          <SoundPicker
+            key={scene.id}
+            tipo="musica"
+            sons={sons}
+            valor={scene.musicId === null ? SEM_MUSICA : (scene.musicId ?? '')}
+            semSom={[
+              { valor: '', nome: 'Continuar a da cena anterior' },
+              { valor: SEM_MUSICA, nome: 'Sem música' }
+            ]}
+            rotulo="Música da cena"
+            onChange={(id) =>
+              onPatchScene({ musicId: id === '' ? undefined : id === SEM_MUSICA ? null : id })
+            }
+            onImportar={onImportarSom}
+          />
+        </section>
       </aside>
     </div>
   )

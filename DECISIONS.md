@@ -1439,3 +1439,65 @@ movimento ao sistema vê a mudança direta.
 **Verificado:** 5 testes automáticos (sentido, laço, cena solta, história de
 exemplo sem sobreposição e 400 cenas em menos de um segundo) e no
 aplicativo.
+
+---
+
+## ADR-0046 — Música e efeitos sonoros (2026-12-23)
+
+**Decisão:** cada cena pode ter uma música, cada fala um efeito, e o menu do
+jogo uma música própria. A ferramenta traz seis músicas e nove efeitos; o
+escritor também pode importar arquivos de som.
+
+- **A música continua:** uma cena sem escolha mantém a que já tocava. Assim
+  uma música cobre várias cenas sem ser marcada em cada uma. "Sem música" é
+  uma escolha à parte.
+- **No editor:** uma lista no fim do painel da cena, com botão de ouvir, e
+  uma nota (♪) na fala em uso.
+- **No jogo:** "Opções", no menu e durante a partida, reúne tamanho do texto
+  e volumes. Os botões A− e A+ saem da barra. "Voltar" e as partidas salvas
+  lembram a música do ponto.
+
+**Origem dos sons:** sintetizados por `ferramentas/som/gerar.py`, com notas
+escritas no próprio código, sem amostras de terceiros. O assistente de
+programação escreveu o código e as notas; na ferramenta não há geração de
+som (R2).
+
+**Como:** Web Audio, que repete a música sem corte e passa de uma para outra
+em 0,9 s. Os sons entram no aplicativo como texto, porque páginas abertas do
+disco não leem arquivos vizinhos com `fetch`.
+
+**Limites:** arquivo importado de até 12 MB, pois o projeto é um arquivo só,
+salvo inteiro a cada mudança. Só os sons importados em uso são gravados. Um
+som ilegível fica em silêncio e não interrompe a história.
+
+**Projetos anteriores:** abrem sem mudança e sem música.
+
+**Verificado:** 3 testes automáticos (continuidade da música, sons gravados,
+catálogo e arquivos) e, no aplicativo, o sinal de saída ao ouvir, parar,
+mudar o volume, avançar e sair. Nas músicas foram medidos volume, emenda da
+repetição e notas fora do acorde.
+
+**Pendente:** avaliação das músicas por pessoas; a verificação foi por
+medida, não de ouvido.
+
+---
+
+## ADR-0047 — Movimento na interface e no jogo (2026-12-23)
+
+**Decisão:** movimentos curtos, para mostrar o que mudou.
+
+- **Jogo:** a fala aparece aos poucos (48 letras por segundo) e o primeiro
+  toque a completa; a tela clareia quando o fundo muda; personagens e opções
+  entram em sequência.
+- **Editor:** botões cedem ao clique; janelas, listas e falas novas surgem.
+
+**Acessibilidade:** com o pedido de menos movimento do sistema, as animações
+somem e o texto começa inteiro. O texto aos poucos também se desliga nas
+Opções. O leitor de tela recebe a fala inteira, uma vez só, numa região
+separada da caixa. O texto que falta já ocupa o lugar dele, então a caixa
+não muda de tamanho.
+
+**Verificado:** no aplicativo e no jogo exportado: ritmo das letras, toque
+que completa, altura da caixa, região do leitor de tela e menos movimento.
+
+---

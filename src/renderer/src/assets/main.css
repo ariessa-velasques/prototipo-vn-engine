@@ -1772,6 +1772,148 @@
   cursor: pointer;
 }
 
+/* ---- Música e efeitos (ADR-0046) ---- */
+
+.som {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.som select {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--raio-campo);
+  background: var(--bg-input);
+  font-size: 13.5px;
+}
+
+.som-ouvir {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--raio-campo);
+  background: var(--bg-panel);
+  color: var(--accent);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.som-ouvir:hover {
+  background: var(--accent-soft);
+}
+
+.som .modal-error {
+  flex-basis: 100%;
+}
+
+/* Numa fala: só a nota, e só na fala em uso ou se houver som. */
+.dialogue-entry .som--compacto select {
+  flex: none;
+  appearance: none;
+  field-sizing: content;
+  max-width: 128px;
+  min-width: 34px;
+  text-align: center;
+  color: var(--text-2);
+  font-size: 13px;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.dialogue-entry:hover .som--compacto select,
+.dialogue-entry:focus-within .som--compacto select,
+.dialogue-entry.is-selected .som--compacto select,
+.som--compacto.tem-som select {
+  opacity: 1;
+}
+
+.opcoes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--text-1);
+  font-size: 15px;
+}
+
+.opcao {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) 52px;
+  align-items: center;
+  gap: 14px;
+  min-height: 44px;
+}
+
+.opcao-valor {
+  color: var(--text-2);
+  font-size: 13px;
+  text-align: right;
+}
+
+.opcao input[type='range'] {
+  width: 100%;
+  min-width: 0;
+}
+
+.opcao input {
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.opcao input[type='checkbox'] {
+  justify-self: start;
+  width: 20px;
+  height: 20px;
+}
+
+.opcao-fonte {
+  display: flex;
+  gap: 8px;
+}
+
+.opcao-fonte button {
+  min-width: 52px;
+  height: 38px;
+  border: 1.5px solid var(--traco);
+  border-radius: 8px;
+  background: var(--bg-panel);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.opcao-fonte button:last-child {
+  font-size: 18px;
+}
+
+.opcao-fonte button:hover:enabled {
+  background: var(--accent-soft);
+}
+
+.opcao-fonte button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.game-menu-opcoes {
+  width: min(460px, 100%);
+  padding: 18px 26px;
+  border: 1.5px solid var(--traco);
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: var(--folhas);
+}
+
+/* Sobre a imagem, o menu já é um cartão: sem moldura dentro de moldura. */
+.game-menu--com-imagem .game-menu-opcoes {
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  background: none;
+}
+
 /* ============================================================
    Modo de jogo
    ============================================================ */
@@ -1846,17 +1988,6 @@
 .player-choice-button:hover:enabled::before,
 .player-choice-button:focus-visible::before {
   width: 28px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .player-choice-button,
-  .player-choice-button::before {
-    transition: none;
-  }
-
-  .player-choice-button:hover:enabled {
-    transform: none;
-  }
 }
 
 .player-choice-button:hover:enabled {
@@ -2862,4 +2993,154 @@
 .react-flow__edge:focus-visible {
   --xy-edge-stroke: #252e34;
   --xy-edge-stroke-width: 4;
+}
+
+/* ============================================================
+   Movimento (ADR-0047): curto, e só para mostrar o que mudou
+   ============================================================ */
+
+@keyframes surgir {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes subir {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes abrir {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(6px);
+  }
+}
+
+.texto-por-vir {
+  visibility: hidden;
+}
+
+/* Botões cedem ao toque. */
+button {
+  transition:
+    transform 0.12s ease,
+    background-color 0.12s ease,
+    border-color 0.12s ease,
+    box-shadow 0.12s ease,
+    opacity 0.12s ease;
+}
+
+button:active:enabled {
+  transform: scale(0.96);
+}
+
+.toolbar-button--primary:hover:enabled {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(42, 38, 34, 0.18);
+}
+
+.toolbar-button--primary:active:enabled {
+  transform: scale(0.96);
+  box-shadow: none;
+}
+
+/* Janelas e listas */
+.modal,
+.save-painel {
+  animation: abrir 0.18s ease-out;
+}
+
+.modal-backdrop,
+.save-overlay {
+  animation: surgir 0.15s ease-out;
+}
+
+.lista-cenas:popover-open {
+  animation: abrir 0.14s ease-out;
+}
+
+.pessoa-detalhe {
+  animation: subir 0.16s ease-out;
+}
+
+.dialogue-entry {
+  animation: surgir 0.2s ease-out;
+}
+
+.branch-contexto > * {
+  animation: surgir 0.16s ease-out;
+}
+
+/* No jogo: a cena nova clareia, e quem chega entra no palco. */
+.player-root .cena-clareia {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: #1b1917;
+  pointer-events: none;
+  animation: clarear 0.7s ease-out forwards;
+}
+
+@keyframes clarear {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+.player-root .scene-stage-character {
+  animation: entrar 0.45s ease-out;
+}
+
+@keyframes entrar {
+  from {
+    opacity: 0;
+    margin-bottom: -14px;
+  }
+}
+
+.player-choice-veil {
+  animation: surgir 0.25s ease-out;
+}
+
+/* As opções chegam uma depois da outra. */
+.player-choices .player-choice-button,
+.game-menu-actions .player-choice-button {
+  animation: subir 0.28s ease-out backwards;
+}
+
+.player-choice-button:nth-of-type(2) {
+  animation-delay: 0.06s;
+}
+
+.player-choice-button:nth-of-type(3) {
+  animation-delay: 0.12s;
+}
+
+.player-choice-button:nth-of-type(n + 4) {
+  animation-delay: 0.18s;
+}
+
+.player-end {
+  animation: surgir 0.6s ease-out;
+}
+
+/* Quem pediu menos movimento ao sistema não vê nada disso. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  button:active:enabled,
+  .toolbar-button--primary:hover:enabled {
+    transform: none;
+  }
 }

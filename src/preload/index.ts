@@ -60,6 +60,8 @@ export interface SaveJogo {
   slot: number
   sceneId: string
   entryIndex: number
+  /** Música que tocava (ADR-0046); ausente nos saves antigos. */
+  musica?: string | null
   /** Para o jogador reconhecer o save sem abrir. */
   cena: string
   trecho: string

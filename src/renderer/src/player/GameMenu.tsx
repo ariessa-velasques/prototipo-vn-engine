@@ -1,5 +1,6 @@
 import { useState, type JSX } from 'react'
 import type { SaveJogo } from '../../../preload'
+import { Opcoes } from './Opcoes'
 import { SaveSlots } from './SaveSlots'
 
 interface GameMenuProps {
@@ -38,7 +39,7 @@ export function GameMenu({
   onLoadSlot,
   onQuit
 }: GameMenuProps): JSX.Element {
-  const [tela, setTela] = useState<'menu' | 'sobre' | 'saves'>('menu')
+  const [tela, setTela] = useState<'menu' | 'sobre' | 'saves' | 'opcoes'>('menu')
 
   // ADR-0024: com imagem de fundo, o conteúdo ganha uma superfície própria
   // — a legibilidade não pode depender da imagem que o escritor escolheu.
@@ -54,6 +55,28 @@ export function GameMenu({
           <p className="game-about-text">
             {about.trim() !== '' ? about : 'O escritor ainda não preencheu esta tela.'}
           </p>
+          <div className="game-menu-actions">
+            <button
+              type="button"
+              className="player-choice-button"
+              onClick={() => setTela('menu')}
+            >
+              Voltar
+            </button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (tela === 'opcoes') {
+    return (
+      <div className={classe} style={estilo}>
+        <div className="game-menu-conteudo">
+          <h1 className="game-menu-title game-menu-title--small">Opções</h1>
+          <div className="game-menu-opcoes">
+            <Opcoes />
+          </div>
           <div className="game-menu-actions">
             <button
               type="button"
@@ -121,6 +144,13 @@ export function GameMenu({
             onClick={() => setTela('sobre')}
           >
             Sobre
+          </button>
+          <button
+            type="button"
+            className="player-choice-button"
+            onClick={() => setTela('opcoes')}
+          >
+            Opções
           </button>
           <button
             type="button"

@@ -3,7 +3,9 @@ import type { SaveJogo } from '../../preload'
 import type { ProjectFile } from './types'
 import { BUILTIN_BACKGROUNDS, BUILTIN_CHARACTERS } from './assetCatalog'
 import { buildCharacterDefinitions } from './characters'
-import { StoryPlayer } from './player/StoryPlayer'
+import { BUILTIN_SOUNDS, SOM_ESCOLHER } from './soundCatalog'
+import { tocarEfeito, tocarMusica } from './player/som'
+import { StoryPlayer, type PontoDaHistoria } from './player/StoryPlayer'
 import { GameMenu } from './player/GameMenu'
 import projectData from '@story'
 
@@ -26,9 +28,11 @@ const characters = buildCharacterDefinitions([
   ...project.importedCharacters
 ])
 
+const sons = [...BUILTIN_SOUNDS, ...(project.importedSounds ?? [])]
+
 export function GameApp(): JSX.Element {
   const [jogando, setJogando] = useState(false)
-  const [inicio, setInicio] = useState<{ sceneId: string; entryIndex: number } | null>(null)
+  const [inicio, setInicio] = useState<PontoDaHistoria | null>(null)
   const [saves, setSaves] = useState<SaveJogo[]>([])
 
   // O <title> do HTML é o da ferramenta de autoria; no jogo exportado a
@@ -50,6 +54,17 @@ export function GameApp(): JSX.Element {
     recarregarSaves()
   }, [recarregarSaves, jogando])
 
+  useEffect(() => {
+    if (!jogando) tocarMusica(sons.find((s) => s.id === story.menuMusicId))
+  }, [jogando])
+
+  /** Começa do zero ou de uma partida salva. */
+  function comecar(ponto: PontoDaHistoria | null): void {
+    tocarEfeito(SOM_ESCOLHER, true)
+    setInicio(ponto)
+    setJogando(true)
+  }
+
   return (
     <div className="game-app">
       {jogando ? (
@@ -59,6 +74,7 @@ export function GameApp(): JSX.Element {
           inicio={inicio}
           backgrounds={backgrounds}
           characters={characters}
+          sons={sons}
           onExit={() => setJogando(false)}
           exitLabel="Voltar ao menu"
         />
@@ -69,18 +85,15 @@ export function GameApp(): JSX.Element {
           background={story.menuBackground ?? null}
           saves={saves}
           onStart={() => {
-            setInicio(null)
-            setJogando(true)
+            comecar(null)
           }}
           onContinue={(save) => {
-            setInicio({ sceneId: save.sceneId, entryIndex: save.entryIndex })
-            setJogando(true)
+            comecar(save)
           }}
           onLoadSlot={(slot) => {
             const save = saves.find((s) => s.slot === slot)
             if (!save) return
-            setInicio({ sceneId: save.sceneId, entryIndex: save.entryIndex })
-            setJogando(true)
+            comecar(save)
           }}
           onDeleteSave={async (saveId) => {
             await window.api?.saves.excluir(project.id, saveId)

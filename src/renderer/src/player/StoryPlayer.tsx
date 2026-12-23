@@ -1,20 +1,24 @@
 import { useEffect, useRef, useState, type CSSProperties, type JSX } from 'react'
 import type { SaveJogo } from '../../../preload'
-import type { CharacterDefinition, ImageAsset, Story } from '../types'
+import type { CharacterDefinition, ImageAsset, SoundAsset, Story } from '../types'
 import { findCharacter, resolveStageCharacters } from '../characters'
 import { caixaDaHistoria } from '../caixaDialogo'
 import { SceneStage } from '../components/SceneStage'
 import { useDialogo } from '../useDialogo'
+import { SOM_AVANCAR, SOM_ESCOLHER } from '../soundCatalog'
+import { musicaDaCena } from '../trilha'
+import { Opcoes } from './Opcoes'
 import { SaveSlots, idDoSlot } from './SaveSlots'
+import { ESCALAS_FONTE, lerPreferencias } from './preferencias'
+import { pararEfeito, tocarEfeito, tocarMusica } from './som'
+import { useTextoAosPoucos } from './useTextoAosPoucos'
 
-/** ADR-0032: tamanhos de fonte do jogo, como multiplicador do tamanho base. */
-const ESCALAS_FONTE = [1, 1.2, 1.4, 1.65]
-const CHAVE_FONTE = 'vn-jogo-tamanho-fonte'
-
-/** Lê a preferência guardada; qualquer valor estranho volta ao padrão. */
-function lerNivelFonte(): number {
-  const n = Number(window.localStorage?.getItem(CHAVE_FONTE))
-  return Number.isInteger(n) && n >= 0 && n < ESCALAS_FONTE.length ? n : 0
+/** Um ponto da partida: onde está e que música tocava ali. */
+export interface PontoDaHistoria {
+  sceneId: string
+  entryIndex: number
+  /** Ausente nos saves anteriores à trilha sonora. */
+  musica?: string | null
 }
 
 interface StoryPlayerProps {
@@ -22,10 +26,11 @@ interface StoryPlayerProps {
   /** Identidade do projeto: separa os saves de histórias diferentes. */
   storyId: string
   /** Ponto de partida vindo de um save (ADR-0025); ausente = do começo. */
-  inicio?: { sceneId: string; entryIndex: number } | null
+  inicio?: PontoDaHistoria | null
   backgrounds: ImageAsset[]
   /** Elenco do projeto, já agrupado por identidade (ADR-0016). */
   characters: CharacterDefinition[]
+  sons: SoundAsset[]
   /** Quando presente, exibe um botão para sair do jogo (voltar ao editor
    *  ou ao menu). */
   onExit?: () => void
@@ -56,6 +61,7 @@ export function StoryPlayer({
   inicio,
   backgrounds,
   characters,
+  sons,
   onExit,
   exitLabel = 'Voltar ao editor'
 }: StoryPlayerProps): JSX.Element {
@@ -73,18 +79,12 @@ export function StoryPlayer({
   const [escolhendoSlot, setEscolhendoSlot] = useState(false)
   const [saves, setSaves] = useState<SaveJogo[]>([])
   const janelaSave = useDialogo(escolhendoSlot, () => setEscolhendoSlot(false))
-  // ADR-0032: tamanho da fonte escolhido pelo jogador, lembrado entre
-  // partidas (localStorage, local à máquina — R3).
-  const [nivelFonte, setNivelFonte] = useState(lerNivelFonte)
-
-  function mudarFonte(delta: number): void {
-    const novo = Math.min(ESCALAS_FONTE.length - 1, Math.max(0, nivelFonte + delta))
-    setNivelFonte(novo)
-    window.localStorage?.setItem(CHAVE_FONTE, String(novo))
-  }
+  const [opcoesAbertas, setOpcoesAbertas] = useState(false)
+  const janelaOpcoes = useDialogo(opcoesAbertas, () => setOpcoesAbertas(false))
+  const [preferencias, setPreferencias] = useState(lerPreferencias)
   // ADR-0030: caminho percorrido, um ponto por avanço. "Voltar" desempilha.
   // Guarda posições, não cenas: voltar atravessa cenas e desfaz escolhas.
-  const [historico, setHistorico] = useState<{ sceneId: string; entryIndex: number }[]>([])
+  const [historico, setHistorico] = useState<PontoDaHistoria[]>([])
 
   const scene =
     story.scenes.find((s) => s.id === currentSceneId) ?? story.scenes[0]
@@ -93,9 +93,43 @@ export function StoryPlayer({
   const entry = scene.dialogue[entryIndex] ?? null
   const speaker = entry?.type === 'line' ? findCharacter(characters, entry.speakerId) : null
 
+  // ADR-0046: a música atravessa as cenas até uma delas pedir outra.
+  const cenaInicial = story.scenes.find((s) => s.id === story.startSceneId)
+  const [musica, setMusica] = useState<string | null>(() =>
+    inicioValido?.musica !== undefined
+      ? inicioValido.musica
+      : musicaDaCena(inicioValido ? scene : cenaInicial, null)
+  )
+  useEffect(() => {
+    tocarMusica(sons.find((s) => s.id === musica))
+  }, [musica, sons])
+
+  const efeito = !finished && entry?.type === 'line' ? entry.soundId : undefined
+  useEffect(() => {
+    const som = sons.find((s) => s.id === efeito)
+    if (som) tocarEfeito(som)
+  }, [efeito, scene.id, entryIndex, sons])
+
+  // Ao sair do jogo, silêncio.
+  useEffect(
+    () => () => {
+      tocarMusica(null)
+      pararEfeito()
+    },
+    []
+  )
+
+  // ADR-0047: a fala aparece aos poucos, se o jogador quiser.
+  const fala = finished ? '' : (entry?.text ?? '')
+  const texto = useTextoAosPoucos(
+    fala.length,
+    `${scene.id}:${entryIndex}:${historico.length}`,
+    preferencias.textoAosPoucos
+  )
+
   /** Marca o ponto atual no caminho antes de sair dele. */
   function registrarPasso(): void {
-    setHistorico((h) => [...h, { sceneId: scene.id, entryIndex }])
+    setHistorico((h) => [...h, { sceneId: scene.id, entryIndex, musica }])
   }
 
   function goToScene(targetSceneId: string | null | undefined): void {
@@ -107,6 +141,12 @@ export function StoryPlayer({
     }
     setCurrentSceneId(targetSceneId)
     setEntryIndex(0)
+    setMusica(
+      musicaDaCena(
+        story.scenes.find((s) => s.id === targetSceneId),
+        musica
+      )
+    )
   }
 
   function restart(): void {
@@ -114,6 +154,7 @@ export function StoryPlayer({
     setEntryIndex(0)
     setFinished(false)
     setHistorico([])
+    setMusica(musicaDaCena(cenaInicial, null))
   }
 
   /** ADR-0030: volta ao ponto anterior do caminho (também a partir do Fim). */
@@ -123,14 +164,21 @@ export function StoryPlayer({
     setHistorico(historico.slice(0, -1))
     setCurrentSceneId(anterior.sceneId)
     setEntryIndex(anterior.entryIndex)
+    setMusica(anterior.musica ?? null)
     setFinished(false)
   }
 
   // Clique em qualquer lugar do palco: avança uma entrada da sequência.
   function handleStageClick(): void {
     if (finished) return
+    // O primeiro clique mostra a fala inteira; o seguinte avança.
+    if (!texto.completo) {
+      texto.completar()
+      return
+    }
     // Numa escolha, o avanço acontece apenas pelos botões (R4).
     if (entry?.type === 'choice') return
+    tocarEfeito(SOM_AVANCAR, true)
     if (entryIndex + 1 < scene.dialogue.length) {
       registrarPasso()
       setEntryIndex(entryIndex + 1)
@@ -151,7 +199,7 @@ export function StoryPlayer({
     function aoTeclar(e: KeyboardEvent): void {
       if (e.key === 'Tab') focoPorTeclado.current = true
       if (e.key !== ' ' && e.key !== 'Enter') return
-      if (escolhendoSlot) return
+      if (escolhendoSlot || opcoesAbertas) return
       const foco = document.activeElement
       if (
         focoPorTeclado.current &&
@@ -160,7 +208,7 @@ export function StoryPlayer({
       )
         return
       e.preventDefault()
-      if (e.repeat || finished || entry?.type === 'choice') return
+      if (e.repeat || finished) return
       handleStageClick()
     }
     function aoClicar(): void {
@@ -189,6 +237,7 @@ export function StoryPlayer({
       slot,
       sceneId: scene.id,
       entryIndex,
+      musica,
       cena: scene.title,
       trecho: texto.length > 70 ? `${texto.slice(0, 70)}…` : texto,
       salvoEm: new Date().toISOString()
@@ -213,7 +262,7 @@ export function StoryPlayer({
   return (
     <div
       className="player-root"
-      style={{ '--escala-fonte': ESCALAS_FONTE[nivelFonte] } as CSSProperties}
+      style={{ '--escala-fonte': ESCALAS_FONTE[preferencias.nivelFonte] } as CSSProperties}
       onClick={handleStageClick}
     >
       <SceneStage
@@ -221,11 +270,13 @@ export function StoryPlayer({
         background={background}
         characters={stageCharacters}
         speakerName={finished ? '' : (speaker?.name ?? '')}
-        dialogueText={finished ? '' : (entry?.text ?? '')}
-        advanceHint={!finished && entry?.type !== 'choice'}
+        dialogueText={fala}
+        visiveis={texto.visiveis}
+        advanceHint={!finished && entry?.type !== 'choice' && texto.completo}
         // Sem descrição, só o nome de um fundo embutido serve de texto: o
         // de um importado é nome de arquivo.
         backgroundAlt={descricao || (background?.imported ? '' : (background?.label ?? ''))}
+        clarear
         anunciar
         anuncioAntes={!finished && entryIndex === 0 ? descricao : ''}
         anuncioDepois={anuncioDepois}
@@ -242,6 +293,7 @@ export function StoryPlayer({
                 className="player-choice-button"
                 onClick={(e) => {
                   e.stopPropagation()
+                  tocarEfeito(SOM_ESCOLHER, true)
                   goToScene(option.targetSceneId)
                 }}
               >
@@ -326,40 +378,43 @@ export function StoryPlayer({
         </div>
       )}
 
+      {opcoesAbertas && (
+        <div
+          className="save-overlay"
+          onClick={(e) => {
+            e.stopPropagation()
+            setOpcoesAbertas(false)
+          }}
+        >
+          <div
+            ref={janelaOpcoes}
+            className="save-painel"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="titulo-opcoes"
+            tabIndex={-1}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 id="titulo-opcoes" className="save-painel-titulo">
+              Opções
+            </h2>
+            <Opcoes onMudar={setPreferencias} />
+            <button
+              type="button"
+              className="player-choice-button"
+              onClick={() => setOpcoesAbertas(false)}
+            >
+              Voltar ao jogo
+            </button>
+          </div>
+        </div>
+      )}
+
       {!finished && (
         <div className="player-barra">
           <span role="status">
             {avisoSave && <span className="player-aviso">{avisoSave}</span>}
           </span>
-          {/* ADR-0032: ajuste do tamanho do texto, para quem joga. */}
-          <div className="player-fonte" role="group" aria-label="Tamanho do texto">
-            <button
-              type="button"
-              className="player-exit player-fonte-botao"
-              title="Diminuir o texto"
-              aria-label="Diminuir o texto"
-              disabled={nivelFonte === 0}
-              onClick={(e) => {
-                e.stopPropagation()
-                mudarFonte(-1)
-              }}
-            >
-              A−
-            </button>
-            <button
-              type="button"
-              className="player-exit player-fonte-botao player-fonte-botao--maior"
-              title="Aumentar o texto"
-              aria-label="Aumentar o texto"
-              disabled={nivelFonte === ESCALAS_FONTE.length - 1}
-              onClick={(e) => {
-                e.stopPropagation()
-                mudarFonte(1)
-              }}
-            >
-              A+
-            </button>
-          </div>
           <button
             type="button"
             className="player-exit"
@@ -381,7 +436,18 @@ export function StoryPlayer({
               abrirTelaDeSave()
             }}
           >
-            Salvar partida
+            Salvar
+          </button>
+          <button
+            type="button"
+            className="player-exit"
+            title="Tamanho do texto, música e efeitos"
+            onClick={(e) => {
+              e.stopPropagation()
+              setOpcoesAbertas(true)
+            }}
+          >
+            Opções
           </button>
           {onExit && (
             <button
@@ -392,7 +458,7 @@ export function StoryPlayer({
                 onExit()
               }}
             >
-              ✕ Sair do jogo
+              Sair
             </button>
           )}
         </div>

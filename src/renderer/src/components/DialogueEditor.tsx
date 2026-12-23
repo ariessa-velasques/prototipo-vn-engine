@@ -1,8 +1,15 @@
 import type { JSX } from 'react'
-import type { CharacterDefinition, DialogueChoice, DialogueEntry, Scene } from '../types'
+import type {
+  CharacterDefinition,
+  DialogueChoice,
+  DialogueEntry,
+  Scene,
+  SoundAsset
+} from '../types'
 import { createLine, createOption, lineToChoice } from '../types'
 import { findCharacter } from '../characters'
 import { CampoTexto } from './CampoTexto'
+import { SoundPicker } from './SoundPicker'
 
 /**
  * Limites de escrita, medidos pelo que cabe na caixa de diálogo do jogo
@@ -21,6 +28,8 @@ interface DialogueEditorProps {
   allScenes: Scene[]
   /** Elenco desta cena (personagens presentes), na ordem do palco. */
   cast: CharacterDefinition[]
+  sons: SoundAsset[]
+  onImportarSom: (som: SoundAsset) => void
   /** Entrada destacada no preview do palco. */
   selectedEntryId: string | null
   onSelectEntry: (entryId: string) => void
@@ -48,6 +57,8 @@ export function DialogueEditor({
   nextSceneId,
   allScenes,
   cast,
+  sons,
+  onImportarSom,
   selectedEntryId,
   onSelectEntry,
   onDialogueChange,
@@ -257,6 +268,16 @@ export function DialogueEditor({
                 limite={LIMITE_FALA}
                 linhasMax={4}
                 onChange={(valor) => patchEntry(entry.id, { text: valor })}
+              />
+              <SoundPicker
+                tipo="efeito"
+                compacto
+                sons={sons}
+                valor={entry.soundId ?? ''}
+                semSom={[{ valor: '', nome: '♪' }]}
+                rotulo={`Efeito sonoro da fala ${index + 1}`}
+                onChange={(id) => patchEntry(entry.id, { soundId: id || undefined })}
+                onImportar={onImportarSom}
               />
               <button
                 type="button"

@@ -1,9 +1,12 @@
 import { useRef, type JSX } from 'react'
-import type { Story } from '../types'
+import type { SoundAsset, Story } from '../types'
 import { GameMenu } from '../player/GameMenu'
+import { SoundPicker } from './SoundPicker'
 
 interface MenuEditorProps {
   story: Story
+  sons: SoundAsset[]
+  onImportarSom: (som: SoundAsset) => void
   onStoryChange: (patch: Partial<Story>) => void
 }
 
@@ -16,7 +19,12 @@ interface MenuEditorProps {
  * fundo (ADR-0024) são escolhidos aqui, salvos na Story e exibidos no
  * jogo exportado e no preview ao lado.
  */
-export function MenuEditor({ story, onStoryChange }: MenuEditorProps): JSX.Element {
+export function MenuEditor({
+  story,
+  sons,
+  onImportarSom,
+  onStoryChange
+}: MenuEditorProps): JSX.Element {
   const inputImagem = useRef<HTMLInputElement>(null)
 
   // R3: a imagem é lida como data URL — fica no projeto salvo e viaja no
@@ -53,6 +61,19 @@ export function MenuEditor({ story, onStoryChange }: MenuEditorProps): JSX.Eleme
             maxLength={2000}
             placeholder={'Escreva aqui as informações do seu jogo:\nautoria, créditos, agradecimentos…'}
             onChange={(e) => onStoryChange({ about: e.target.value })}
+          />
+        </div>
+
+        <div className="menu-editor-field">
+          <span className="menu-editor-rotulo">Música do menu</span>
+          <SoundPicker
+            tipo="musica"
+            sons={sons}
+            valor={story.menuMusicId ?? ''}
+            semSom={[{ valor: '', nome: 'Sem música' }]}
+            rotulo="Música do menu"
+            onChange={(id) => onStoryChange({ menuMusicId: id || undefined })}
+            onImportar={onImportarSom}
           />
         </div>
 

@@ -9,6 +9,8 @@ interface DialogueBoxProps {
   texto: string
   /** Lugar de quem fala: é para lá que o formato "balão" aponta. */
   lugar?: CharacterPosition
+  /** Quantas letras já aparecem (ADR-0047); ausente = todas. */
+  visiveis?: number
   /** Mostra a seta de "há mais adiante" no canto da caixa (ADR-0020). */
   seta?: boolean
 }
@@ -22,6 +24,7 @@ export function DialogueBox({
   nome,
   texto,
   lugar,
+  visiveis,
   seta = false
 }: DialogueBoxProps): JSX.Element {
   const textoDoNome = corDoTexto(aparencia.corNome)
@@ -39,7 +42,19 @@ export function DialogueBox({
   return (
     <div className={`dialogue-box dialogue-box--${aparencia.formato} ${aponta}`} style={cores}>
       {nome.trim() !== '' && <div className="dialogue-box-name">{nome}</div>}
-      {texto.trim() !== '' && <p className="dialogue-box-text">{texto}</p>}
+      {texto.trim() !== '' && (
+        <p className="dialogue-box-text">
+          {visiveis === undefined ? (
+            texto
+          ) : (
+            // O resto já ocupa o lugar dele: a caixa não muda de tamanho.
+            <>
+              {texto.slice(0, visiveis)}
+              <span className="texto-por-vir">{texto.slice(visiveis)}</span>
+            </>
+          )}
+        </p>
+      )}
       {/* Seta de avanço: convenção do gênero para "clique para continuar".
           Decorativa — o avanço é por clique em qualquer lugar (ADR-0020). */}
       {seta && (

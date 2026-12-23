@@ -71,7 +71,8 @@
         "graphPosition": {
           "x": 0,
           "y": 320
-        }
+        },
+        "musicId": "dia-tranquilo"
       },
       {
         "id": "s02",
@@ -204,7 +205,8 @@
         "graphPosition": {
           "x": 620,
           "y": 60
-        }
+        },
+        "musicId": "passeio"
       },
       {
         "id": "s11",
@@ -460,7 +462,8 @@
         "graphPosition": {
           "x": 1580,
           "y": 60
-        }
+        },
+        "musicId": "saudade"
       },
       {
         "id": "s20",
@@ -519,7 +522,8 @@
         "graphPosition": {
           "x": 620,
           "y": 340
-        }
+        },
+        "musicId": "misterio"
       },
       {
         "id": "s21",
@@ -661,7 +665,8 @@
         "graphPosition": {
           "x": 1260,
           "y": 300
-        }
+        },
+        "musicId": "passeio"
       },
       {
         "id": "s23",
@@ -713,7 +718,8 @@
         "graphPosition": {
           "x": 1260,
           "y": 470
-        }
+        },
+        "musicId": "dia-tranquilo"
       },
       {
         "id": "s24",
@@ -782,7 +788,8 @@
         "graphPosition": {
           "x": 1580,
           "y": 340
-        }
+        },
+        "musicId": "noite"
       },
       {
         "id": "s30",
@@ -848,7 +855,8 @@
         "graphPosition": {
           "x": 620,
           "y": 620
-        }
+        },
+        "musicId": "dia-tranquilo"
       },
       {
         "id": "s31",
@@ -983,7 +991,8 @@
         "graphPosition": {
           "x": 1260,
           "y": 580
-        }
+        },
+        "musicId": "passeio"
       },
       {
         "id": "s33",
@@ -1042,7 +1051,8 @@
         "graphPosition": {
           "x": 1260,
           "y": 760
-        }
+        },
+        "musicId": "noite"
       },
       {
         "id": "s34",
@@ -1111,7 +1121,8 @@
         "graphPosition": {
           "x": 1580,
           "y": 620
-        }
+        },
+        "musicId": "noite"
       },
       {
         "id": "s40",
@@ -1156,7 +1167,8 @@
         "graphPosition": {
           "x": 1900,
           "y": 20
-        }
+        },
+        "musicId": "passeio"
       },
       {
         "id": "s41",
@@ -1246,7 +1258,8 @@
         "graphPosition": {
           "x": 1900,
           "y": 300
-        }
+        },
+        "musicId": "passeio"
       },
       {
         "id": "s43",
@@ -1343,7 +1356,8 @@
         "graphPosition": {
           "x": 1900,
           "y": 580
-        }
+        },
+        "musicId": "dia-tranquilo"
       },
       {
         "id": "s45",
@@ -1390,7 +1404,8 @@
           "y": 760
         }
       }
-    ]
+    ],
+    "menuMusicId": "dia-tranquilo"
   },
   "importedBackgrounds": [],
   "importedCharacters": []

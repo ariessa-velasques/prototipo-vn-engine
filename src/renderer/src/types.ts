@@ -29,6 +29,16 @@ export interface ImageAsset {
   ajuste?: AjusteSprite
 }
 
+/** Uma música ou um efeito sonoro, da engine ou importado (ADR-0046). */
+export interface SoundAsset {
+  id: string
+  label: string
+  kind: 'musica' | 'efeito'
+  /** Só nos importados: o arquivo, como data URL. */
+  url?: string
+  imported?: boolean
+}
+
 /** Onde a imagem fica dentro do quadro de 600 × 900 dos personagens. */
 export interface AjusteSprite {
   /** Centro da imagem. */
@@ -90,6 +100,8 @@ export interface DialogueLine {
   expression: string
   /** Texto da fala, digitado pelo escritor (R2). */
   text: string
+  /** Efeito sonoro tocado quando a fala aparece (ADR-0046). */
+  soundId?: string
 }
 
 /**
@@ -136,6 +148,11 @@ export interface Scene {
    * anteriores.
    */
   description?: string
+  /**
+   * Música da cena (ADR-0046). Ausente = continua a que estava tocando;
+   * null = silêncio.
+   */
+  musicId?: string | null
   /** Personagens no palco, por posição (identidade do personagem ou null). */
   characters: SceneCharacters
   /** Sequência ordenada de falas/escolha percorrida com "avançar". */
@@ -176,6 +193,8 @@ export interface Story {
    * (ADR-0024). Ausente/null = fundo padrão de formas pastéis.
    */
   menuBackground?: string | null
+  /** Música do menu do jogo; ausente = sem música (ADR-0046). */
+  menuMusicId?: string
   /** Aparência da caixa de diálogo; ausente = padrão (ADR-0043). */
   dialogueBox?: CaixaDialogo
   startSceneId: string
@@ -212,6 +231,8 @@ export interface ProjectFile {
    * reinterpretadas ao abrir o projeto (ADR-0016).
    */
   importedCharacters: ImageAsset[]
+  /** Sons importados em uso na história; ausente nos projetos anteriores. */
+  importedSounds?: SoundAsset[]
 }
 
 /** Validação mínima de um arquivo de projeto aberto do disco. */

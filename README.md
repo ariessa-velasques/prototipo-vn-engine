@@ -50,6 +50,8 @@ pelas abas do topo:
    expressão; não é preciso renomear arquivos (ADR-0041, ADR-0042). Clicar
    no número de expressões de um personagem abre a janela para mudar a
    posição ou apagar.
+   Cada cena pode ter uma música e cada fala um efeito sonoro, da engine
+   ou do computador (ADR-0046).
    Arquivos que já seguem a convenção `personagem_expressao.png` (ex.:
    `maria_triste.png`) chegam com os nomes preenchidos e agrupados.
 2. **Ramificações (R4):** grafo da história (React Flow). Aresta rotulada
@@ -62,15 +64,16 @@ pelas abas do topo:
    (ADR-0031).
 3. **Aparência, caixa de diálogo:** seis formatos e cores à escolha, com prévia; a
    cor das letras se ajusta para ficar sempre legível (ADR-0043).
-4. **Aparência, menu do jogo:** edita o título do jogo e o texto da tela "Sobre"
-   (autoria, créditos), com preview ao vivo do menu (estrutura fixa:
-   Jogar, Sobre, Sair — **adicional de demonstração, adicionado depois
+4. **Aparência, menu do jogo:** edita o título do jogo, a música do menu e o
+   texto da tela "Sobre" (autoria, créditos), com preview ao vivo do menu (estrutura fixa:
+   Jogar, Sobre, Opções, Sair — **adicional de demonstração, adicionado depois
    e fora do escopo formal R1–R4**, ADR-0011/0013).
 5. **Jogar:** percorre a história em tela cheia — cada clique avança uma
    fala, e uma seta piscante no canto da caixa de diálogo indica que há
    mais adiante; Espaço e Enter também avançam, e "← Voltar" retorna à
-   fala anterior, inclusive para antes de uma escolha (ADR-0030); A− e
-   A+ ajustam o tamanho do texto (ADR-0032); a
+   fala anterior, inclusive para antes de uma escolha (ADR-0030);
+   "Opções" reúne tamanho do texto (ADR-0032), volume da música e dos
+   efeitos (ADR-0046) e o texto aos poucos (ADR-0047); a
    escolha mostra as opções como botões; sem escolha e sem próxima
    cena, fim.
 
@@ -84,7 +87,7 @@ ou macOS (R3, ADR-0017).
 
 O **jogo exportado** abre no menu inicial e roda a história embutida no
 executável — incluindo imagens importadas pelo escritor. Durante a
-leitura, **Salvar partida** abre uma tela com **cinco lotes** numerados:
+leitura, **Salvar** abre uma tela com **cinco lotes** numerados:
 o jogador escolhe onde gravar, e regravar num lote ocupado pede
 confirmação. O menu então oferece **Continuar** (retoma o mais recente) e
 **Carregar jogo**, que mostra os mesmos cinco lotes com cena, trecho e
@@ -114,11 +117,13 @@ de rastreabilidade requisito → código do
 | **Persistência de projetos (`.vnproj`)** | Arquivo único e autocontido (história + imagens importadas), gravado de forma atômica. | Nenhuma; o mapeamento não trata de salvar/abrir projetos. Respeita R3 por ser 100% local. | ADR-0014 |
 | **Biblioteca de projetos + salvamento automático** | Primeira tela: lista os projetos pelo nome, com continuar, criar, duplicar, excluir e importar. O projeto aberto é salvo sozinho. | Nenhuma; é o que permite ao escritor voltar ao próprio trabalho. Respeita R3 por ser 100% local. | ADR-0023, ADR-0026 |
 | **Imagem de fundo do menu** | O escritor envia a arte de fundo do menu do jogo. | Nenhuma; extensão do menu, que já é adicional. | ADR-0024 |
-| **Partidas salvas no jogo** | "Salvar partida" abre cinco lotes numerados; "Continuar" e "Carregar jogo" no menu. | Nenhuma; o mapeamento não trata de saves. Respeita R3 por ser 100% local. | ADR-0025, ADR-0028 |
+| **Partidas salvas no jogo** | "Salvar" abre cinco lotes numerados; "Continuar" e "Carregar jogo" no menu. | Nenhuma; o mapeamento não trata de saves. Respeita R3 por ser 100% local. | ADR-0025, ADR-0028 |
 | **Galeria ampliada** | Mais 12 personagens (seis expressões cada) e 12 cenários embutidos, desenhados em código. | Nenhuma nova: é conteúdo de exemplo para o R1, que já é atendido pela seleção e pela importação de imagens. | ADR-0033 |
 | **Revisão da história** | Aba "Revisar" que aponta pontas soltas (opção sem destino, cena inalcançável, fala em branco) e abre a cena de cada uma. Regras fixas, sem IA. | Nenhuma nova; apoia o R4 e respeita o R2, pois só aponta. | ADR-0034 |
 | **Teclado e leitor de tela** | Falas anunciadas no jogo, descrição de cena, grafo operável pelo teclado, janelas que fecham com Esc. | Nenhuma nova; acessibilidade do que já existia. | ADR-0035 |
 | **Interface de papelaria** | Editor e jogo com página pontilhada, fitas adesivas e marcadores de página, desenhados em CSS, em tons neutros. | Nenhuma nova; aparência do que já existia. | ADR-0036, ADR-0037 |
+| **Música e efeitos sonoros** | Seis músicas e nove efeitos embutidos, ou arquivos do escritor; volume nas opções do jogo. | Nenhuma; o mapeamento não trata de som. Respeita R3: tudo local. | ADR-0046 |
+| **Movimento** | Texto aos poucos, transições de cena e resposta dos botões; respeita o pedido de menos movimento do sistema. | Nenhuma; aparência do que já existia. | ADR-0047 |
 
 Importação de imagens do próprio escritor (ADR-0004), elenco de até três
 personagens por cena (ADR-0015), expressões por fala (ADR-0016) e
@@ -226,6 +231,8 @@ prototipo/
             ├── ajuste.ts          # encaixe do sprite importado no quadro (ADR-0039)
             ├── expressoes.ts      # troca de expressão nas falas ao apagar (ADR-0042)
             ├── organizarGrafo.ts  # desenho automático do grafo (ADR-0045)
+            ├── soundCatalog.ts    # músicas e efeitos embutidos (ADR-0046)
+            ├── trilha.ts          # regras da música entre cenas (ADR-0046)
             ├── caixaDialogo.ts    # formatos, cores e contraste da caixa (ADR-0043)
             ├── nomeSprite.ts      # nomes de personagem e expressão (ADR-0041, ADR-0042)
             ├── medirImagem.ts     # acha o desenho dentro da imagem importada

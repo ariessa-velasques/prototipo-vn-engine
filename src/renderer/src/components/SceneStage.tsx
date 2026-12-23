@@ -15,6 +15,10 @@ interface SceneStageProps {
   dialogueText?: string
   /** Mostra a seta de "há mais adiante" no canto da caixa (ADR-0020). */
   advanceHint?: boolean
+  /** No jogo, clareia a tela quando o fundo muda (ADR-0047). */
+  clarear?: boolean
+  /** Quantas letras da fala já aparecem (ADR-0047); ausente = todas. */
+  visiveis?: number
   /** O que se vê no fundo, para leitor de tela; vazio = decorativo. */
   backgroundAlt?: string
   /**
@@ -49,6 +53,8 @@ export function SceneStage({
   speakerName = '',
   dialogueText = '',
   advanceHint = false,
+  visiveis,
+  clarear = false,
   backgroundAlt = '',
   anunciar = false,
   anuncioAntes = '',
@@ -66,7 +72,8 @@ export function SceneStage({
 
       {characters.map((character) => (
         <img
-          key={character.position}
+          // Outra pessoa no lugar é outra imagem: entra com a animação.
+          key={`${character.position}-${character.characterId}`}
           className={`scene-stage-character scene-stage-character--${character.position} ${
             someoneSpeaking && !character.speaking ? 'is-dimmed' : ''
           }`}
@@ -76,21 +83,34 @@ export function SceneStage({
         />
       ))}
 
-      {/* A região existe desde o começo, mesmo vazia: leitores de tela só
-          anunciam mudanças dentro de uma região que já estava na página. */}
-      <div aria-live={anunciar ? 'polite' : undefined} aria-atomic={anunciar || undefined}>
-        {anuncioAntes && <p className="so-leitor">{anuncioAntes}</p>}
-        {hasDialogue && (
+      {clarear && <div key={background?.id} className="cena-clareia" />}
+
+      {/* No jogo, quem usa leitor de tela ouve a fala pela região abaixo,
+          inteira e uma vez só, mesmo que na tela ela apareça aos poucos. */}
+      {hasDialogue && (
+        <div aria-hidden={anunciar || undefined}>
           <DialogueBox
             aparencia={caixa}
             nome={speakerName}
             texto={dialogueText}
             lugar={characters.find((c) => c.speaking)?.position}
+            visiveis={visiveis}
             seta={advanceHint}
           />
-        )}
-        {anuncioDepois && <p className="so-leitor">{anuncioDepois}</p>}
-      </div>
+        </div>
+      )}
+
+      {/* A região existe desde o começo, mesmo vazia: leitores de tela só
+          anunciam mudanças dentro de uma região que já estava na página. */}
+      {anunciar && (
+        <div aria-live="polite" aria-atomic="true">
+          {anuncioAntes && <p className="so-leitor">{anuncioAntes}</p>}
+          {hasDialogue && (
+            <p className="so-leitor">{[speakerName, dialogueText].filter(Boolean).join(': ')}</p>
+          )}
+          {anuncioDepois && <p className="so-leitor">{anuncioDepois}</p>}
+        </div>
+      )}
 
       {children}
     </div>
