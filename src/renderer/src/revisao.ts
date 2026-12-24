@@ -176,5 +176,39 @@ export function revisarHistoria(
     })
   }
 
+  // Um trecho prende o jogador: quem entra nele nunca mais chega a um fim
+  // (ADR-0053). Parte de onde a história para e volta pelos caminhos; o que
+  // sobra está preso. O aviso sai só na entrada do trecho, não em cada cena.
+  const paraAqui = (c: Scene): boolean => {
+    const escolha = escolhaFinal(c)
+    if (!escolha) return !existentes.has(c.nextSceneId ?? '')
+    // Pontas soltas já têm aviso próprio; aqui contam como parada.
+    return (
+      escolha.options.length === 0 || escolha.options.some((o) => !existentes.has(o.targetSceneId))
+    )
+  }
+  const visitadas = story.scenes.filter((c) => alcancadas.has(c.id))
+  const chegadas = new Map<string, string[]>()
+  for (const c of visitadas) {
+    for (const d of destinos(c, existentes)) chegadas.set(d, [...(chegadas.get(d) ?? []), c.id])
+  }
+  const livres = new Set<string>()
+  const voltar = visitadas.filter(paraAqui).map((c) => c.id)
+  while (voltar.length > 0) {
+    const id = voltar.pop()!
+    if (livres.has(id)) continue
+    livres.add(id)
+    voltar.push(...(chegadas.get(id) ?? []))
+  }
+  for (const c of visitadas) {
+    if (livres.has(c.id) || !chegadas.get(c.id)?.some((id) => livres.has(id))) continue
+    avisos.push({
+      id: `${c.id}:sem-saida`,
+      nivel: 'atencao',
+      sceneId: c.id,
+      texto: 'Quem entra nesta cena não chega mais a um fim: os caminhos daqui andam em círculo.'
+    })
+  }
+
   return avisos
 }

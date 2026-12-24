@@ -173,7 +173,7 @@ não inflar a evidência de atendimento aos requisitos (ADR-0018).
 | Biblioteca de projetos e salvamento automático | `components/ProjectLibrary.tsx`, IPC `biblioteca:*` em `src/main/index.ts`, ponte em `src/preload/index.ts` | Nenhuma; é o que permite ao escritor voltar ao próprio trabalho. Respeita R3 por ser 100% local. | ADR-0023, ADR-0026 |
 | Partidas salvas no jogo | IPC `saves:*` em `src/main/index.ts` (registrado também no build de jogo), `player/SaveSlots.tsx` (os cinco lotes, tela compartilhada entre salvar e carregar), `StoryPlayer.tsx` (salvar), `GameMenu.tsx` (Continuar / Carregar jogo) | Nenhuma; o mapeamento não trata de saves. Respeita R3 por ser 100% local. | ADR-0025, ADR-0028 |
 | Galeria ampliada (12 personagens e 12 cenários) | `assetCatalog.ts` (catálogo), `assets/characters` e `assets/backgrounds` (SVGs), `ferramentas/arte` (código que os desenha; não entra no aplicativo) | Nenhuma nova; conteúdo de exemplo para o R1. | ADR-0033 |
-| Revisão da história | `revisao.ts` (regras, função pura), `components/ReviewPanel.tsx` (aba), `testes/revisao.test.ts` | Nenhuma nova; apoia o R4 e respeita o R2 (só aponta, sem IA). | ADR-0034 |
+| Revisão da história | `revisao.ts` (regras, função pura), `components/ReviewPanel.tsx` (aba), `testes/revisao.test.ts` | Nenhuma nova; apoia o R4 e respeita o R2 (só aponta, sem IA). | ADR-0034, ADR-0053 |
 | Teclado e leitor de tela | `SceneStage.tsx` e `StoryPlayer.tsx` (anúncios), `BranchEditor.tsx` (grafo), `useDialogo.ts` (janelas), `Scene.description` | Nenhuma nova; acessibilidade do que já existia. | ADR-0035 |
 | Atalhos, tela ampliada e alto contraste | `historico.ts`, `foco.ts`, `ShortcutsDialog.tsx`, `EditorApp.tsx` e `StoryPlayer.tsx` (teclas), `criarMenu` em `src/main/index.ts` (zoom), `main.css` | Nenhuma nova; acessibilidade do que já existia. | ADR-0051 |
 | Roteiro em texto | `roteiro/comum.ts` (o que é cada linha), `roteiro/ler.ts`, `roteiro/escrever.ts`, `src/main/roteiro.ts` (arquivos no disco), `ScriptImportDialog.tsx` (avisos), `ExportDialog.tsx`, `testes/roteiro.test.ts` | Nenhuma nova; opcional ao lado do R1. | ADR-0052 |
@@ -197,10 +197,9 @@ constam na tabela de rastreabilidade.
   exige wine; `.dmg` exige macOS. Gerar para o sistema em que o editor
   roda sempre funciona. O pipeline foi validado ponta a ponta pela
   interface, com o executável Linux (AppImage) rodando fora do projeto.
-- A revisão (ADR-0034) aponta fluxos quebrados e cenas órfãs, mas não
-  impede jogar nem exportar; no jogo, um destino inexistente encerra a
-  história.
-- Entrada, saída e reposicionamento de personagem no meio de uma cena
-  estão fora de escopo por decisão de modelo (ADR-0016): o elenco é fixo
-  por cena, e a forma de expressar essas mudanças é encadear outra cena
-  com `nextSceneId`.
+- A revisão (ADR-0034) aponta fluxos quebrados, cenas órfãs e círculos sem
+  saída (ADR-0053), mas não impede jogar nem exportar; no jogo, um destino
+  inexistente encerra a história.
+- Cada personagem tem uma entrada e uma saída por cena (ADR-0049). Mudar
+  de lugar no meio da cena está fora de escopo (ADR-0016): a forma de
+  expressar isso é encadear outra cena com `nextSceneId`.

@@ -1692,3 +1692,30 @@ aplicativo, importar, corrigir, exportar e importar de novo, com imagens e som.
 **Não verificado:** com pessoas que escrevem.
 
 ---
+
+## ADR-0053 — Aviso de trecho em círculo sem saída (2026-12-23)
+
+**Decisão:** a aba **Revisar** passa a avisar quando o jogador entra num
+trecho da história de onde não chega mais a nenhum fim.
+
+**Contexto:** o grafo pode ter ciclos, e voltar a uma cena é um recurso comum
+do gênero. A revisão (ADR-0034) só avisava quando a história inteira não tinha
+fim. Se um caminho terminava e outro prendia o jogador, nada aparecia.
+
+**Regra:** a partir de cada cena onde a história para, a revisão volta pelos
+caminhos e marca de onde dá para chegar ali. As cenas alcançáveis que sobram
+estão presas. O aviso aparece só na entrada do trecho, não em cada cena dele.
+
+- Voltar a uma cena que tem saída não gera aviso.
+- Uma opção sem destino, ou uma escolha sem opções, já tem aviso próprio e
+  conta como parada, para o mesmo erro não aparecer duas vezes.
+- Entra em "Vale conferir": um círculo pode ser intencional. Não impede jogar
+  nem exportar.
+
+**R2:** regra fixa, sem IA; só aponta.
+
+**Verificado:** 4 testes automáticos (círculo de duas cenas, cena que volta
+para si mesma, volta com saída, opção sem destino dentro do círculo) e, no
+aplicativo, o aviso na cena certa.
+
+---

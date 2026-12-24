@@ -87,6 +87,52 @@ test('história em círculo não tem fim', () => {
   ])
 })
 
+test('trecho em círculo avisa uma vez, na entrada', () => {
+  assert.deepEqual(
+    regras(
+      cena('a', { dialogue: escolha(['Sair', 'fim'], ['Entrar', 'b']) }),
+      cena('b', { nextSceneId: 'c' }),
+      cena('c', { nextSceneId: 'd' }),
+      cena('d', { nextSceneId: 'c' }),
+      cena('fim')
+    ),
+    ['atencao b:sem-saida']
+  )
+})
+
+test('cena que só volta para si mesma prende o jogador', () => {
+  assert.deepEqual(
+    regras(
+      cena('a', { dialogue: escolha(['Sair', 'fim'], ['Entrar', 'b']) }),
+      cena('b', { nextSceneId: 'b' }),
+      cena('fim')
+    ),
+    ['atencao b:sem-saida']
+  )
+})
+
+test('voltar a uma cena com saída não gera aviso', () => {
+  assert.deepEqual(
+    regras(
+      cena('a', { dialogue: escolha(['Sair', 'fim'], ['Perguntar', 'b']) }),
+      cena('b', { nextSceneId: 'a' }),
+      cena('fim')
+    ),
+    []
+  )
+})
+
+test('opção sem destino dentro do círculo gera só o aviso dela', () => {
+  assert.deepEqual(
+    regras(
+      cena('a', { dialogue: escolha(['Sair', 'fim'], ['Entrar', 'b']) }),
+      cena('b', { dialogue: escolha(['De novo', 'b'], ['Ir', '']) }),
+      cena('fim')
+    ),
+    ['problema b:opcao-sem-destino']
+  )
+})
+
 test('fala em branco e personagem fora do palco', () => {
   const vazio = { esquerda: null, centro: null, direita: null }
   assert.deepEqual(regras(cena('a', { characters: vazio })), ['problema a:fora-do-palco'])
