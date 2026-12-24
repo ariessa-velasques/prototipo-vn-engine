@@ -16,7 +16,7 @@ import type {
 } from './types'
 import { urlAjustada } from './ajuste'
 import { DEFAULT_EXPRESSION, nomeLegivel, parseCharacterFileName } from './nomeSprite'
-import { estaNoPalco } from './palco'
+import { estaNoPalco, ficaEscuro } from './palco'
 
 export { parseCharacterFileName }
 
@@ -75,6 +75,8 @@ export interface StageCharacter {
   alt: string
   /** true quando é quem fala na entrada atual (destaque visual). */
   speaking: boolean
+  /** Recua na cena: outra pessoa, ou a narração, está com a palavra. */
+  escuro: boolean
 }
 
 const POSITIONS: CharacterPosition[] = ['esquerda', 'centro', 'direita']
@@ -119,7 +121,8 @@ export function resolveStageCharacters(
         expressao && expressao !== DEFAULT_EXPRESSION
           ? `${definition.name}, ${expressao}`
           : definition.name,
-      speaking: characterId === speakingId
+      speaking: characterId === speakingId,
+      escuro: ficaEscuro(activeEntry, characterId)
     })
   }
   return result

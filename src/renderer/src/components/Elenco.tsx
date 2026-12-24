@@ -59,7 +59,6 @@ export function Elenco({ characters, lugar, entrarNoInicio }: ElencoProps): JSX.
     setPalco(palco)
   }
 
-  const alguemFala = characters.some((c) => c.speaking)
   const chegada = { ja: 'is-chegando', espera: 'is-chegando is-espera' }
 
   return (
@@ -73,7 +72,7 @@ export function Elenco({ characters, lugar, entrarNoInicio }: ElencoProps): JSX.
             className={[
               'scene-stage-character',
               `scene-stage-character--${c.position}`,
-              alguemFala && !c.speaking ? 'is-dimmed' : '',
+              c.escuro ? 'is-dimmed' : '',
               chegou ? chegada[chegou] : ''
             ].join(' ')}
             src={c.url}

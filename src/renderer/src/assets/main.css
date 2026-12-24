@@ -951,7 +951,7 @@
 
 /* Quem não está falando recua um passo (convenção do gênero). */
 .scene-stage-character.is-dimmed {
-  filter: brightness(0.8) saturate(0.85) drop-shadow(0 6px 14px rgba(42, 38, 34, 0.18));
+  filter: brightness(0.7) saturate(0.85) drop-shadow(0 6px 14px rgba(42, 38, 34, 0.18));
 }
 
 /*

@@ -1832,3 +1832,21 @@ fala com carinha e bochechas coradas, em fundo rosa.
 ícone dentro do executável gerado.
 
 ---
+
+## ADR-0057: Personagens escurecem também na narração (2026-12-24)
+
+**Contexto:** quem não está falando fica mais escuro, mas só quando outra
+pessoa da cena falava. Na narração todos ficavam claros, como se todos
+estivessem com a palavra.
+
+**Decisão:** na narração, ou quando fala alguém que não está no palco, todos
+escurecem. Numa escolha, ou numa narração ainda em branco no editor, ninguém
+escurece. O tom ficou um pouco mais escuro, para aparecer também em fotos.
+
+Vale do mesmo modo para personagens da galeria, criados e importados, na
+prévia, no teste e no jogo exportado (`ficaEscuro`, em `palco.ts`).
+
+**Verificado:** 1 teste automático novo e, no aplicativo, uma cena com um
+personagem importado e um da galeria.
+
+---

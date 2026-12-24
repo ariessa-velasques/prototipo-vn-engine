@@ -1,8 +1,8 @@
 // Testes de quem está no palco em cada fala (ADR-0049).
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { estaNoPalco, marcarPalco } from '../src/renderer/src/palco.ts'
-import type { Scene, StageMoves } from '../src/renderer/src/types.ts'
+import { estaNoPalco, ficaEscuro, marcarPalco } from '../src/renderer/src/palco.ts'
+import type { DialogueEntry, Scene, StageMoves } from '../src/renderer/src/types.ts'
 
 const cena = (marcas?: StageMoves): Scene =>
   ({
@@ -37,4 +37,15 @@ test('marcar e desmarcar não deixa sobras no projeto', () => {
   const s = { ...cena(), stageMoves: marcado }
   assert.equal(marcarPalco(s, 'mio', 'enterAt', undefined), undefined)
   assert.deepEqual(Object.keys(marcarPalco(s, 'davi', 'exitAfter', 'a')!), ['mio', 'davi'])
+})
+
+test('quem não está falando escurece, também na narração', () => {
+  const fala = (speakerId: string, text: string): DialogueEntry =>
+    ({ id: 'f', type: 'line', speakerId, expression: '', text })
+  assert.equal(ficaEscuro(fala('mio', 'oi'), 'mio'), false)
+  assert.equal(ficaEscuro(fala('davi', ''), 'mio'), true)
+  assert.equal(ficaEscuro(fala('', 'Era noite.'), 'mio'), true)
+  assert.equal(ficaEscuro(fala('', ' '), 'mio'), false)
+  assert.equal(ficaEscuro({ id: 'e', type: 'choice', text: 'E?', options: [] }, 'mio'), false)
+  assert.equal(ficaEscuro(undefined, 'mio'), false)
 })

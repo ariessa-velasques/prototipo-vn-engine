@@ -169,7 +169,7 @@ não inflar a evidência de atendimento aos requisitos (ADR-0018).
 | Largura do painel da cena | `DivisorPainel.tsx`, guardada neste computador | Nenhuma nova; conforto de uso. | ADR-0054 |
 | Escrever sem tropeços | `cenas.ts`, `DialogueEditor.tsx`, `SceneEditor.tsx`, `BranchEditor.tsx`, `testes/cenas.test.ts` | R1 e R4; nada escrito se perde (R2). | ADR-0055 |
 | Tela de erro | `components/TelaDeErro.tsx`, `isProjectFile` em `types.ts` | Nenhuma; nada é enviado (R3). | ADR-0055 |
-| Entrada e saída de personagens | `palco.ts`, `Elenco.tsx`, `CharacterPanel.tsx`, `StoryPlayer.tsx`, `Scene.stageMoves` | R1; extensão do palco. | ADR-0049 |
+| Entrada e saída de personagens | `palco.ts`, `Elenco.tsx`, `CharacterPanel.tsx`, `StoryPlayer.tsx`, `Scene.stageMoves` | R1; extensão do palco. | ADR-0049, ADR-0057 |
 | Escrita corrida das falas | `falas.ts`, `DialogueEditor.tsx` | R1; só reorganiza o texto digitado (R2). | ADR-0048 |
 | Música e efeitos | `soundCatalog.ts`, `trilha.ts`, `SoundPicker.tsx`, `player/som.ts`, `Scene.musicId`, `DialogueLine.soundId` | Adicional; arquivos locais (R3), escolha do escritor (R2). | ADR-0046 |
 | Movimento e opções do jogo | `useTextoAosPoucos.ts`, `Opcoes.tsx`, `preferencias.ts`, fim do `main.css` | Adicional; aparência. | ADR-0047 |
