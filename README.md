@@ -241,6 +241,7 @@ prototipo/
 │   ├── empacotar-testes.mjs   # gera o .zip para testes (ADR-0055)
 │   ├── LEIA-ME.txt            # instruções que vão dentro dele
 │   └── arte/                  # desenha a galeria embutida (ADR-0033)
+│       ├── icone.py           # ícone do aplicativo (ADR-0056; precisa do Pillow)
 │       ├── gerar.py           # grava os SVGs em assets/
 │       ├── personagens.py     # rosto, cabelos, roupas, expressões e elenco
 │       └── cenarios.py        # os 12 cenários

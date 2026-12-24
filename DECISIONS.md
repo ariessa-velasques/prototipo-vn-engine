@@ -1814,3 +1814,21 @@ exportar, abrir o jogo com a ferramenta aberta, jogar e salvar.
 **Pendente:** assinatura digital, teste em outro computador e o instalador.
 
 ---
+
+## ADR-0056: Ícone do aplicativo (2026-12-24)
+
+**Decisão:** o ícone padrão do Electron dá lugar a um próprio: um balão de
+fala com carinha, bochechas coradas e laço, em fundo rosa.
+
+- É desenhado em código por `ferramentas/arte/icone.py`, como o resto da arte
+  embutida. Até 32 pixels, perde os corações e a sombra e o rosto cresce, para
+  continuar legível.
+- Só o ícone é rosa. A interface segue neutra (ADR-0037), para não sugerir um
+  gênero de história a quem escreve.
+- O jogo exportado usa o mesmo ícone. Escolher um ícone para cada jogo fica
+  para depois.
+
+**Verificado:** tamanhos de 16 a 256 pixels, em fundo claro e escuro, e o
+ícone dentro do executável gerado.
+
+---

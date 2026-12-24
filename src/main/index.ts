@@ -454,7 +454,8 @@ function createWindow(): void {
     show: false,
     autoHideMenuBar: true,
     title: ehJogo ? 'Visual Novel' : 'Editor de Visual Novel',
-    ...(process.platform === 'linux' ? { icon } : {}),
+    // No Windows empacotado, vale o ícone do próprio executável.
+    ...(process.platform === 'win32' && app.isPackaged ? {} : { icon }),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       sandbox: false
