@@ -41,8 +41,10 @@ const api = {
   },
 
   /** R3: geração do executável do jogo (ADR-0017). */
-  exportarDisponivel: (): Promise<{ ok: boolean; motivo?: string }> =>
+  exportarDisponivel: (): Promise<{ ok: boolean; motivo?: string; copia?: boolean }> =>
     ipcRenderer.invoke('jogo:exportar-disponivel'),
+  /** A história do jogo exportado pelo executável (ADR-0055). */
+  lerJogo: (): Promise<string> => ipcRenderer.invoke('jogo:ler'),
   exportarJogo: (alvo: ExportTarget, conteudo: string): Promise<ExportarResultado> =>
     ipcRenderer.invoke('jogo:exportar', alvo, conteudo),
   aoProgredirExport: (callback: (linha: string) => void): (() => void) => {

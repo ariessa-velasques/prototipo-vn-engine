@@ -1,7 +1,7 @@
 {
   "name": "vn-editor-prototipo",
-  "version": "0.1.0",
-  "description": "Protótipo de engine no-code para criação de visual novels (TCC — Engenharia de Software, Unipampa)",
+  "version": "0.2.0",
+  "description": "Protótipo de engine no-code para criação de visual novels (Engenharia de Software, Unipampa)",
   "main": "./out/main/index.js",
   "author": "Ariessa Velasques",
   "scripts": {
@@ -16,6 +16,7 @@
     "build": "npm run typecheck && electron-vite build",
     "postinstall": "electron-builder install-app-deps",
     "build:unpack": "npm run build && electron-builder --dir",
+    "build:testes": "npm run build && node ferramentas/empacotar-testes.mjs",
     "build:win": "npm run build && electron-builder --win",
     "build:mac": "electron-vite build && electron-builder --mac",
     "build:linux": "electron-vite build && electron-builder --linux",

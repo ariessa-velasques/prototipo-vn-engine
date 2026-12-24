@@ -1,0 +1,5 @@
+# A engine numa pasta que abre sem instalar, para enviar a quem vai testar.
+extends: electron-builder.yml
+extraFiles:
+  - from: ferramentas/LEIA-ME.txt
+    to: LEIA-ME.txt

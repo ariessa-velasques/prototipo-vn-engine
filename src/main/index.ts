@@ -1,12 +1,13 @@
 import { app, shell, dialog, ipcMain, BrowserWindow, Menu } from 'electron'
 import { readFile, writeFile, mkdtemp, mkdir, readdir, rename, rm, stat } from 'fs/promises'
-import { existsSync } from 'fs'
+import { existsSync, readFileSync } from 'fs'
 import { randomUUID } from 'crypto'
 import { spawn } from 'child_process'
 import { tmpdir } from 'os'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
+import { arquivoDoJogo, exportarCopia } from './exportarCopia'
 import { lerRoteiroDoDisco, registerRoteiroIpc } from './roteiro'
 
 const PROJECT_FILTERS = [
@@ -122,8 +123,21 @@ function registerBibliotecaIpc(): void {
       if (/\.txt$/i.test(escolha.filePaths[0]))
         return { ok: true, roteiro: await lerRoteiroDoDisco(escolha.filePaths[0]) }
       const bruto = await readFile(escolha.filePaths[0], 'utf-8')
-      const dados = JSON.parse(bruto)
-      if (!dados?.story || !Array.isArray(dados.story.scenes)) {
+      let dados
+      try {
+        dados = JSON.parse(bruto)
+      } catch {
+        dados = null
+      }
+      const cenas = dados?.story?.scenes
+      if (
+        dados?.version !== 3 ||
+        !Array.isArray(cenas) ||
+        cenas.length === 0 ||
+        !cenas.every((c) => Array.isArray(c?.dialogue) && c.characters && c.graphPosition) ||
+        !Array.isArray(dados.importedBackgrounds) ||
+        !Array.isArray(dados.importedCharacters)
+      ) {
         return { ok: false, error: 'O arquivo escolhido não é um projeto válido.' }
       }
       const id = randomUUID()
@@ -212,6 +226,9 @@ function registerSavesIpc(): void {
 // autoria (build normal) e o jogo exportado (build `--mode player`). O
 // modo é resolvido em tempo de build pelo electron-vite.
 const isPlayerBuild = import.meta.env.MODE === 'player'
+/** ADR-0055: a cópia do executável que leva uma história é só um jogo. */
+const historiaAoLado = arquivoDoJogo()
+const ehJogo = isPlayerBuild || historiaAoLado !== null
 
 // R3: execução desktop — este processo principal do Electron cria a janela
 // nativa da aplicação. Tudo roda localmente: não há servidor nem chamadas
@@ -236,11 +253,15 @@ function projectRoot(): string {
 }
 
 /**
- * A exportação roda a cadeia de build do próprio projeto, então só está
- * disponível com o editor executando a partir do código-fonte, com as
- * dependências instaladas (limitação documentada na ADR-0017).
+ * Com o editor rodando do código-fonte, a exportação usa a cadeia de build
+ * do projeto e precisa das dependências instaladas (ADR-0017). No
+ * executável, ela copia o próprio programa (ADR-0055).
  */
-function exportAvailability(): { ok: boolean; motivo?: string } {
+function exportAvailability(): { ok: boolean; motivo?: string; copia?: boolean } {
+  if (app.isPackaged)
+    return process.platform === 'win32'
+      ? { ok: true, copia: true }
+      : { ok: false, motivo: 'Por enquanto, o programa só gera o jogo no Windows.' }
   const root = projectRoot()
   if (!existsSync(join(root, 'package.json'))) {
     return { ok: false, motivo: 'Projeto não encontrado a partir do executável do editor.' }
@@ -318,6 +339,19 @@ function registerExportIpc(): void {
         if (!janela?.isDestroyed()) janela?.webContents.send('jogo:exportar-progresso', linha)
       }
 
+      if (disponivel.copia) {
+        progresso('Copiando os arquivos do jogo…')
+        try {
+          const { story } = JSON.parse(conteudoProjeto)
+          return { ok: true, path: await exportarCopia(destino, story.title, conteudoProjeto) }
+        } catch (error) {
+          return {
+            ok: false,
+            error: `Não foi possível gerar o jogo. ${error instanceof Error ? error.message : ''}`
+          }
+        }
+      }
+
       try {
         // 1. história do projeto atual num arquivo temporário
         const pasta = await mkdtemp(join(tmpdir(), 'vn-export-'))
@@ -344,7 +378,11 @@ function registerExportIpc(): void {
             'electron-builder',
             ...target.args,
             `--config.directories.output=${destino}`,
-            '--config.extraMetadata.name=jogo-visual-novel'
+            '--config.extraMetadata.name=jogo-visual-novel',
+            // Nome próprio: instalar um jogo não pode trocar a engine.
+            '--config.productName=jogo-visual-novel',
+            '--config.win.executableName=jogo-visual-novel',
+            '--config.appId=br.unipampa.jogo-visual-novel'
           ],
           env,
           progresso
@@ -415,7 +453,7 @@ function createWindow(): void {
     minHeight: 700,
     show: false,
     autoHideMenuBar: true,
-    title: isPlayerBuild ? 'Visual Novel' : 'Editor de Visual Novel',
+    title: ehJogo ? 'Visual Novel' : 'Editor de Visual Novel',
     ...(process.platform === 'linux' ? { icon } : {}),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
@@ -438,12 +476,25 @@ function createWindow(): void {
   if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
     mainWindow.loadURL(process.env['ELECTRON_RENDERER_URL'])
   } else {
-    mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
+    mainWindow.loadFile(
+      join(__dirname, '../renderer/index.html'),
+      historiaAoLado ? { query: { jogo: '1' } } : {}
+    )
   }
 }
 
+// Cada jogo guarda as partidas numa pasta própria, longe da engine.
+if (historiaAoLado) {
+  const { id } = JSON.parse(readFileSync(historiaAoLado, 'utf-8'))
+  app.setName(`jogo-${sanitizarId(String(id))}`)
+  if (!app.commandLine.hasSwitch('user-data-dir'))
+    app.setPath('userData', join(app.getPath('appData'), app.getName()))
+}
+
 app.whenReady().then(() => {
-  electronApp.setAppUserModelId('br.unipampa.vn-editor-prototipo')
+  electronApp.setAppUserModelId(
+    historiaAoLado ? `br.unipampa.${app.getName()}` : 'br.unipampa.vn-editor-prototipo'
+  )
 
   app.on('browser-window-created', (_, window) => {
     optimizer.watchWindowShortcuts(window, { zoom: true })
@@ -455,7 +506,8 @@ app.whenReady().then(() => {
   // da ferramenta de autoria.
   criarMenu()
   registerSavesIpc()
-  if (!isPlayerBuild) {
+  if (historiaAoLado) ipcMain.handle('jogo:ler', () => readFile(historiaAoLado, 'utf-8'))
+  if (!ehJogo) {
     registerBibliotecaIpc()
     registerRoteiroIpc()
     registerExportIpc()

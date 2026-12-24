@@ -40,6 +40,8 @@ export function ExportDialog({ projeto, onClose }: ExportDialogProps): JSX.Eleme
   const [log, setLog] = useState<string[]>([])
   const [message, setMessage] = useState('')
   const [outputPath, setOutputPath] = useState('')
+  // No executável, o jogo é uma cópia do programa, só para Windows (ADR-0055).
+  const [copia, setCopia] = useState(false)
   const [unavailable, setUnavailable] = useState<string | null>(null)
   const [roteiro, setRoteiro] = useState<{ erro: boolean; texto: string } | null>(null)
   const logRef = useRef<HTMLPreElement>(null)
@@ -47,6 +49,7 @@ export function ExportDialog({ projeto, onClose }: ExportDialogProps): JSX.Eleme
   useEffect(() => {
     window.api?.exportarDisponivel().then((r) => {
       if (!r.ok) setUnavailable(r.motivo ?? 'Exportação indisponível.')
+      setCopia(r.copia === true)
     })
   }, [])
 
@@ -74,7 +77,11 @@ export function ExportDialog({ projeto, onClose }: ExportDialogProps): JSX.Eleme
     if (result?.ok) {
       setStatus('pronto')
       setOutputPath(result.path ?? '')
-      setMessage('Executável gerado.')
+      setMessage(
+        copia
+          ? 'Jogo pronto. Para enviar a alguém, compacte a pasta inteira.'
+          : 'Executável gerado.'
+      )
     } else if (result?.canceled) {
       setStatus('escolhendo')
     } else {
@@ -133,17 +140,16 @@ export function ExportDialog({ projeto, onClose }: ExportDialogProps): JSX.Eleme
 
         <h3 className="exportar-parte">Jogo</h3>
         <p className="modal-hint">
-          O executável roda em outro computador sem a engine instalada: ele contém a
-          história, as imagens e o modo de jogo, sem as telas de edição.
+          {copia
+            ? 'Cria uma pasta com o jogo para Windows. Quem recebe a pasta joga sem instalar nada.'
+            : 'O executável roda em outro computador sem a engine instalada: ele contém a história, as imagens e o modo de jogo, sem as telas de edição.'}
         </p>
 
         {unavailable ? (
-          <p className="modal-error">
-            {unavailable} A geração de executável exige o editor rodando a partir do
-            código-fonte do projeto, com as dependências instaladas.
-          </p>
+          <p className="modal-error">{unavailable}</p>
         ) : (
           <>
+            {!copia && (
             <div className="target-picker" role="group" aria-label="Sistema operacional">
               {TARGETS.map((t) => (
                 <button
@@ -159,8 +165,9 @@ export function ExportDialog({ projeto, onClose }: ExportDialogProps): JSX.Eleme
                 </button>
               ))}
             </div>
+            )}
 
-            {log.length > 0 && (
+            {!copia && log.length > 0 && (
               <pre className="export-log" ref={logRef}>
                 {log.join('\n')}
               </pre>

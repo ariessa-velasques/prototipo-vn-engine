@@ -7,7 +7,8 @@ import type {
   Scene,
   SoundAsset
 } from '../types'
-import { createLine, createOption, lineToChoice } from '../types'
+import { createLine, createOption, newId } from '../types'
+import { nomeDaCena, terminarComEscolha } from '../cenas'
 import { findCharacter } from '../characters'
 import { continuarFala, falasDoTexto, moverFala } from '../falas'
 import { CampoTexto } from './CampoTexto'
@@ -32,6 +33,12 @@ interface DialogueEditorProps {
   allScenes: Scene[]
   /** Elenco desta cena (personagens presentes), na ordem do palco. */
   cast: CharacterDefinition[]
+  /** Da história, mas fora do palco desta cena (ADR-0055). */
+  foraDaCena: CharacterDefinition[]
+  lugaresLivres: number
+  /** Traz pessoas para os lugares livres do palco. */
+  onChamar: (ids: string[]) => void
+  onAbrirCena: (sceneId: string) => void
   sons: SoundAsset[]
   onImportarSom: (som: SoundAsset) => void
   /** Entrada destacada no preview do palco. */
@@ -50,7 +57,7 @@ interface DialogueEditorProps {
  * R1: edição da sequência de diálogo da cena — a lista ordenada de falas
  * que o jogador percorre com "avançar", sobre o palco fixo (ADR-0012).
  *
- * R4: a última entrada pode virar uma escolha (pergunta + opções); cada
+ * R4: a cena pode terminar numa escolha (pergunta + opções); cada
  * opção aponta para uma cena de destino, escolhida numa lista ou criada
  * ali mesmo. A UI guia a convenção "escolha é o fim da cena": depois de
  * uma escolha não dá para adicionar falas nem definir próxima cena.
@@ -63,6 +70,10 @@ export function DialogueEditor({
   nextSceneId,
   allScenes,
   cast,
+  foraDaCena,
+  lugaresLivres,
+  onChamar,
+  onAbrirCena,
   sons,
   onImportarSom,
   selectedEntryId,
@@ -90,9 +101,10 @@ export function DialogueEditor({
     if (!alvo) return
     focar.current = null
     const campo = lista.current?.querySelector<HTMLTextAreaElement>(
-      `[data-entrada="${alvo.id}"] textarea`
+      `[data-entrada="${alvo.id}"] textarea, [data-opcao="${alvo.id}"] input`
     )
     campo?.focus()
+    campo?.closest('li')?.scrollIntoView({ block: 'nearest' })
     if (alvo.cursor !== undefined) campo?.setSelectionRange(alvo.cursor, alvo.cursor)
   }, [dialogue])
 
@@ -160,7 +172,7 @@ export function DialogueEditor({
     if (!(e.target instanceof HTMLTextAreaElement) || entry.text !== '') return
     const novas = falasDoTexto(
       e.clipboardData.getData('text/plain'),
-      cast,
+      [...cast, ...foraDaCena],
       entry,
       LIMITE_FALA,
       () => createLine().id
@@ -173,6 +185,8 @@ export function DialogueEditor({
       [...dialogue.slice(0, index), ...novas, ...dialogue.slice(index + 1)],
       `${novas.length} falas coladas.`
     )
+    const chamar = foraDaCena.filter((p) => novas.some((f) => f.speakerId === p.id))
+    if (chamar.length > 0) onChamar(chamar.map((p) => p.id))
     onSelectEntry(ultima.id)
   }
 
@@ -184,14 +198,54 @@ export function DialogueEditor({
     setLugar(null)
   }
 
-  // Converte a última fala no fecho de escolha da cena (o texto vira a
-  // pergunta) — seguindo a convenção de que a escolha encerra a cena.
-  function convertLastLineToChoice(): void {
-    if (!lastEntry || lastEntry.type !== 'line') return
-    const choice = lineToChoice(lastEntry)
-    onDialogueChange([...dialogue.slice(0, -1), choice])
-    onSelectEntry(choice.id)
+  // A escolha entra depois da última fala e encerra a cena (ADR-0055).
+  function terminar(): void {
+    const fim = terminarComEscolha(
+      { dialogue, nextSceneId: nextSceneId ?? null },
+      newId('escolha'),
+      createOption
+    )
+    if (!fim) return
+    const { id } = fim.dialogue.at(-1)!
+    focar.current = { id }
+    onDialogueChange(fim.dialogue)
     onNextSceneChange(null)
+    onSelectEntry(id)
+  }
+
+  function novaOpcao(entry: DialogueChoice): void {
+    const opcao = createOption()
+    focar.current = { id: opcao.id }
+    patchEntry(entry.id, { options: [...entry.options, opcao] })
+  }
+
+  /** Enter numa opção: vai para a próxima ou cria mais uma. */
+  function aoTeclarNaOpcao(e: KeyboardEvent<HTMLElement>, entry: DialogueChoice): void {
+    if (e.key !== 'Enter' || !(e.target instanceof HTMLInputElement) || e.nativeEvent.isComposing)
+      return
+    e.preventDefault()
+    const campos = [
+      ...(e.currentTarget.parentElement?.querySelectorAll<HTMLInputElement>('.option-text input') ??
+        [])
+    ]
+    const seguinte = campos[campos.indexOf(e.target) + 1]
+    if (seguinte) return seguinte.focus()
+    if (e.target.value.trim() !== '') novaOpcao(entry)
+  }
+
+  /** Leva até a cena ligada, para continuar escrevendo nela. */
+  function renderAbrir(sceneId: string | null | undefined): JSX.Element | null {
+    const destino = allScenes.find((s) => s.id === sceneId)
+    return destino ? (
+      <button
+        type="button"
+        className="botao-texto"
+        aria-label={`Abrir ${nomeDaCena(destino)}`}
+        onClick={() => onAbrirCena(destino.id)}
+      >
+        Abrir
+      </button>
+    ) : null
   }
 
   /** "Davi entra", "Mio sai depois": o que acontece no palco nesta fala. */
@@ -250,7 +304,18 @@ export function DialogueEditor({
         />
         <ul className="option-list">
           {entry.options.map((option, posicao) => (
-            <li key={option.id} className="option-row">
+            <li
+              key={option.id}
+              data-opcao={option.id}
+              className="option-row"
+              onKeyDown={(e) => aoTeclarNaOpcao(e, entry)}
+              onFocus={(e) => {
+                // O texto inicial sai com a primeira letra digitada.
+                const campo = e.target
+                if (campo instanceof HTMLInputElement && campo.value === createOption().text)
+                  requestAnimationFrame(() => campo.select())
+              }}
+            >
               <CampoTexto
                 className="option-text"
                 value={option.text}
@@ -277,11 +342,12 @@ export function DialogueEditor({
                 <option value="">Escolher destino</option>
                 {allScenes.map((s) => (
                   <option key={s.id} value={s.id}>
-                    {s.title}
+                    {nomeDaCena(s)}
                   </option>
                 ))}
                 <option value={NEW_SCENE_VALUE}>＋ criar cena nova…</option>
               </select>
+              {renderAbrir(option.targetSceneId)}
               <button
                 type="button"
                 className="entry-remove"
@@ -301,7 +367,7 @@ export function DialogueEditor({
         <button
           type="button"
           className="add-option-button"
-          onClick={() => patchEntry(entry.id, { options: [...entry.options, createOption()] })}
+          onClick={() => novaOpcao(entry)}
         >
           + Adicionar opção
         </button>
@@ -373,15 +439,18 @@ export function DialogueEditor({
               >
                 {index + 1}
               </span>
-              {/* R1: quem fala é escolhido entre os personagens do elenco
-                  desta cena — não é texto livre (ADR-0016). */}
+              {/* R1: quem fala é escolhido entre os personagens da história,
+                  não é texto livre (ADR-0016). Escolher alguém de fora da
+                  cena já o traz para ela (ADR-0055). */}
               <select
                 className="entry-speaker"
                 value={entry.speakerId}
                 aria-label={`Quem fala na fala ${index + 1}`}
                 onChange={(e) => {
                   const speakerId = e.target.value
-                  const character = findCharacter(cast, speakerId)
+                  const deFora = findCharacter(foraDaCena, speakerId)
+                  const character = deFora ?? findCharacter(cast, speakerId)
+                  if (deFora) onChamar([speakerId])
                   patchEntry(entry.id, {
                     speakerId,
                     // Ao trocar de personagem, começa pela expressão padrão.
@@ -395,6 +464,17 @@ export function DialogueEditor({
                     {character.name}
                   </option>
                 ))}
+                {foraDaCena.length > 0 && (
+                  <optgroup
+                    label={lugaresLivres > 0 ? 'Trazer para a cena' : 'Fora da cena (palco cheio)'}
+                  >
+                    {foraDaCena.map((character) => (
+                      <option key={character.id} value={character.id} disabled={lugaresLivres === 0}>
+                        {character.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
               </select>
               {/* R1: expressão do falante nesta fala; só aparece quando o
                   personagem tem mais de uma variante carregada. */}
@@ -479,9 +559,8 @@ export function DialogueEditor({
             <button
               type="button"
               className="toolbar-button to-choice-button"
-              disabled={!lastEntry || lastEntry.type !== 'line'}
-              title="A última fala vira a pergunta de uma escolha"
-              onClick={convertLastLineToChoice}
+              title="Depois das falas, o jogador escolhe um caminho"
+              onClick={terminar}
             >
               Terminar com uma escolha
             </button>
@@ -506,17 +585,19 @@ export function DialogueEditor({
             <option value="">Fim da história</option>
             {allScenes.map((s) => (
               <option key={s.id} value={s.id}>
-                {s.title}
+                {nomeDaCena(s)}
               </option>
             ))}
           </select>
-          <button
-            type="button"
-            className="toolbar-button create-next-button"
-            onClick={onCreateNextScene}
-          >
-            + Criar próxima cena
-          </button>
+          {renderAbrir(nextSceneId) ?? (
+            <button
+              type="button"
+              className="toolbar-button create-next-button"
+              onClick={onCreateNextScene}
+            >
+              + Criar próxima cena
+            </button>
+          )}
         </div>
       )}
     </section>

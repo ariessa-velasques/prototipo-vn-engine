@@ -1,0 +1,31 @@
+﻿EDITOR DE VISUAL NOVEL (versão de teste, para Windows)
+
+COMO ABRIR
+1. Extraia o arquivo .zip inteiro para uma pasta. Abrir o programa de
+   dentro do .zip, sem extrair, não funciona.
+2. Abra "Editor de Visual Novel.exe". Não precisa instalar nada.
+
+O Windows pode mostrar "O Windows protegeu o computador". Isso acontece
+porque o programa não tem assinatura digital. Só continue se você recebeu
+o arquivo diretamente de quem fez o programa: clique em "Mais informações"
+e depois em "Executar assim mesmo".
+
+O QUE TESTAR
+- Crie um projeto, escolha um fundo e um personagem e escreva umas falas.
+- Termine a cena com uma escolha e escreva para onde cada opção leva.
+- Clique em "Jogar" para ver a história funcionando.
+- Em "Exportar", gere o jogo. Para enviar o jogo a alguém, compacte a
+  pasta inteira que ele cria.
+
+O QUE CONTAR DEPOIS
+- Onde você travou ou não soube o que fazer.
+- O que você procurou e não achou.
+- Se algo deu errado: o que você estava fazendo e uma foto da tela.
+
+BOM SABER
+- O projeto é salvo sozinho, só neste computador. O programa não usa a
+  internet e não envia nada.
+- Para guardar uma cópia da história ou passar para outro computador, use
+  "Exportar" e depois "Salvar .txt".
+- Para remover, apague a pasta do programa. Os projetos ficam em
+  %APPDATA%\vn-editor-prototipo e podem ser apagados também.

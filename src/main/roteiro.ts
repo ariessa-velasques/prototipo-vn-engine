@@ -67,7 +67,7 @@ export async function lerRoteiroDoDisco(
 }
 
 /** Nome que o Windows aceita, sem caminho nenhum dentro. */
-const nomeDeArquivo = (nome: string): string =>
+export const nomeDeArquivo = (nome: string): string =>
   nome
     // eslint-disable-next-line no-control-regex
     .replace(/[<>:"/\\|?*\u0000-\u001f]/g, ' ')

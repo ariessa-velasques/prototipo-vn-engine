@@ -40,10 +40,12 @@ pelas abas do topo:
    sequência de diálogo: Enter cria a próxima fala, Alt+↑/↓ ou arrastar pelo
    número muda a ordem, colar um roteiro cria uma fala por linha (ADR-0048),
    e Ctrl+Z desfaz qualquer mudança do projeto (ADR-0051); adicionar/editar/remover falas (quem fala,
-   com que expressão, e o texto), converter
-   a última fala numa escolha (pergunta + opções, cada uma apontando para
+   com que expressão, e o texto), terminar
+   a cena numa escolha (pergunta + opções, cada uma apontando para
    uma cena existente ou criada na hora), definir a próxima cena ou criar
-   uma com "+ Criar próxima cena". A fala selecionada aparece no palco.
+   uma com "+ Criar próxima cena". "Abrir" leva à cena ligada. Quem é da
+   história e não está na cena entra nela ao ser escolhido em "quem fala"
+   (ADR-0055). A fala selecionada aparece no palco.
    A galeria traz 15 personagens embutidos, 12 deles com seis
    expressões (ADR-0033). Importação de imagens do computador do escritor (salvas junto com o
    projeto). Ao importar um personagem, o escritor arrasta e dá zoom na
@@ -90,7 +92,7 @@ A ferramenta abre numa **biblioteca de projetos**: a lista do que você já
 criou, pelo nome, para continuar de onde parou (**adicional, fora de
 R1–R4**, ADR-0023). Dentro de um projeto o trabalho é **salvo sozinho**
 enquanto você escreve; o cabeçalho mostra o estado do salvamento e
-**←** volta para a lista. **Gerar executável** (ao lado de
+**←** volta para a lista. **Exportar** (ao lado de
 "Jogar") produz o jogo como aplicativo independente para Windows, Linux
 ou macOS (R3, ADR-0017).
 
@@ -178,7 +180,7 @@ python ferramentas/arte/gerar.py
 
 Pela própria ferramenta (ADR-0017), sem linha de comando:
 
-1. Clique em **Gerar executável**, ao lado da aba "Jogar".
+1. Clique em **Exportar**, ao lado de "Jogar".
 2. Escolha o **sistema operacional**: Windows (`.exe`), Linux
    (`AppImage`) ou macOS (`.dmg`).
 3. Clique em **"Escolher pasta e gerar"** e indique onde salvar. O
@@ -191,10 +193,12 @@ telas de edição**.
 
 **Requisitos e limites:**
 
-- A geração roda a cadeia de build do projeto, então exige o editor
-  executando a partir do código-fonte com as dependências instaladas
-  (`npm install`). Um editor já empacotado detecta a situação e explica
-  no diálogo em vez de falhar.
+- Com o editor rodando do código-fonte, a geração usa a cadeia de build
+  do projeto e exige as dependências instaladas (`npm install`).
+- No editor já empacotado, a exportação cria uma pasta com o jogo para
+  Windows, sem depender de nada instalado (ADR-0055). Essa pasta é uma cópia
+  do programa que só abre a história: as telas de edição não aparecem, mas
+  o código delas vai junto.
 - Alvos cruzados dependem do ambiente: gerar `.exe` a partir do Linux
   exige **wine** instalado; gerar `.dmg` exige um computador **macOS**.
   Gerar para o sistema em que o editor está rodando sempre funciona.
@@ -210,6 +214,16 @@ Nesse caso os artefatos vão para `dist/`, e a história embutida é a de
 `src/renderer/src/story/story.json` (ou a de `VN_STORY_PATH`, se
 definida).
 
+## Enviar a ferramenta para alguém testar (Windows)
+
+```bash
+npm run build:testes       # dist/Editor-de-Visual-Novel-<versão>.zip
+```
+
+A pessoa extrai o `.zip` e abre o programa, sem instalar. As instruções vão
+dentro, em `LEIA-ME.txt`. O executável não tem assinatura digital, e o
+Windows avisa sobre isso na primeira vez (ADR-0055).
+
 ## Estrutura de pastas
 
 ```
@@ -221,8 +235,11 @@ prototipo/
 ├── package.json
 ├── electron.vite.config.ts    # configuração de build (electron-vite)
 ├── electron-builder.yml       # configuração de empacotamento (R3)
+├── electron-builder-testes.yml # a ferramenta sem instalador (ADR-0055)
 ├── testes/                    # testes automáticos (`npm test`)
 ├── ferramentas/
+│   ├── empacotar-testes.mjs   # gera o .zip para testes (ADR-0055)
+│   ├── LEIA-ME.txt            # instruções que vão dentro dele
 │   └── arte/                  # desenha a galeria embutida (ADR-0033)
 │       ├── gerar.py           # grava os SVGs em assets/
 │       ├── personagens.py     # rosto, cabelos, roupas, expressões e elenco
@@ -235,6 +252,9 @@ prototipo/
             ├── App.tsx            # raiz: editor ou jogo, conforme o modo de build (R3)
             ├── EditorApp.tsx      # ferramenta de autoria: estado da Story + navegação
             ├── GameApp.tsx        # raiz do jogo exportado (menu + player)
+            ├── JogoEmbutido.tsx   # história embutida no build (ADR-0017)
+            ├── JogoDoArquivo.tsx  # história num arquivo ao lado (ADR-0055)
+            ├── cenas.ts           # criar, ligar e terminar cenas (ADR-0055)
             ├── types.ts           # modelo de dados (Story, Scene, DialogueEntry, CharacterDefinition)
             ├── revisao.ts         # pontas soltas da história, por regras fixas (ADR-0034)
             ├── escolhidos.ts      # personagens e fundos do projeto (ADR-0038)
@@ -271,6 +291,7 @@ prototipo/
             │   ├── ScenePreview.tsx    # moldura do preview no editor (R1)
             │   ├── SceneStage.tsx      # palco compartilhado editor/jogo
             │   ├── BranchEditor.tsx    # grafo de ramificações (R4)
+            │   ├── TelaDeErro.tsx      # aviso no lugar de uma tela em branco (ADR-0055)
             │   ├── CampoNome.tsx       # nome do personagem (ADR-0054)
             │   ├── DivisorPainel.tsx   # borda que muda a largura do painel (ADR-0054)
             │   ├── CampoTexto.tsx      # campo que quebra linha, com limite visível (R1)

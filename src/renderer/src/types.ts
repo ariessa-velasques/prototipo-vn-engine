@@ -278,6 +278,11 @@ export function isProjectFile(value: unknown): value is ProjectFile {
     typeof story === 'object' &&
     story !== null &&
     Array.isArray(story['scenes']) &&
+    // Um arquivo estragado tem de ser recusado aqui, não travar a tela.
+    story['scenes'].length > 0 &&
+    story['scenes'].every(
+      (c) => c && typeof c.id === 'string' && Array.isArray(c.dialogue) && c.characters && c.graphPosition
+    ) &&
     typeof story['startSceneId'] === 'string' &&
     Array.isArray(p['importedBackgrounds']) &&
     Array.isArray(p['importedCharacters'])
@@ -346,17 +351,6 @@ export function duplicateScene(scene: Scene, graphPosition: { x: number; y: numb
 /** Cria uma opção de escolha com destino em aberto. */
 export function createOption(targetSceneId = ''): ChoiceOption {
   return { id: newId('opcao'), text: 'Nova opção', targetSceneId }
-}
-
-/** Converte uma fala no fecho de escolha da cena (o texto vira a pergunta). */
-export function lineToChoice(line: DialogueLine): DialogueChoice {
-  return {
-    // O mesmo id: uma entrada marcada nesta fala continua valendo.
-    id: line.id,
-    type: 'choice',
-    text: line.text,
-    options: [createOption()]
-  }
 }
 
 /** Cria um projeto vazio com uma primeira cena, pronto para a biblioteca. */

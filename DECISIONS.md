@@ -1756,3 +1756,61 @@ trocados indo e voltando iguais e, no aplicativo, renomear, nome repetido,
 desfazer, salvar, arrastar a borda, teclado, prévia, teste e jogo exportado.
 
 ---
+
+## ADR-0055: Escrever sem tropeços e executável para testes (2026-12-24)
+
+**Contexto:** antes de enviar a ferramenta a outras pessoas, uma história foi
+escrita do zero pela interface, anotando cada tropeço, e situações incomuns
+foram provocadas de propósito.
+
+**O que atrapalhava e o que mudou:**
+
+- Um personagem adicionado não aparecia na cena nem podia falar. Agora entra
+  num lugar livre, se todos os escolhidos couberem.
+- A lista de quem fala mostrava só quem estava no palco. Agora mostra também
+  os outros da história, e escolher um deles o traz para a cena. O mesmo vale
+  para nomes num texto colado.
+- Sem fundo, a prévia ficava vazia. Agora mostra as pessoas e as falas.
+- "Terminar com uma escolha" transformava a última fala na pergunta e
+  descartava a continuação. Agora a fala fica, a escolha vem depois dela com
+  duas opções, e a primeira leva para onde a cena já ia. Enter numa opção
+  passa para a próxima.
+- Criar a cena de uma opção não levava até ela. "Abrir" leva à cena ligada.
+- Uma cena criada a partir de outra começa com o mesmo fundo e as mesmas
+  pessoas. No grafo, "+ Nova cena" continua criando uma cena vazia.
+- No grafo, ligar uma cena que termina em escolha criava sempre outra opção;
+  agora ocupa a primeira sem destino. Remover a ligação apagava a opção e o
+  texto dela; agora só tira o destino.
+
+**Erros corrigidos:** nome repetido em cena nova depois de excluir outra;
+arquivo de projeto danificado deixava a janela em branco; imagem em formato
+que o programa não mostra (HEIC, por exemplo) entrava quebrada no projeto.
+Uma falha inesperada mostra uma tela com o texto do erro, que não é enviado a
+ninguém.
+
+**Executável para testes:** `npm run build:testes` gera um `.zip` que se
+extrai e abre, sem instalar. Usa o Electron de `node_modules`, sem baixar
+nada.
+
+**Exportar o jogo no executável:** ele não leva as ferramentas de build, e a
+exportação (ADR-0017) não funcionava ali. Mas ele já contém o modo de jogo:
+exportar copia a pasta do programa e grava a história em
+`resources/jogo.json`. Com esse arquivo, o programa abre só o jogo, sem os
+canais de projeto e com uma pasta de dados própria.
+
+- Alternativa descartada: levar as ferramentas de build junto. Aumentaria
+  muito o tamanho e exigiria Node e internet.
+- Custo: o jogo leva o código das telas de edição, sem acesso a elas, e sai
+  só para Windows. Do código-fonte, a exportação continua como na ADR-0017.
+- O jogo gerado do código-fonte deixou de ter o mesmo nome e identificador da
+  ferramenta: instalar um não troca a outra.
+
+**Projetos anteriores:** abrem sem mudança.
+
+**Verificado:** 5 testes automáticos novos, os roteiros de tela anteriores e,
+com o `.zip` extraído numa pasta com espaço e acento: criar projeto, escrever,
+exportar, abrir o jogo com a ferramenta aberta, jogar e salvar.
+
+**Pendente:** assinatura digital, teste em outro computador e o instalador.
+
+---

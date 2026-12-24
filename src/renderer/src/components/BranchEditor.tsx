@@ -14,8 +14,9 @@ import {
   type ReactFlowInstance
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
-import type { DialogueEntry, DirecaoGrafo, Scene, Story } from '../types'
-import { createOption, duplicateScene, lineToChoice, createLine } from '../types'
+import type { DirecaoGrafo, Scene, Story } from '../types'
+import { createOption, duplicateScene, newId } from '../types'
+import { ligarCena, nomeDaCena, soltarOpcao, terminarComEscolha } from '../cenas'
 import { ALTURA_NO, LARGURA_NO, direcaoAtual, organizarGrafo, posicaoLivre } from '../organizarGrafo'
 import { OptionEdge } from './OptionEdge'
 
@@ -153,7 +154,7 @@ export function BranchEditor({
         ariaLabel: `Cena ${scene.title}${scene.id === story.startSceneId ? ', início da história' : ''}`,
         data: {
           label:
-            scene.id === story.startSceneId ? `▶ ${scene.title} (início)` : scene.title
+            scene.id === story.startSceneId ? `▶ ${nomeDaCena(scene)} (início)` : nomeDaCena(scene)
         },
         className: [
           'story-node',
@@ -246,27 +247,16 @@ export function BranchEditor({
     })
   }
 
-  // R4: conectar dois nós. Origem terminando em escolha → nova opção
-  // apontando para o destino; caso contrário → define (ou troca) o
+  // R4: conectar dois nós. Origem terminando em escolha → a primeira opção
+  // sem destino (ou uma nova) aponta para ele; caso contrário → define (ou troca) o
   // nextSceneId — a manipulação direta substitui a aresta anterior.
   function handleConnect(connection: Pick<Connection, 'source' | 'target'>): void {
     if (!connection.source || !connection.target) return
     onStoryChange({
       ...story,
-      scenes: story.scenes.map((s) => {
-        if (s.id !== connection.source) return s
-        const last = s.dialogue[s.dialogue.length - 1]
-        if (last?.type === 'choice') {
-          const option = createOption(connection.target)
-          const dialogue = s.dialogue.map((e) =>
-            e.id === last.id && e.type === 'choice'
-              ? { ...e, options: [...e.options, option] }
-              : e
-          )
-          return { ...s, dialogue }
-        }
-        return { ...s, nextSceneId: connection.target }
-      })
+      scenes: story.scenes.map((s) =>
+        s.id === connection.source ? ligarCena(s, connection.target, createOption) : s
+      )
     })
   }
 
@@ -295,22 +285,11 @@ export function BranchEditor({
 
   // Transforma o fecho da cena selecionada em escolha (atalho do grafo).
   function endSelectedSceneWithChoice(): void {
-    if (!selectedSceneId) return
-    const cena = story.scenes.find((s) => s.id === selectedSceneId)
-    if (cena?.dialogue[cena.dialogue.length - 1]?.type === 'choice') return
+    const fim = cenaSelecionada && terminarComEscolha(cenaSelecionada, newId('escolha'), createOption)
+    if (!fim) return
     onStoryChange({
       ...story,
-      scenes: story.scenes.map((s) => {
-        if (s.id !== selectedSceneId) return s
-        const last = s.dialogue[s.dialogue.length - 1]
-        if (last?.type === 'choice') return s
-        const base = last?.type === 'line' ? last : createLine()
-        const dialogue: DialogueEntry[] =
-          last?.type === 'line'
-            ? [...s.dialogue.slice(0, -1), lineToChoice(base)]
-            : [...s.dialogue, lineToChoice(base)]
-        return { ...s, dialogue, nextSceneId: null }
-      })
+      scenes: story.scenes.map((s) => (s.id === selectedSceneId ? { ...s, ...fim } : s))
     })
   }
 
@@ -338,7 +317,7 @@ export function BranchEditor({
     setSelectedSceneId(null)
   }
 
-  // Remove a conexão selecionada: opção de escolha ou continuação linear.
+  // Remove só a ligação: o texto da opção continua na escolha (ADR-0055).
   function removeSelectedEdge(): void {
     if (!selectedEdgeId) return
     if (selectedEdgeId.startsWith(NEXT_EDGE_PREFIX)) {
@@ -350,14 +329,7 @@ export function BranchEditor({
     } else {
       onStoryChange({
         ...story,
-        scenes: story.scenes.map((s) => ({
-          ...s,
-          dialogue: s.dialogue.map((e) =>
-            e.type === 'choice'
-              ? { ...e, options: e.options.filter((o) => o.id !== selectedEdgeId) }
-              : e
-          )
-        }))
+        scenes: story.scenes.map((s) => soltarOpcao(s, selectedEdgeId))
       })
     }
     setSelectedEdgeId(null)
@@ -450,7 +422,7 @@ export function BranchEditor({
                   <option value="">Ligar a…</option>
                   {story.scenes.map((s) => (
                     <option key={s.id} value={s.id}>
-                      {s.title}
+                      {nomeDaCena(s)}
                     </option>
                   ))}
                 </select>

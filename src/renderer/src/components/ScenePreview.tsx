@@ -27,16 +27,6 @@ export function ScenePreview({
   entryIndex,
   caixa
 }: ScenePreviewProps): JSX.Element {
-  if (background === null) {
-    return (
-      <div className="scene-preview" role="group" aria-label="Preview da cena">
-        <div className="scene-preview-empty">
-          <p>Adicione um fundo no painel ao lado para começar a montar a cena.</p>
-        </div>
-      </div>
-    )
-  }
-
   const entry = scene.dialogue[entryIndex] ?? null
   const speaker =
     entry?.type === 'line' ? findCharacter(definitions, entry.speakerId) : null
@@ -46,11 +36,15 @@ export function ScenePreview({
       <SceneStage
         caixa={caixa}
         background={background}
-        backgroundAlt={scene.description?.trim() || background.label}
+        backgroundAlt={scene.description?.trim() || background?.label}
         characters={resolveStageCharacters(scene, entryIndex, definitions)}
         speakerName={speaker?.name ?? ''}
         dialogueText={entry?.text ?? ''}
       >
+        {/* Sem fundo, as pessoas e as falas já aparecem (ADR-0055). */}
+        {background === null && (
+          <p className="scene-preview-sem-fundo">Adicione um fundo no painel ao lado.</p>
+        )}
         {entry?.type === 'choice' && (
           <div className="player-choices">
             {entry.options.map((option) => (

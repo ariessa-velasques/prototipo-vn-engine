@@ -6,6 +6,7 @@ import { BUILTIN_BACKGROUNDS, BUILTIN_CHARACTERS } from './assetCatalog'
 import { revisarHistoria } from './revisao'
 import { adicionar, escolhidos, remover } from './escolhidos'
 import { trocarExpressao } from './expressoes'
+import { nomeDeCenaNova } from './cenas'
 import { ReviewPanel } from './components/ReviewPanel'
 import { SceneEditor } from './components/SceneEditor'
 import { BranchEditor } from './components/BranchEditor'
@@ -226,7 +227,7 @@ export function EditorApp(): JSX.Element {
       return
     }
     if (!isProjectFile(dados)) {
-      setAvisoBiblioteca('Este projeto está num formato antigo e não pode ser aberto.')
+      setAvisoBiblioteca('Este arquivo está danificado ou é de uma versão antiga, e não pode ser aberto.')
       return
     }
     recemAberto.current = true
@@ -448,11 +449,12 @@ export function EditorApp(): JSX.Element {
   }
 
   /** Cria uma cena; no grafo ela fica logo depois da cena de origem. */
-  function addScene(origem?: Scene): Scene {
+  function addScene(origem?: Scene, comeco?: Partial<Scene>): Scene {
     const { scenes, graphDirection } = story!
     const scene = {
       ...createScene(posicaoLivre(scenes, origem, direcaoAtual(scenes, graphDirection))),
-      title: `Cena ${scenes.length + 1}`
+      ...comeco,
+      title: nomeDeCenaNova(scenes)
     }
     setStory((current) =>
       current ? { ...current, scenes: [...current.scenes, scene] } : current
@@ -574,7 +576,13 @@ export function EditorApp(): JSX.Element {
           backgrounds={backgrounds}
           definitions={definitions}
           onPatchScene={(patch) => patchScene(activeScene.id, patch)}
-          onAddScene={() => addScene(activeScene)}
+          // Quem continua daqui parte do mesmo lugar, com as mesmas pessoas.
+          onAddScene={() =>
+            addScene(activeScene, {
+              backgroundId: activeScene.backgroundId,
+              characters: activeScene.characters
+            })
+          }
           onNavigateToScene={(sceneId) => {
             setEntradaInicial(null)
             setActiveSceneId(sceneId)
@@ -620,7 +628,7 @@ export function EditorApp(): JSX.Element {
         <BranchEditor
           story={story}
           onStoryChange={(nova) => setStory(nova)}
-          onAddScene={addScene}
+          onAddScene={(origem) => addScene(origem)}
           onEditScene={(sceneId) => {
             setEntradaInicial(null)
             setActiveSceneId(sceneId)

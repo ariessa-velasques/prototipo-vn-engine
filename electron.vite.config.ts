@@ -13,7 +13,8 @@ const storyPath =
   process.env.VN_STORY_PATH ?? resolve('src/renderer/src/story/story.json')
 
 export default defineConfig({
-  main: {},
+  // `original-fs` só existe dentro do Electron (ADR-0055).
+  main: { build: { rollupOptions: { external: ['original-fs'] } } },
   preload: {},
   renderer: {
     resolve: {

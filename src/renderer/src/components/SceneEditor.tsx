@@ -3,6 +3,7 @@ import type { CharacterDefinition, ImageAsset, Scene, Story, SoundAsset } from '
 import { caixaDaHistoria } from '../caixaDialogo'
 import { falasComExpressao } from '../expressoes'
 import { andarNaLista } from '../foco'
+import { lugaresLivres, nomeDaCena, porNoPalco } from '../cenas'
 import { cenasQueUsam, escolhidos, type TipoEscolhido } from '../escolhidos'
 import { findCharacter } from '../characters'
 import { BackgroundPanel } from './BackgroundPanel'
@@ -103,9 +104,19 @@ export function SceneEditor({
   const previewIndex = foundIndex >= 0 ? foundIndex : 0
   const previewEntry = scene.dialogue[previewIndex] ?? null
 
-  // R1: só os personagens presentes NESTA cena podem falar nela.
+  // R1: quem está no palco fala; quem é da história mas não está aqui pode
+  // ser chamado pela própria lista de "quem fala" (ADR-0055).
   const cast = (['esquerda', 'centro', 'direita'] as const)
     .map((position) => findCharacter(definitions, scene.characters[position]))
+    .filter((c): c is CharacterDefinition => c !== null)
+  const foraDaCena = [
+    ...new Set([
+      ...escolhidos(story, 'personagens'),
+      ...scene.dialogue.flatMap((e) => (e.type === 'line' && e.speakerId ? [e.speakerId] : []))
+    ])
+  ]
+    .filter((id) => !cast.some((c) => c.id === id))
+    .map((id) => findCharacter(definitions, id))
     .filter((c): c is CharacterDefinition => c !== null)
 
   // "+ Criar próxima cena": cria, aponta o nextSceneId e abre a nova cena.
@@ -165,7 +176,7 @@ export function SceneEditor({
                       onNavigateToScene(s.id)
                     }}
                   >
-                    {s.title || 'Cena sem nome'}
+                    {nomeDaCena(s)}
                   </button>
                 ))}
               </div>
@@ -189,6 +200,13 @@ export function SceneEditor({
           nextSceneId={scene.nextSceneId}
           allScenes={story.scenes}
           cast={cast}
+          foraDaCena={foraDaCena}
+          lugaresLivres={lugaresLivres(scene.characters)}
+          onChamar={(ids) => onPatchScene({ characters: porNoPalco(scene.characters, ids) })}
+          onAbrirCena={(id) => {
+            setSelectedEntryId(null)
+            onNavigateToScene(id)
+          }}
           sons={sons}
           onImportarSom={onImportarSom}
           selectedEntryId={previewEntry?.id ?? null}
@@ -240,7 +258,12 @@ export function SceneEditor({
           onCharactersChange={(chars) => onPatchScene({ characters: chars })}
           scene={scene}
           onStageMovesChange={(stageMoves) => onPatchScene({ stageMoves })}
-          onAdicionar={(ids) => onAdicionar('personagens', ids)}
+          onAdicionar={(ids) => {
+            onAdicionar('personagens', ids)
+            // Quem cabe já entra na cena; um elenco inteiro só vai para a lista.
+            if (ids.length <= lugaresLivres(scene.characters))
+              onPatchScene({ characters: porNoPalco(scene.characters, ids) })
+          }}
           onRemover={(id) => onRemover('personagens', id)}
           cenasQueUsam={(id) => cenasQueUsam(story, 'personagens', id)}
           onImport={onImportCharacters}

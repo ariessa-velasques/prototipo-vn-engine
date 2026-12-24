@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type JSX } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type JSX } from 'react'
 import type { SaveJogo } from '../../preload'
 import type { ProjectFile } from './types'
 import { BUILTIN_BACKGROUNDS, BUILTIN_CHARACTERS } from './assetCatalog'
@@ -8,41 +8,38 @@ import { tocarEfeito, tocarMusica } from './player/som'
 import { andarNaLista } from './foco'
 import { StoryPlayer, type PontoDaHistoria } from './player/StoryPlayer'
 import { GameMenu } from './player/GameMenu'
-import projectData from '@story'
 
 /**
- * R3: raiz do jogo exportado. Este componente é usado apenas no build de
- * jogo (`--mode player`): abre direto na experiência de jogo, sem nenhuma
- * tela de edição — o executável distribuído contém somente a história, o
- * player e o menu inicial (adicional de demonstração, fora de R1–R4).
+ * R3: raiz do jogo exportado: abre direto na experiência de jogo, sem
+ * nenhuma tela de edição.
  *
- * O projeto vem do alias `@story` (formato ADR-0014: história + imagens
- * importadas como data URLs), embutido no executável em tempo de build
- * (ADR-0010/ADR-0017): nada é carregado de rede.
+ * O projeto (formato ADR-0014: história + imagens importadas como data
+ * URLs) vem embutido no build (`JogoEmbutido`) ou de um arquivo ao lado do
+ * executável (`JogoDoArquivo`, ADR-0055): nada é carregado de rede.
  */
-const project = projectData as unknown as ProjectFile
-const story = project.story
-const backgrounds = [...BUILTIN_BACKGROUNDS, ...project.importedBackgrounds]
-// Mesmo agrupamento por identidade usado no editor (ADR-0016).
-const characters = buildCharacterDefinitions(
-  [...BUILTIN_CHARACTERS, ...project.importedCharacters],
-  story.characterNames
-)
-
-const sons = [...BUILTIN_SOUNDS, ...(project.importedSounds ?? [])]
-
-export function GameApp(): JSX.Element {
+export function GameApp({ project }: { project: ProjectFile }): JSX.Element {
+  const story = project.story
+  const { backgrounds, characters, sons } = useMemo(
+    () => ({
+      backgrounds: [...BUILTIN_BACKGROUNDS, ...project.importedBackgrounds],
+      // Mesmo agrupamento por identidade usado no editor (ADR-0016).
+      characters: buildCharacterDefinitions(
+        [...BUILTIN_CHARACTERS, ...project.importedCharacters],
+        project.story.characterNames
+      ),
+      sons: [...BUILTIN_SOUNDS, ...(project.importedSounds ?? [])]
+    }),
+    [project]
+  )
   const [jogando, setJogando] = useState(false)
   const [inicio, setInicio] = useState<PontoDaHistoria | null>(null)
   const [saves, setSaves] = useState<SaveJogo[]>([])
 
   // O <title> do HTML é o da ferramenta de autoria; no jogo exportado a
-  // janela leva o título da história. O efeito fica DENTRO do componente,
-  // nunca no escopo do módulo: App.tsx importa este arquivo também no
-  // build do editor, e um efeito de módulo renomearia a janela do editor.
+  // janela leva o título da história.
   useEffect(() => {
     document.title = story.title || 'Visual Novel'
-  }, [])
+  }, [story.title])
 
   // No menu, as setas valem desde a primeira tecla.
   const raiz = useRef<HTMLDivElement>(null)
@@ -60,7 +57,7 @@ export function GameApp(): JSX.Element {
     const r = await window.api?.saves.listar(project.id)
     // Ignora saves do formato anterior aos lotes (sem `slot`).
     if (r?.ok) setSaves((r.saves ?? []).filter((s) => typeof s.slot === 'number'))
-  }, [])
+  }, [project.id])
 
   useEffect(() => {
     recarregarSaves()
@@ -68,7 +65,7 @@ export function GameApp(): JSX.Element {
 
   useEffect(() => {
     if (!jogando) tocarMusica(sons.find((s) => s.id === story.menuMusicId))
-  }, [jogando])
+  }, [jogando, sons, story.menuMusicId])
 
   /** Começa do zero ou de uma partida salva. */
   function comecar(ponto: PontoDaHistoria | null): void {

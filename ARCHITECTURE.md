@@ -56,7 +56,10 @@ processos: ele pede, o processo principal executa.
   temporário (apontado ao build pelo alias `@story` via `VN_STORY_PATH`,
   sem tocar o arquivo-fonte), build do renderer em modo `player` e
   empacotamento pelo electron-builder no alvo escolhido, com a saída
-  transmitida em tempo real (`jogo:exportar-progresso`).
+  transmitida em tempo real (`jogo:exportar-progresso`). No editor já
+  empacotado, `src/main/exportarCopia.ts` copia a pasta do programa e grava
+  a história em `resources/jogo.json`; quem abre com esse arquivo registra
+  só `saves:*` e `jogo:ler`, e mostra só o jogo (ADR-0055).
 
 Todo o restante do editor e do jogo é autocontido no renderer.
 
@@ -109,7 +112,7 @@ App (App.tsx) — escolhe a raiz pelo modo de build (ADR-0010)
 │   ├── ReviewPanel  ─ aba "Revisar" (pontas soltas, ADR-0034)
 │   └── ExportDialog ─ gerar executável: sistema operacional, destino, progresso (R3)
 │
-└── GameApp (jogo exportado; usado só no build --mode player)
+└── GameApp (jogo exportado; recebe o projeto de JogoEmbutido ou JogoDoArquivo)
     ├── GameMenu    (menu inicial, Continuar/Carregar — adicional, fora de R1–R4)
     └── StoryPlayer ── SceneStage
 ```
@@ -164,6 +167,8 @@ não inflar a evidência de atendimento aos requisitos (ADR-0018).
 | Criar personagem por peças | `vestir.ts`, `CharacterCreator.tsx`, `assets/pecas.json` (de `ferramentas/arte/pecas.py`), `ImageAsset.ficha` | R1; desenhos prontos, sem geração (R2). | ADR-0050 |
 | Nome do personagem | `Story.characterNames`, `renomear` em `nomeSprite.ts`, `CampoNome.tsx`, campo `Desenho:` do roteiro | R1; muda só o nome lido, nunca o id. | ADR-0054 |
 | Largura do painel da cena | `DivisorPainel.tsx`, guardada neste computador | Nenhuma nova; conforto de uso. | ADR-0054 |
+| Escrever sem tropeços | `cenas.ts`, `DialogueEditor.tsx`, `SceneEditor.tsx`, `BranchEditor.tsx`, `testes/cenas.test.ts` | R1 e R4; nada escrito se perde (R2). | ADR-0055 |
+| Tela de erro | `components/TelaDeErro.tsx`, `isProjectFile` em `types.ts` | Nenhuma; nada é enviado (R3). | ADR-0055 |
 | Entrada e saída de personagens | `palco.ts`, `Elenco.tsx`, `CharacterPanel.tsx`, `StoryPlayer.tsx`, `Scene.stageMoves` | R1; extensão do palco. | ADR-0049 |
 | Escrita corrida das falas | `falas.ts`, `DialogueEditor.tsx` | R1; só reorganiza o texto digitado (R2). | ADR-0048 |
 | Música e efeitos | `soundCatalog.ts`, `trilha.ts`, `SoundPicker.tsx`, `player/som.ts`, `Scene.musicId`, `DialogueLine.soundId` | Adicional; arquivos locais (R3), escolha do escritor (R2). | ADR-0046 |
@@ -190,11 +195,11 @@ constam na tabela de rastreabilidade.
 
 - O uso com leitor de tela (ADR-0035) foi conferido pelo que o aplicativo
   expõe, não com um leitor de verdade nem com pessoas.
-- A geração do executável roda a cadeia de build do projeto, então exige
-  o editor executando a partir do código-fonte com as dependências
-  instaladas; um editor já empacotado detecta e informa (ADR-0017). A
-  solução de produção seria distribuir runtimes pré-compilados por
-  plataforma junto do editor.
+- No editor empacotado, o jogo sai só para Windows, como uma pasta que
+  leva também o código (inacessível) das telas de edição (ADR-0055). Para
+  os outros sistemas, ou um instalador só com o jogo, é preciso o editor
+  rodando do código-fonte com as dependências instaladas (ADR-0017).
+- O executável não tem assinatura digital, e o Windows avisa sobre isso.
 - Alvos cruzados dependem do ambiente: gerar `.exe` a partir de Linux
   exige wine; `.dmg` exige macOS. Gerar para o sistema em que o editor
   roda sempre funciona. O pipeline foi validado ponta a ponta pela

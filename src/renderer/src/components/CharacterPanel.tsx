@@ -161,7 +161,7 @@ export function CharacterPanel({
         }
       })
     } catch {
-      setErro('Não foi possível ler essa imagem.')
+      setErro('Não foi possível ler essa imagem. Use PNG, JPG ou WebP.')
     }
   }
 

@@ -1,5 +1,8 @@
-appId: com.electron.app
-productName: prototipo
+appId: br.unipampa.vn-editor-prototipo
+productName: Editor de Visual Novel
+# O Electron já instalado: empacotar não baixa nada da internet.
+electronDist: node_modules/electron/dist
+electronLanguages: [pt-BR, en-US]
 directories:
   buildResources: build
 files:
@@ -8,13 +11,15 @@ files:
   - '!ferramentas/**'
   - '!testes/**'
   - '!electron.vite.config.{js,ts,mjs,cjs}'
-  - '!{.eslintcache,eslint.config.mjs,.prettierignore,.prettierrc.yaml,dev-app-update.yml,CHANGELOG.md,README.md}'
+  - '!electron-builder-testes.yml'
+  - '!{.eslintcache,eslint.config.mjs,.prettierignore,.prettierrc.yaml,dev-app-update.yml,CHANGELOG.md,README.md,ARCHITECTURE.md,DECISIONS.md,LINGUAGEM.md}'
+  - '!{dist,build}/**'
   - '!{.env,.env.*,.npmrc,pnpm-lock.yaml}'
   - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
 asarUnpack:
   - resources/**
 win:
-  executableName: prototipo
+  executableName: Editor de Visual Novel
 nsis:
   artifactName: ${name}-${version}-setup.${ext}
   shortcutName: ${productName}

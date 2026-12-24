@@ -79,7 +79,7 @@ export function AssetGallery({
       setErro('')
       receber(ids)
     } catch {
-      setErro('Não foi possível ler uma das imagens.')
+      setErro('Não foi possível ler uma das imagens. Use PNG, JPG ou WebP.')
     }
   }
 
