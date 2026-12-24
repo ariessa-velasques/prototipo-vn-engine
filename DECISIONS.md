@@ -1867,3 +1867,18 @@ da lista. O endereço do repositório também continua o mesmo.
 e exportando um jogo.
 
 ---
+
+## ADR-0059: README curto, com imagens (2026-12-24)
+
+**Contexto:** o README explicava cada tela em detalhe e não mostrava nenhuma.
+Quem chegava ao repositório não via o que é a Ramine.
+
+**Decisão:** o README apresenta a ferramenta com imagens e diz como rodar. A
+descrição das telas, a tabela de adicionais, a exportação e a estrutura de
+pastas foram para `docs/DETALHES.md`. As imagens ficam em `docs/imagens` e
+não entram no executável.
+
+As telas mostram a história de exemplo de `LINGUAGEM.md` e a história de
+demonstração que já vem no projeto.
+
+---
