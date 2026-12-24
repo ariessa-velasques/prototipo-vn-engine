@@ -11,8 +11,10 @@ import { urlAjustada } from '../ajuste'
 import { parseCharacterFileName } from '../characters'
 import { marcarPalco } from '../palco'
 import { importarImagens } from '../importarImagens'
+import { renomear } from '../nomeSprite'
 import type { Pecas } from '../vestir'
 import { AssetGallery } from './AssetGallery'
+import { CampoNome } from './CampoNome'
 import { CharacterCreator } from './CharacterCreator'
 import { ExpressionsDialog } from './ExpressionsDialog'
 import { SpriteAdjuster, type ModoPosicionar } from './SpriteAdjuster'
@@ -40,6 +42,9 @@ interface CharacterPanelProps {
   /** Em quantas falas da história a expressão aparece. */
   falasCom: (personagemId: string, expressao: string) => number
   onApagarExpressao: (personagemId: string, expressao: string, substituta: string) => void
+  /** Nomes que o escritor deu, por id (ADR-0054). */
+  nomes?: Record<string, string>
+  onNomes: (nomes: Record<string, string>) => void
 }
 
 const LUGARES: { value: CharacterPosition; label: string }[] = [
@@ -70,7 +75,9 @@ export function CharacterPanel({
   importadas,
   onReposicionar,
   falasCom,
-  onApagarExpressao
+  onApagarExpressao,
+  nomes,
+  onNomes
 }: CharacterPanelProps): JSX.Element {
   const [aberta, setAberta] = useState(false)
   const mais = useRef<HTMLButtonElement>(null)
@@ -261,6 +268,15 @@ export function CharacterPanel({
                 </button>
                 {aberto && (
                   <div className="pessoa-detalhe">
+                    <CampoNome
+                      nome={pessoa.name}
+                      onMudar={(escrito) => {
+                        const r = renomear(nomes, pessoa.id, escrito, definitions)
+                        if ('erro' in r) return r.erro
+                        onNomes(r.nomes)
+                        return ''
+                      }}
+                    />
                     <div className="lugares" role="group" aria-label={`Lugar de ${pessoa.name}`}>
                       {LUGARES.map((lugar) => (
                         <button

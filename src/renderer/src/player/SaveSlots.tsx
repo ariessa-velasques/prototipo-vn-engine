@@ -77,7 +77,7 @@ export function SaveSlots({
               <span className="save-slot">Lote {slot}</span>
               {vazio ? (
                 <span className="save-trecho">
-                  {modo === 'salvar' ? 'vazio — clique para salvar aqui' : 'vazio'}
+                  {modo === 'salvar' ? 'vazio: clique para salvar aqui' : 'vazio'}
                 </span>
               ) : (
                 <>
@@ -88,7 +88,7 @@ export function SaveSlots({
               )}
               {confirmar && (
                 <span className="save-confirmar">
-                  Já existe uma partida aqui — clique de novo para substituir
+                  Já existe uma partida aqui. Clique de novo para substituir
                 </span>
               )}
             </button>

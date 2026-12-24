@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   idDoPersonagem,
+  renomear,
   nomeDoSprite,
   nomeLegivel,
   normalizarExpressao,
@@ -35,7 +36,25 @@ test('sugestão: aproveita a convenção e ignora nomes automáticos', () => {
 
 test('nome composto: vira id e volta legível; quem já existe é a mesma pessoa', () => {
   assert.equal(idDoPersonagem(' Ana  Maria ', []), 'ana-maria')
-  assert.equal(idDoPersonagem('Ana Maria', ['mio', 'ana_maria']), 'ana_maria')
+  assert.equal(idDoPersonagem('Ana Maria', [{ id: 'mio', name: 'Mio' }, { id: 'ana_maria', name: 'Ana Maria' }]), 'ana_maria')
   assert.equal(nomeLegivel('ana-maria'), 'Ana Maria')
   assert.equal(nomeLegivel('joao_da_silva'), 'Joao da Silva')
+})
+
+test('renomear muda só o nome lido, e em branco volta ao original', () => {
+  const elenco = [{ id: 'mio', name: 'Mio' }, { id: 'davi', name: 'Davi' }]
+  assert.deepEqual(renomear(undefined, 'mio', '  Dona  Lúcia ', elenco), { nomes: { mio: 'Dona Lúcia' } })
+  assert.deepEqual(renomear({ mio: 'Ana', davi: 'Rui' }, 'mio', '', elenco), { nomes: { davi: 'Rui' } })
+  assert.deepEqual(renomear({ mio: 'Ana' }, 'mio', 'Mio', elenco), { nomes: {} })
+  assert.deepEqual(renomear({}, 'mio', 'An:a*', elenco), { nomes: { mio: 'An a' } })
+})
+
+test('dois personagens não ficam com o mesmo nome', () => {
+  const elenco = [{ id: 'mio', name: 'Ana' }, { id: 'davi', name: 'Davi' }]
+  assert.ok('erro' in renomear({}, 'mio', 'DAVI', elenco))
+  assert.ok('erro' in renomear({}, 'davi', 'aná', elenco))
+  // "Mio" continua sendo de quem se chamava assim.
+  assert.ok('erro' in renomear({}, 'davi', 'Mio', elenco))
+  assert.equal(idDoPersonagem('ana', elenco), 'mio')
+  assert.equal(idDoPersonagem('Mio', elenco), 'mio')
 })

@@ -149,8 +149,33 @@
 .editor-body {
   flex: 1;
   display: grid;
-  grid-template-columns: 1fr 296px;
+  grid-template-columns: minmax(0, 1fr) 0 min(var(--largura-painel, 296px), max(260px, 100% - 480px));
   min-height: 0;
+}
+
+/* Borda que se arrasta (ADR-0054): fica sobre a linha entre as colunas. */
+.divisor-painel {
+  position: relative;
+  z-index: 2;
+  width: 12px;
+  margin-left: -3px;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+
+.divisor-painel::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 2px;
+  width: 3px;
+  background: transparent;
+}
+
+.divisor-painel:hover::after,
+.divisor-painel:active::after,
+.divisor-painel:focus-visible::after {
+  background: var(--accent);
 }
 
 .editor-sidebar {
@@ -336,7 +361,7 @@
 
 .escolhidos--fundos {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
   gap: 6px;
 }
 
@@ -507,9 +532,36 @@
   font-size: 12px;
 }
 
+.pessoa-nome {
+  padding-bottom: 10px;
+}
+
+.pessoa-nome label {
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.pessoa-nome input {
+  display: block;
+  width: 100%;
+  height: 34px;
+  margin-top: 2px;
+  padding: 0 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--raio-campo);
+  background: var(--bg-input);
+  color: var(--text-1);
+  font-size: 13.5px;
+}
+
+.pessoa-nome .modal-error {
+  margin-top: 6px;
+}
+
 .pessoa-acoes {
   display: flex;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 0 16px;
   padding-top: 5px;
 }
 
@@ -3476,6 +3528,10 @@ summary:focus-visible {
 
   .editor-stage {
     padding-inline: 14px;
+  }
+
+  .divisor-painel {
+    display: none;
   }
 
   .editor-sidebar {

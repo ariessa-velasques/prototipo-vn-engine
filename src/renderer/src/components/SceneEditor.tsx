@@ -11,6 +11,7 @@ import { CampoTexto } from './CampoTexto'
 import { SoundPicker } from './SoundPicker'
 import { DialogueEditor } from './DialogueEditor'
 import { ScenePreview } from './ScenePreview'
+import { DivisorPainel } from './DivisorPainel'
 
 /** Uma ou duas frases: o leitor de tela lê isto antes da primeira fala. */
 const LIMITE_DESCRICAO = 200
@@ -42,6 +43,7 @@ interface SceneEditorProps {
   importadas: ImageAsset[]
   onReposicionar: (imagens: ImageAsset[]) => void
   onApagarExpressao: (personagemId: string, expressao: string, substituta: string) => void
+  onNomes: (nomes: Record<string, string>) => void
   sons: SoundAsset[]
   onImportarSom: (som: SoundAsset) => void
   /** Testa a história a partir desta cena. */
@@ -76,6 +78,7 @@ export function SceneEditor({
   importadas,
   onReposicionar,
   onApagarExpressao,
+  onNomes,
   sons,
   onImportarSom,
   onJogarDaqui,
@@ -214,7 +217,8 @@ export function SceneEditor({
         </details>
       </main>
 
-      <aside className="editor-sidebar">
+      <DivisorPainel />
+      <aside className="editor-sidebar" id="painel-da-cena">
         <BackgroundPanel
           backgrounds={backgrounds}
           escolhidos={escolhidos(story, 'fundos')}
@@ -244,6 +248,8 @@ export function SceneEditor({
           onReposicionar={onReposicionar}
           falasCom={(id, expressao) => falasComExpressao(story, id, expressao)}
           onApagarExpressao={onApagarExpressao}
+          nomes={story.characterNames}
+          onNomes={onNomes}
         />
         <section className="panel">
           <h2 className="panel-title">Música</h2>

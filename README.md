@@ -1,20 +1,20 @@
-# Protótipo — Engine No-Code para Criação de Visual Novels
+# Protótipo: Engine No-Code para Criação de Visual Novels
 
 Protótipo exploratório desenvolvido como parte do TCC em Engenharia de
 Software (Unipampa). O objetivo é demonstrar visualmente os quatro
 requisitos derivados do mapeamento sistemático da literatura conduzido no
 TCC1:
 
-- **R1 — Edição visual direta:** o escritor monta uma cena escolhendo
+- **R1: Edição visual direta.** O escritor monta uma cena escolhendo
   fundo, personagem e texto de diálogo por interface gráfica, sem nenhum
   campo de código ou script.
-- **R2 — Controle autoral pelo escritor:** a ferramenta não gera texto nem
+- **R2: Controle autoral pelo escritor.** A ferramenta não gera texto nem
   narrativa automaticamente; todo conteúdo é digitado ou escolhido
   manualmente. Não há qualquer integração com IA generativa.
-- **R3 — Execução desktop:** a aplicação roda localmente via Electron, sem
+- **R3: Execução desktop.** A aplicação roda localmente via Electron, sem
   servidor e sem internet; o jogo criado é exportável como executável
   independente, sem as telas de edição.
-- **R4 — Edição visual de ramificações:** editor de grafo de nós em que
+- **R4: Edição visual de ramificações.** Editor de grafo de nós em que
   cada cena é um nó e cada escolha de diálogo é uma conexão rotulada até a
   cena de destino.
 
@@ -53,7 +53,9 @@ pelas abas do topo:
    no número de expressões de um personagem abre a janela para mudar a
    posição ou apagar.
    "Criar personagem", na galeria, monta um personagem provisório como num
-   jogo de vestir, com seis expressões (ADR-0050).
+   jogo de vestir, com seis expressões (ADR-0050). Qualquer personagem pode
+   mudar de nome, também os da galeria. A borda do painel se arrasta para
+   mudar a largura (ADR-0054).
    A história também pode ser escrita num .txt e importada, ou exportada
    assim: o guia está em [LINGUAGEM.md](./LINGUAGEM.md) (ADR-0052).
    Cada personagem pode entrar numa fala e sair depois de outra (ADR-0049).
@@ -73,9 +75,9 @@ pelas abas do topo:
    cor das letras se ajusta para ficar sempre legível (ADR-0043).
 4. **Aparência, menu do jogo:** edita o título do jogo, a música do menu e o
    texto da tela "Sobre" (autoria, créditos), com preview ao vivo do menu (estrutura fixa:
-   Jogar, Sobre, Opções, Sair — **adicional de demonstração, adicionado depois
+   Jogar, Sobre, Opções, Sair; **adicional de demonstração, adicionado depois
    e fora do escopo formal R1–R4**, ADR-0011/0013).
-5. **Jogar** (do início, ou de uma cena com "Jogar daqui"): percorre a história em tela cheia — cada clique avança uma
+5. **Jogar** (do início, ou de uma cena com "Jogar daqui"): percorre a história em tela cheia: cada clique avança uma
    fala, e uma seta piscante no canto da caixa de diálogo indica que há
    mais adiante; Espaço e Enter também avançam, e "← Voltar" retorna à
    fala anterior, inclusive para antes de uma escolha (ADR-0030);
@@ -87,13 +89,13 @@ pelas abas do topo:
 A ferramenta abre numa **biblioteca de projetos**: a lista do que você já
 criou, pelo nome, para continuar de onde parou (**adicional, fora de
 R1–R4**, ADR-0023). Dentro de um projeto o trabalho é **salvo sozinho**
-enquanto você escreve — o cabeçalho mostra o estado do salvamento e
+enquanto você escreve; o cabeçalho mostra o estado do salvamento e
 **←** volta para a lista. **Gerar executável** (ao lado de
 "Jogar") produz o jogo como aplicativo independente para Windows, Linux
 ou macOS (R3, ADR-0017).
 
 O **jogo exportado** abre no menu inicial e roda a história embutida no
-executável — incluindo imagens importadas pelo escritor. Durante a
+executável, incluindo imagens importadas pelo escritor. Durante a
 leitura, **Salvar** abre uma tela com **cinco lotes** numerados:
 o jogador escolhe onde gravar, e regravar num lote ocupado pede
 confirmação. O menu então oferece **Continuar** (retoma o mais recente) e
@@ -169,7 +171,7 @@ python ferramentas/arte/gerar.py
 > Se o `npm install` avisar sobre *install scripts* bloqueados
 > (`allow-scripts`), aprove-os com
 > `npm approve-scripts electron esbuild electron-winstaller` e rode
-> `npm rebuild electron esbuild` — o script de instalação do Electron é o
+> `npm rebuild electron esbuild`: o script de instalação do Electron é o
 > que baixa o binário da aplicação.
 
 ## Exportar o jogo como executável (R3)
@@ -177,7 +179,7 @@ python ferramentas/arte/gerar.py
 Pela própria ferramenta (ADR-0017), sem linha de comando:
 
 1. Clique em **Gerar executável**, ao lado da aba "Jogar".
-2. Escolha o **sistema operacional** — Windows (`.exe`), Linux
+2. Escolha o **sistema operacional**: Windows (`.exe`), Linux
    (`AppImage`) ou macOS (`.dmg`).
 3. Clique em **"Escolher pasta e gerar"** e indique onde salvar. O
    progresso do build aparece no próprio diálogo; ao final, **"Abrir
@@ -226,7 +228,7 @@ prototipo/
 │       ├── personagens.py     # rosto, cabelos, roupas, expressões e elenco
 │       └── cenarios.py        # os 12 cenários
 └── src/
-    ├── main/                  # processo principal do Electron (janela nativa — R3)
+    ├── main/                  # processo principal do Electron (janela nativa, R3)
     ├── preload/               # ponte segura entre main e renderer
     └── renderer/              # a interface (React)
         └── src/
@@ -269,6 +271,8 @@ prototipo/
             │   ├── ScenePreview.tsx    # moldura do preview no editor (R1)
             │   ├── SceneStage.tsx      # palco compartilhado editor/jogo
             │   ├── BranchEditor.tsx    # grafo de ramificações (R4)
+            │   ├── CampoNome.tsx       # nome do personagem (ADR-0054)
+            │   ├── DivisorPainel.tsx   # borda que muda a largura do painel (ADR-0054)
             │   ├── CampoTexto.tsx      # campo que quebra linha, com limite visível (R1)
             │   ├── DialogueBox.tsx     # a caixa de diálogo, no formato escolhido
             │   ├── DialogueBoxEditor.tsx # aba de formato e cores (ADR-0043)

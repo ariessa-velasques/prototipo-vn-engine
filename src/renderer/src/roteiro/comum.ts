@@ -41,7 +41,7 @@ export function chave(texto: string): string {
 /** Campos da história, do personagem e da cena. */
 const CAMPOS = new Set([
   'historia', 'sobre', 'musica do menu', 'caixa', 'comeca em', 'fundo do projeto',
-  'personagem', 'pele', 'cabelo', 'olhos', 'roupa', 'acessorio', 'detalhes', 'expressoes',
+  'personagem', 'desenho', 'pele', 'cabelo', 'olhos', 'roupa', 'acessorio', 'detalhes', 'expressoes',
   'cena', 'fundo', 'musica', 'descricao', 'esquerda', 'centro', 'direita', 'escolha', 'vai para'
 ])
 const NARRACAO = new Set(['narracao', 'narrador', 'narradora'])

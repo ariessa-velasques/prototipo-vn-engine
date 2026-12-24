@@ -134,7 +134,7 @@ export function ExportDialog({ projeto, onClose }: ExportDialogProps): JSX.Eleme
         <h3 className="exportar-parte">Jogo</h3>
         <p className="modal-hint">
           O executável roda em outro computador sem a engine instalada: ele contém a
-          história, as imagens e o modo de jogo — nunca as telas de edição.
+          história, as imagens e o modo de jogo, sem as telas de edição.
         </p>
 
         {unavailable ? (

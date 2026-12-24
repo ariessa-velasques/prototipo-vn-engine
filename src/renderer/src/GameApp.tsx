@@ -24,10 +24,10 @@ const project = projectData as unknown as ProjectFile
 const story = project.story
 const backgrounds = [...BUILTIN_BACKGROUNDS, ...project.importedBackgrounds]
 // Mesmo agrupamento por identidade usado no editor (ADR-0016).
-const characters = buildCharacterDefinitions([
-  ...BUILTIN_CHARACTERS,
-  ...project.importedCharacters
-])
+const characters = buildCharacterDefinitions(
+  [...BUILTIN_CHARACTERS, ...project.importedCharacters],
+  story.characterNames
+)
 
 const sons = [...BUILTIN_SOUNDS, ...(project.importedSounds ?? [])]
 

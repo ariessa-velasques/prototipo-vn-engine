@@ -95,10 +95,7 @@ export function CharacterCreator({
   const campoNome = useRef<HTMLInputElement>(null)
   const janela = useDialogo(true, onCancelar)
 
-  const id = idDoPersonagem(
-    nome,
-    existentes.map((d) => d.id)
-  )
+  const id = idDoPersonagem(nome, existentes)
   const repetido = !mudar && existentes.some((d) => d.id === id)
 
   const vestir = (parte: Partial<FichaPersonagem>): void => setFicha((f) => ({ ...f, ...parte }))

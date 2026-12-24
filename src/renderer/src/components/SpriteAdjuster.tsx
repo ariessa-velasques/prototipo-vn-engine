@@ -116,9 +116,8 @@ export function SpriteAdjuster({
   const ultima = n >= etapas.length - 1
   const visivel = etapa?.imagens.find((i) => i.id === visivelId) ?? etapa?.imagens[0]
 
-  const idsExistentes = existentes.map((d) => d.id)
   const idDaEtapa = (i: number): string =>
-    modo.tipo === 'personagem' ? idDoPersonagem(nomes[i] ?? '', idsExistentes) : modo.pessoa.id
+    modo.tipo === 'personagem' ? idDoPersonagem(nomes[i] ?? '', existentes) : modo.pessoa.id
   const pessoaId = idDaEtapa(n)
   const jaExiste = existentes.find((d) => d.id === pessoaId)
 
@@ -161,7 +160,7 @@ export function SpriteAdjuster({
   function mudarNome(nome: string): void {
     setNomes((antes) => antes.map((v, i) => (i === n ? nome : v)))
     // Mesma pessoa e mesmo tamanho de uma etapa anterior: mesma posição.
-    const id = idDoPersonagem(nome, idsExistentes)
+    const id = idDoPersonagem(nome, existentes)
     const igual = etapas.findIndex(
       (e, i) =>
         i < n &&

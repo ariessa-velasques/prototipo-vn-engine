@@ -415,7 +415,7 @@ function createWindow(): void {
     minHeight: 700,
     show: false,
     autoHideMenuBar: true,
-    title: isPlayerBuild ? 'Visual Novel' : 'Editor de Visual Novel — Protótipo',
+    title: isPlayerBuild ? 'Visual Novel' : 'Editor de Visual Novel',
     ...(process.platform === 'linux' ? { icon } : {}),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),

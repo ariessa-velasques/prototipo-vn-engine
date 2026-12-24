@@ -224,7 +224,7 @@ export function DialogueEditor({
       >
         <div className="dialogue-entry-head">
           <span className="dialogue-entry-index">{index + 1}</span>
-          <span className="dialogue-entry-kind">Escolha — encerra a cena</span>
+          <span className="dialogue-entry-kind">Escolha (encerra a cena)</span>
           {renderMovimentos(entry.id)}
           <button
             type="button"
@@ -274,7 +274,7 @@ export function DialogueEditor({
                   }
                 }}
               >
-                <option value="">— escolher destino —</option>
+                <option value="">Escolher destino</option>
                 {allScenes.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.title}
@@ -314,7 +314,7 @@ export function DialogueEditor({
       <h2 className="panel-title">Falas</h2>
 
       {dialogue.length === 0 && (
-        <p className="dialogue-empty-hint">Nenhuma fala ainda — adicione a primeira.</p>
+        <p className="dialogue-empty-hint">Nenhuma fala ainda. Adicione a primeira.</p>
       )}
 
       <ul
@@ -389,7 +389,7 @@ export function DialogueEditor({
                   })
                 }}
               >
-                <option value="">— Narração —</option>
+                <option value="">Narração</option>
                 {cast.map((character) => (
                   <option key={character.id} value={character.id}>
                     {character.name}
@@ -503,7 +503,7 @@ export function DialogueEditor({
             value={nextSceneId ?? ''}
             onChange={(e) => onNextSceneChange(e.target.value === '' ? null : e.target.value)}
           >
-            <option value="">— fim da história —</option>
+            <option value="">Fim da história</option>
             {allScenes.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.title}

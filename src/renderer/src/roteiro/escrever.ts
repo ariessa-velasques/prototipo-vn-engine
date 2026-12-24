@@ -6,7 +6,7 @@
 import type { FichaPersonagem, ImageAsset, ProjectFile, Scene, SoundAsset } from '../types'
 import { FORMATOS, caixaDaHistoria } from '../caixaDialogo.ts'
 import { escolhidos } from '../escolhidos.ts'
-import { nomeLegivel, parseCharacterFileName } from '../nomeSprite.ts'
+import { nomeDoSprite, nomeLegivel, normalizarExpressao, parseCharacterFileName } from '../nomeSprite.ts'
 import { CORES_ROUPA, HUMORES } from '../vestir.ts'
 import { chave, classificar, nomeReservado, type ArquivoDoRoteiro, type Catalogo } from './comum.ts'
 
@@ -47,6 +47,8 @@ export function escreverRoteiro(projeto: ProjectFile, catalogo: Catalogo): Rotei
   }
 
   // ---- Nomes ----
+  const dados = story.characterNames ?? {}
+  const nomeDe = (id: string): string => dados[id] ?? nomeLegivel(id)
   const nomesDe = (
     importados: { id: string; label: string }[],
     daEngine: { id: string; label: string }[]
@@ -113,7 +115,9 @@ export function escreverRoteiro(projeto: ProjectFile, catalogo: Catalogo): Rotei
   }
   const daGaleria = new Set(catalogo.personagens.map((a) => parseCharacterFileName(a.label).characterId))
   for (const [id, imagens] of doProjeto) {
-    por('', `Personagem: ${nomeLegivel(id)}`)
+    por('', `Personagem: ${nomeDe(id)}`)
+    // Com outro nome, é preciso dizer de quem é o desenho (ADR-0054).
+    if (dados[id] && daGaleria.has(id)) por(`Desenho: ${nomeLegivel(id)}`)
     const ficha = imagens.find((i) => i.ficha)?.ficha
     if (ficha) por(...linhasDaFicha(ficha))
     const lista = expressoes.get(id) ?? []
@@ -122,7 +126,12 @@ export function escreverRoteiro(projeto: ProjectFile, catalogo: Catalogo): Rotei
       por(`Expressões: ${lista.map((e) => e.replace(/-/g, ' ')).join(', ')}`)
     for (const imagem of imagens) {
       if (imagem.ficha) continue
-      arquivos.push({ pasta: 'personagens', nome: imagem.label.replace(/[<>:"/\\|?*]/g, '-'), url: imagem.url })
+      // O arquivo se liga ao personagem pelo nome, então acompanha o novo.
+      const arquivo =
+        dados[id] && !daGaleria.has(id)
+          ? nomeDoSprite(normalizarExpressao(dados[id]), parseCharacterFileName(imagem.label).expression)
+          : imagem.label
+      arquivos.push({ pasta: 'personagens', nome: arquivo.replace(/[<>:"/\\|?*]/g, '-'), url: imagem.url })
       const a = imagem.ajuste
       const n = (v: number): string => String(Number(v.toFixed(4)))
       const { expression } = parseCharacterFileName(imagem.label)
@@ -156,7 +165,7 @@ export function escreverRoteiro(projeto: ProjectFile, catalogo: Catalogo): Rotei
 
   // ---- Cenas ----
   const falantes = story.scenes.flatMap((s) => s.dialogue.flatMap((e) => (e.type === 'line' ? e.speakerId : [])))
-  const nomes = new Set([...expressoes.keys(), ...doProjeto.keys(), ...falantes].filter(Boolean).map((id) => chave(id)))
+  const nomes = new Set([...expressoes.keys(), ...doProjeto.keys(), ...falantes].filter(Boolean).flatMap((id) => [chave(id), chave(nomeDe(id))]))
   const conhecido = (nome: string): boolean => nomes.has(chave(nome))
 
   for (const cena of story.scenes) {
@@ -173,15 +182,15 @@ export function escreverRoteiro(projeto: ProjectFile, catalogo: Catalogo): Rotei
       ['Centro', cena.characters.centro],
       ['Direita', cena.characters.direita]
     ] as const
-    for (const [lugar, id] of lugares) if (id) por(`${lugar}: ${nomeLegivel(id)}`)
+    for (const [lugar, id] of lugares) if (id) por(`${lugar}: ${nomeDe(id)}`)
     const noPalco = Object.values(cena.characters)
     const vozes = new Set(cena.dialogue.flatMap((e) => (e.type === 'line' && e.speakerId ? e.speakerId : [])))
-    for (const id of vozes) if (!noPalco.includes(id)) por(`[${nomeLegivel(id)} fora do palco]`)
+    for (const id of vozes) if (!noPalco.includes(id)) por(`[${nomeDe(id)} fora do palco]`)
     por('')
 
     const movimentos = Object.entries(cena.stageMoves ?? {}).filter(([id]) => noPalco.includes(id))
     cena.dialogue.forEach((entrada, i) => {
-      for (const [id, m] of movimentos) if (m.enterAt === entrada.id) por(`[${nomeLegivel(id)} entra]`)
+      for (const [id, m] of movimentos) if (m.enterAt === entrada.id) por(`[${nomeDe(id)} entra]`)
       if (entrada.type === 'line') {
         if (entrada.soundId && efeitos.has(entrada.soundId)) por(`[Som: ${efeitos.get(entrada.soundId)}]`)
         const [primeira, ...resto] = comQuebras(entrada.text)
@@ -198,7 +207,7 @@ export function escreverRoteiro(projeto: ProjectFile, catalogo: Catalogo): Rotei
           else por(/->|→/.test(texto) ? `* ${texto} ->` : `* ${texto}`)
         }
       }
-      for (const [id, m] of movimentos) if (m.exitAfter === entrada.id) por(`[${nomeLegivel(id)} sai]`)
+      for (const [id, m] of movimentos) if (m.exitAfter === entrada.id) por(`[${nomeDe(id)} sai]`)
     })
     if (cena.dialogue.at(-1)?.type !== 'choice') {
       const proxima = titulos.get(cena.nextSceneId ?? '')
@@ -211,7 +220,7 @@ export function escreverRoteiro(projeto: ProjectFile, catalogo: Catalogo): Rotei
       const lida = classificar(texto, conhecido, naEscolha)
       return lida.tipo === 'narracao' && lida.texto === texto && !lida.talvez ? texto : `Narração: ${texto}`.trim()
     }
-    const nome = nomeLegivel(quem)
+    const nome = nomeDe(quem)
     const lista = expressoes.get(quem) ?? []
     const mostrar = lista.includes(expressao) && expressao !== lista[0]
     const escrita = mostrar ? expressao : nomeReservado(nome) ? (lista[0] ?? 'normal') : ''

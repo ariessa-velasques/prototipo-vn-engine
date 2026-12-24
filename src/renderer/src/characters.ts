@@ -29,15 +29,18 @@ function toLabel(slug: string): string {
 /**
  * Agrupa os arquivos de sprite por identidade, formando o elenco
  * disponível no projeto. A ordem de chegada define a expressão padrão
- * (a primeira do personagem).
+ * (a primeira do personagem). `nomes` traz os que o escritor mudou (ADR-0054).
  */
-export function buildCharacterDefinitions(assets: ImageAsset[]): CharacterDefinition[] {
+export function buildCharacterDefinitions(
+  assets: ImageAsset[],
+  nomes: Record<string, string> = {}
+): CharacterDefinition[] {
   const byCharacter = new Map<string, CharacterDefinition>()
   for (const asset of assets) {
     const { characterId, expression } = parseCharacterFileName(asset.label)
     let definition = byCharacter.get(characterId)
     if (!definition) {
-      definition = { id: characterId, name: nomeLegivel(characterId), expressions: [] }
+      definition = { id: characterId, name: nomes[characterId] ?? nomeLegivel(characterId), expressions: [] }
       byCharacter.set(characterId, definition)
     }
     if (definition.expressions.some((e) => e.name === expression)) continue

@@ -105,6 +105,13 @@ Detalhes: óculos
 Cabelo e roupa também aceitam uma cor como `#aabbcc`. `Expressões: calma,
 feliz` diz quais expressões a pessoa tem; a primeira é a padrão.
 
+Para usar alguém da galeria com outro nome, diga de quem é o desenho:
+
+```text
+Personagem: Dona Lúcia
+Desenho: Mio
+```
+
 ## A história toda
 
 Antes da primeira cena:

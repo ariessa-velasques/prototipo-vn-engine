@@ -47,6 +47,7 @@ function essencia(p: ProjectFile): unknown {
     caixa: story.dialogueBox,
     inicio: nome(story.startSceneId),
     elenco: [...story.chosenCharacters!].sort(),
+    nomes: story.characterNames ?? {},
     fundos: story.chosenBackgrounds!.map(nome).sort(),
     imagens: p.importedCharacters.map((a) => [a.label, a.url, a.ajuste, a.ficha]),
     cenas: story.scenes.map((c) => {
@@ -238,4 +239,37 @@ test('os exemplos do guia são lidos sem avisos', () => {
   const { pecas } = catalogo
   for (const { nome } of [...pecas.peles, ...pecas.penteados, ...pecas.cabelos, ...pecas.olhos, ...pecas.roupas, ...pecas.acessorios])
     assert.ok(guia.includes(nome), nome)
+})
+
+test('personagem da galeria com outro nome vai e volta', () => {
+  const { projeto, avisos, novos } = ler(
+    'Personagem: Dona Lúcia\nDesenho: Mio\n\nCena: A\nDona Lúcia (feliz): Oi\nDavi: Olá\n[Dona Lúcia sai]\nFim'
+  )
+  assert.deepEqual(avisos, [])
+  assert.deepEqual(novos, [])
+  assert.deepEqual(projeto.story.characterNames, { mio: 'Dona Lúcia' })
+  const fala = projeto.story.scenes[0].dialogue[0]
+  assert.ok(fala.type === 'line' && fala.speakerId === 'mio' && fala.expression === 'feliz')
+  idaEVolta(projeto)
+})
+
+test('desenho que não existe ou já tem dono vira aviso', () => {
+  const { avisos } = ler(
+    'Personagem: Ana\nDesenho: Mio\nPersonagem: Bia\nDesenho: Mio\nPersonagem: Rui\nDesenho: Zeca\nCena: A\nAna: Oi\nFim'
+  )
+  assert.deepEqual(avisos.map((a) => a.linha), [4, 6])
+})
+
+test('personagem do escritor com outro nome leva as imagens junto', () => {
+  const p = ler('Cena: A\nZeca: Oi\nLia: Oi\nFim', [
+    { pasta: 'personagens', nome: 'zeca_calmo', url: 'data:,1' }
+  ]).projeto
+  p.story.characterNames = { zeca: 'Seu Zé McLeod', lia: 'Bia' }
+  const { texto, arquivos } = escreverRoteiro(p, catalogo)
+  assert.deepEqual(arquivos.map((a) => a.nome), ['seu-zé-mcleod_calmo'])
+  const lido = ler(texto, arquivos)
+  assert.deepEqual(lido.avisos, [])
+  assert.equal(lido.projeto.story.characterNames?.['seu-zé-mcleod'], 'Seu Zé McLeod')
+  assert.deepEqual(lido.projeto.importedCharacters.map((a) => a.url), p.importedCharacters.map((a) => a.url))
+  assert.equal(escreverRoteiro(lido.projeto, catalogo).texto, texto)
 })

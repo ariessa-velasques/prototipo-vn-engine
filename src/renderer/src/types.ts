@@ -236,6 +236,8 @@ export interface Story {
    * (ADR-0038). Ausentes nos projetos anteriores: ver `escolhidos.ts`.
    */
   chosenCharacters?: string[]
+  /** Nomes dados pelo escritor, por id do personagem (ADR-0054). */
+  characterNames?: Record<string, string>
   chosenBackgrounds?: string[]
 }
 

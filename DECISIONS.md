@@ -1719,3 +1719,40 @@ para si mesma, volta com saída, opção sem destino dentro do círculo) e, no
 aplicativo, o aviso na cena certa.
 
 ---
+
+## ADR-0054: Nome do personagem, largura do painel e textos sem travessão (2026-12-24)
+
+**Contexto:** três pedidos de quem usou a engine. O nome de um personagem da
+galeria era fixo; o painel da cena tinha uma largura só; e os travessões
+pesavam nos textos da tela.
+
+**Nome do personagem:** com o personagem aberto no painel, o campo "Nome"
+muda como ele é chamado em todas as cenas, na caixa de diálogo e no jogo. Em
+branco, volta ao nome original.
+
+- O id continua o mesmo (ADR-0016). O nome dado fica em
+  `Story.characterNames`; por isso falas, expressões e imagens não se perdem.
+- Dois personagens não podem ter o mesmo nome, nem usar o nome original de
+  outro, mesmo que ele esteja só na galeria: a importação de imagens e o
+  roteiro em texto encontram as pessoas pelo nome.
+- O nome vale ao sair do campo ou com Enter, não a cada letra.
+- No roteiro em texto (ADR-0052), `Desenho: Mio` abaixo de `Personagem:` diz
+  de quem é o desenho.
+- Um nome escrito dentro de uma fala não muda: o texto é do escritor (R2).
+
+**Largura do painel:** a borda do painel da cena se arrasta, de 260 a 640
+pixels, e sempre sobram 480 para o palco. No teclado, setas, Home e End; dois
+cliques ou Enter voltam ao original. A largura fica neste computador, não no
+projeto. Com a tela ampliada, em que o painel vai para baixo, ela não se aplica.
+
+**Textos:** saíram os travessões da ferramenta, do jogo e da história de
+exemplo. Os registros anteriores deste arquivo ficam como foram escritos.
+
+**Projetos anteriores:** abrem sem mudança. Textos que o projeto já guardava
+não são alterados.
+
+**Verificado:** 5 testes automáticos novos, textos aleatórios com nomes
+trocados indo e voltando iguais e, no aplicativo, renomear, nome repetido,
+desfazer, salvar, arrastar a borda, teclado, prévia, teste e jogo exportado.
+
+---

@@ -20,7 +20,7 @@ import type {
 import { createLine, createProject, createScene, newId } from '../types.ts'
 import { FORMATOS, caixaDaHistoria } from '../caixaDialogo.ts'
 import { repartir } from '../falas.ts'
-import { idDoPersonagem, nomeDoSprite, nomeLegivel, normalizarExpressao, parseCharacterFileName } from '../nomeSprite.ts'
+import { idDoPersonagem, limparNome, nomeDoSprite, nomeLegivel, normalizarExpressao, parseCharacterFileName } from '../nomeSprite.ts'
 import { organizarGrafo } from '../organizarGrafo.ts'
 import { CORES_ROUPA, HUMORES, desenharPersonagem, sortear, urlDoDesenho } from '../vestir.ts'
 import { chave, classificar, lerDirecao, pareceNome, type ArquivoDoRoteiro, type Catalogo } from './comum.ts'
@@ -174,7 +174,7 @@ export function lerRoteiro(
   const originais = new Set<ImageAsset>()
   function apresentar(nome: string, linha: number): Pessoa {
     // Símbolos da linguagem e os que um arquivo não pode ter no nome.
-    nome = nome.replace(/[:#*()[\]<>"/\\|?]+/g, ' ')
+    nome = limparNome(nome)
     const atual = procurar(nome)
     if (atual) return atual
     const pessoa = novaPessoa(idDoPersonagem(nome, []), linha, false)
@@ -184,6 +184,19 @@ export function lerRoteiro(
     return pessoa
   }
 
+  const daGaleria = (nome: string): Pessoa | undefined =>
+    [...pessoas.values()].find((p) => p.daGaleria && chave(p.id) === chave(nome))
+  /** O dono do desenho pedido nas linhas logo abaixo de "Personagem:". */
+  function desenhoPedido(i: number): Pessoa | undefined {
+    for (const bruta of linhas.slice(i + 1)) {
+      const c = classificar(bruta, () => false)
+      if (c.tipo === 'vazia' || c.tipo === 'comentario') continue
+      if (c.tipo !== 'campo' || c.campo === 'personagem' || c.campo === 'cena') return undefined
+      if (c.campo === 'desenho') return daGaleria(c.valor)
+    }
+    return undefined
+  }
+
   // Primeira volta: quem é quem, para uma fala poder vir antes da apresentação.
   const primeiraCena = linhas.findIndex((l) => {
     const c = classificar(l, conhecido)
@@ -191,7 +204,18 @@ export function lerRoteiro(
   })
   linhas.forEach((bruta, i) => {
     const c = classificar(bruta, conhecido)
-    if (c.tipo === 'campo' && c.campo === 'personagem' && temNome(c.valor)) apresentar(c.valor, i + 1)
+    if (c.tipo !== 'campo' || c.campo !== 'personagem' || !temNome(c.valor)) return
+    const nome = limparNome(c.valor)
+    const dono = desenhoPedido(i)
+    // "Desenho: Mio": alguém da galeria com outro nome (ADR-0054).
+    if (dono && !procurar(nome) && dono.nome === nomeLegivel(dono.id)) {
+      dono.nome = nome
+      pessoas.set(chave(nome), dono)
+      return
+    }
+    const pessoa = apresentar(nome, i + 1)
+    // Vale o jeito como o escritor escreveu: "McLeod", "João De Barro".
+    if (!pessoa.daGaleria && /^\p{Lu}/u.test(nome)) pessoa.nome = nome
   })
   linhas.forEach((bruta, i) => {
     if (i < primeiraCena) return
@@ -450,6 +474,7 @@ export function lerRoteiro(
           elenco.add(pessoaAtual)
         }
         return
+      case 'desenho':
       case 'pele':
       case 'cabelo':
       case 'olhos':
@@ -460,7 +485,20 @@ export function lerRoteiro(
       case 'posicao': {
         const pessoa = pessoaAtual as Pessoa | null
         if (!pessoa) avisar(numero, 'Isto descreve um personagem: ponha logo depois de "Personagem: Nome".')
-        else if (nome === 'posicao') {
+        else if (nome === 'desenho') {
+          const dono = daGaleria(valor)
+          if (dono && dono !== pessoa)
+            avisar(
+              numero,
+              dono.nome === nomeLegivel(dono.id)
+                ? `${pessoa.nome} já tem um desenho próprio, então não usei o de ${dono.nome}.`
+                : `O desenho de ${nomeLegivel(dono.id)} já é de ${dono.nome}. ${pessoa.nome} ficou com outro.`
+            )
+          else if (!dono) {
+            const nomes = [...new Set([...pessoas.values()].filter((p) => p.daGaleria).map((p) => nomeLegivel(p.id)))]
+            avisar(numero, `Não achei o desenho "${valor}". Tem: ${nomes.join(', ')}.`)
+          }
+        } else if (nome === 'posicao') {
           const [x, y, altura, proporcao] = valor.split(/[\s,;]+/).map(Number)
           const imagem = pessoa.arquivos.find(
             (a) => chave(parseCharacterFileName(a.label).expression) === chave(complemento ?? '')
@@ -548,7 +586,7 @@ export function lerRoteiro(
       else
         avisar(
           c.linha,
-          `Na cena "${c.cena.title}" há mais de três pessoas. ${nomeLegivel(id)} fala, mas não aparece. Para mostrar, divida a cena em duas.`
+          `Na cena "${c.cena.title}" há mais de três pessoas. ${pessoas.get(chave(id))?.nome ?? nomeLegivel(id)} fala, mas não aparece. Para mostrar, divida a cena em duas.`
         )
     })
     dividirFalasLongas(c.cena)
@@ -611,6 +649,7 @@ export function lerRoteiro(
   // ---- Desenhos ----
   for (const pessoa of elenco) {
     story.chosenCharacters!.push(pessoa.id)
+    if (pessoa.nome !== nomeLegivel(pessoa.id)) (story.characterNames ??= {})[pessoa.id] = pessoa.nome
     if (pessoa.daGaleria) {
       projeto.importedCharacters.push(...pessoa.arquivos)
       continue

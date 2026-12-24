@@ -187,7 +187,7 @@ export function ProjectLibrary({
         <div className="biblioteca-vazia">
           <p>Você ainda não tem projetos.</p>
           <p className="panel-hint">
-            Crie o primeiro em “+ Novo projeto” — ele fica guardado aqui e você pode
+            Crie o primeiro em “+ Novo projeto”. Ele fica guardado aqui e você pode
             voltar quando quiser.
           </p>
         </div>

@@ -139,7 +139,11 @@ export function EditorApp(): JSX.Element {
 
   // R1: o elenco do projeto é DERIVADO dos arquivos de sprite, agrupados
   // pela convenção `nome_expressao` — não há cadastro manual (ADR-0016).
-  const definitions = useMemo(() => buildCharacterDefinitions(characters), [characters])
+  const nomesDados = story?.characterNames
+  const definitions = useMemo(
+    () => buildCharacterDefinitions(characters, nomesDados),
+    [characters, nomesDados]
+  )
 
   // ADR-0034: refeita a cada mudança; é barata e não toca a história.
   const avisos = useMemo(
@@ -392,7 +396,7 @@ export function EditorApp(): JSX.Element {
   // O nome da janela diz o projeto e a parte em que se está.
   const nomeDaAba = mode === 'jogar' ? 'Jogar' : ABAS.find((a) => a.id === mode)?.label
   useEffect(() => {
-    document.title = projetoId && story ? `${story.title} — ${nomeDaAba}` : 'Seus projetos'
+    document.title = projetoId && story ? `${story.title} · ${nomeDaAba}` : 'Seus projetos'
   }, [projetoId, story, nomeDaAba])
 
   /** Volta para a biblioteca garantindo que o trabalho foi gravado. */
@@ -580,6 +584,9 @@ export function EditorApp(): JSX.Element {
             setStory((atual) => (atual ? adicionar(atual, tipo, ids) : atual))
           }
           onRemover={(tipo, id) => setStory((atual) => (atual ? remover(atual, tipo, id) : atual))}
+          onNomes={(characterNames) =>
+            setStory((atual) => (atual ? { ...atual, characterNames } : atual))
+          }
           sons={sons}
           onImportarSom={(som) => setSons((lista) => [...lista, som])}
           onJogarDaqui={() => jogar(activeScene.id)}

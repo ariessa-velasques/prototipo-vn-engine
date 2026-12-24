@@ -18,12 +18,55 @@ export function nomeDoSprite(personagemId: string, expressao: string): string {
 
 /**
  * Identidade do personagem a partir do nome digitado. Se já existe alguém
- * com esse nome, é a mesma pessoa, ainda que o id use "_" no lugar do "-".
+ * com esse nome, é a mesma pessoa, ainda que o id use "_" no lugar do "-"
+ * ou que ela tenha sido renomeada (ADR-0054).
  */
-export function idDoPersonagem(nome: string, existentes: string[]): string {
+export function idDoPersonagem(nome: string, existentes: { id: string; name: string }[]): string {
   const id = normalizarExpressao(nome)
-  return existentes.find((outro) => normalizarExpressao(outro) === id) ?? id
+  const mesma = (outro: string): boolean => normalizarExpressao(outro) === id
+  return (existentes.find((p) => mesma(p.name)) ?? existentes.find((p) => mesma(p.id)))?.id ?? id
 }
+
+/** Nome que serve também no roteiro em texto e em nomes de arquivo. */
+export function limparNome(nome: string): string {
+  return nome.replace(/[:#*()[\]<>"/\\|?]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60).trim()
+}
+
+/**
+ * Dá um nome a um personagem (ADR-0054). Só muda o que se lê: o id, que
+ * liga as falas e as imagens, continua o mesmo. Em branco volta ao nome
+ * original. Devolve o motivo quando o nome não pode ser usado.
+ */
+export function renomear(
+  nomes: Record<string, string> | undefined,
+  id: string,
+  escrito: string,
+  existentes: { id: string; name: string }[]
+): { nomes: Record<string, string> } | { erro: string } {
+  const nome = limparNome(escrito)
+  const resto = { ...nomes }
+  delete resto[id]
+  if (nome === '' || nome === nomeLegivel(id)) return { nomes: resto }
+  if (!/[\p{L}\p{N}]/u.test(nome)) return { erro: 'O nome precisa ter alguma letra.' }
+  // O id dos outros também conta: é o nome que eles tinham.
+  const igual = (outro: string): boolean => semAcento(outro) === semAcento(nome)
+  const dono = existentes.find((p) => p.id !== id && (igual(p.name) || igual(p.id)))
+  if (dono)
+    return {
+      erro: igual(dono.name)
+        ? `Já existe ${dono.name}. Escolha outro nome.`
+        : `"${nome}" é o nome original de ${dono.name}. Escolha outro.`
+    }
+  return { nomes: { ...resto, [id]: nome } }
+}
+
+const semAcento = (texto: string): string =>
+  texto
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim()
 
 /** Nomes que câmeras, celulares e programas dão sozinhos aos arquivos. */
 const NOME_AUTOMATICO =
