@@ -397,7 +397,7 @@ export function EditorApp(): JSX.Element {
   // O nome da janela diz o projeto e a parte em que se está.
   const nomeDaAba = mode === 'jogar' ? 'Jogar' : ABAS.find((a) => a.id === mode)?.label
   useEffect(() => {
-    document.title = projetoId && story ? `${story.title} · ${nomeDaAba}` : 'Seus projetos'
+    document.title = projetoId && story ? `${story.title} · ${nomeDaAba} · Ramine` : 'Ramine'
   }, [projetoId, story, nomeDaAba])
 
   /** Volta para a biblioteca garantindo que o trabalho foi gravado. */

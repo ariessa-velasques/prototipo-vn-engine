@@ -1,7 +1,7 @@
 # Escrever a história num .txt
 
 Dá para escrever a visual novel inteira num arquivo de texto e importar na
-engine. Ele vira um projeto comum, editável como qualquer outro. O caminho
+Ramine. Ele vira um projeto comum, editável como qualquer outro. O caminho
 inverso também vale: um projeto feito na engine sai em .txt.
 
 - **Importar:** tela "Seus projetos" → "Importar arquivo…" → escolha o .txt.

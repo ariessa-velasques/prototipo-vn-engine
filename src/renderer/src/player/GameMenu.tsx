@@ -169,7 +169,7 @@ export function GameMenu({
           </button>
         </div>
         <p className="game-menu-footer">
-          criado com o protótipo de engine no-code para visual novels
+          feito com Ramine
         </p>
       </div>
     </div>

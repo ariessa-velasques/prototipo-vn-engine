@@ -1,9 +1,9 @@
-﻿EDITOR DE VISUAL NOVEL (versão de teste, para Windows)
+﻿RAMINE, PARA CRIAR VISUAL NOVELS (versão de teste, para Windows)
 
 COMO ABRIR
 1. Extraia o arquivo .zip inteiro para uma pasta. Abrir o programa de
    dentro do .zip, sem extrair, não funciona.
-2. Abra "Editor de Visual Novel.exe". Não precisa instalar nada.
+2. Abra "Ramine.exe". Não precisa instalar nada.
 
 O Windows pode mostrar "O Windows protegeu o computador". Isso acontece
 porque o programa não tem assinatura digital. Só continue se você recebeu

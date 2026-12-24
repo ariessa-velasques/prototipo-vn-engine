@@ -1,4 +1,4 @@
-# Arquitetura do Protótipo
+# Arquitetura da Ramine
 
 Este documento registra as decisões técnicas do protótipo e conecta cada
 requisito (R1–R4) às partes do código que o implementam. O histórico

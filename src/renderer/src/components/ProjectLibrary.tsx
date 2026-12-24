@@ -109,6 +109,7 @@ export function ProjectLibrary({
     <main className="biblioteca">
       <header className="biblioteca-topo">
         <div>
+          <p className="biblioteca-marca">Ramine</p>
           <h1>Seus projetos</h1>
           <p>Escolha um projeto para continuar de onde parou, ou comece um novo.</p>
         </div>

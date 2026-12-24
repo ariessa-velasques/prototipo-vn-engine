@@ -453,7 +453,7 @@ function createWindow(): void {
     minHeight: 700,
     show: false,
     autoHideMenuBar: true,
-    title: ehJogo ? 'Visual Novel' : 'Editor de Visual Novel',
+    title: ehJogo ? 'Visual Novel' : 'Ramine',
     // No Windows empacotado, vale o ícone do próprio executável.
     ...(process.platform === 'win32' && app.isPackaged ? {} : { icon }),
     webPreferences: {

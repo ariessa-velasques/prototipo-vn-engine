@@ -2686,6 +2686,14 @@
   color: var(--text-2);
 }
 
+.biblioteca-topo .biblioteca-marca {
+  font-family: var(--fonte-display);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-1);
+  margin-bottom: 14px;
+}
+
 .biblioteca-acoes {
   display: flex;
   gap: 8px;

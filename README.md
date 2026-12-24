@@ -1,6 +1,6 @@
-# Protótipo: Engine No-Code para Criação de Visual Novels
+# Ramine: Engine No-Code para Criação de Visual Novels
 
-Protótipo exploratório desenvolvido como parte do TCC em Engenharia de
+**Ramine** (ramificação + engine) é um protótipo exploratório desenvolvido como parte do TCC em Engenharia de
 Software (Unipampa). O objetivo é demonstrar visualmente os quatro
 requisitos derivados do mapeamento sistemático da literatura conduzido no
 TCC1:
@@ -217,7 +217,7 @@ definida).
 ## Enviar a ferramenta para alguém testar (Windows)
 
 ```bash
-npm run build:testes       # dist/Editor-de-Visual-Novel-<versão>.zip
+npm run build:testes       # dist/Ramine-<versão>.zip
 ```
 
 A pessoa extrai o `.zip` e abre o programa, sem instalar. As instruções vão

@@ -1850,3 +1850,20 @@ prévia, no teste e no jogo exportado (`ficaEscuro`, em `palco.ts`).
 personagem importado e um da galeria.
 
 ---
+
+## ADR-0058: A engine se chama Ramine (2026-12-24)
+
+**Contexto:** o aplicativo usava um nome genérico, "Editor de Visual Novel".
+
+**Decisão:** o nome é **Ramine**, de ramificação + engine: a história se
+divide em caminhos. Aparece na janela, na tela inicial, no executável, no
+.zip, na documentação e no rodapé do menu dos jogos ("feito com Ramine").
+
+O identificador interno (`vn-editor-prototipo`) não muda. Ele dá nome à pasta
+onde os projetos são salvos: trocá-lo faria os projetos existentes sumirem
+da lista. O endereço do repositório também continua o mesmo.
+
+**Verificado:** testes automáticos, a tela inicial, e o .zip extraído, aberto
+e exportando um jogo.
+
+---

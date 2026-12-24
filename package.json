@@ -1,7 +1,7 @@
 {
   "name": "vn-editor-prototipo",
-  "version": "0.2.3",
-  "description": "Protótipo de engine no-code para criação de visual novels (Engenharia de Software, Unipampa)",
+  "version": "0.3.0",
+  "description": "Ramine: protótipo de engine no-code para criação de visual novels (Engenharia de Software, Unipampa)",
   "main": "./out/main/index.js",
   "author": "Ariessa Velasques",
   "scripts": {

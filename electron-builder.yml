@@ -1,5 +1,5 @@
 appId: br.unipampa.vn-editor-prototipo
-productName: Editor de Visual Novel
+productName: Ramine
 # O Electron já instalado: empacotar não baixa nada da internet.
 electronDist: node_modules/electron/dist
 electronLanguages: [pt-BR, en-US]
@@ -19,7 +19,7 @@ files:
 asarUnpack:
   - resources/**
 win:
-  executableName: Editor de Visual Novel
+  executableName: Ramine
 nsis:
   artifactName: ${name}-${version}-setup.${ext}
   shortcutName: ${productName}
