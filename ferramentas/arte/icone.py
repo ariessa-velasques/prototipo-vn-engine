@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw
 
 RAIZ = Path(__file__).resolve().parents[2]
 ROSA, ROSA_CLARO, SOMBRA = "#f79ebd", "#fcc3d6", "#ea7ea4"
-LACO, NO, BOCHECHA, TINTA = "#e4577f", "#c93f68", "#ffb3c9", "#6b3348"
+BOCHECHA, TINTA = "#ffb3c9", "#6b3348"
 
 
 def desenhar(lado: int) -> Image.Image:
@@ -77,18 +77,6 @@ def desenhar(lado: int) -> Image.Image:
         grossura,
         TINTA,
     )
-
-    # O laço, no canto do balão.
-    laco = Image.new("RGBA", (n, n), (0, 0, 0, 0))
-    d = ImageDraw.Draw(laco)
-    cx, cy = 71, 24
-    k = 1.25 if pequeno else 1
-    for s in (-1, 1):
-        d.polygon(p(cx, cy, cx + s * 11 * k, cy - 8 * k, cx + s * 11 * k, cy + 8 * k), fill=LACO)
-        bola(cx + s * 11 * k, cy - 3.6 * k, 4.6 * k, 4.6 * k, LACO)
-        bola(cx + s * 11 * k, cy + 3.6 * k, 4.6 * k, 4.6 * k, LACO)
-    bola(cx, cy, 4.6 * k, 5.2 * k, NO)
-    img.alpha_composite(laco.rotate(-14, center=tuple(p(cx, cy)), resample=Image.BICUBIC))
 
     return img.resize((lado, lado), Image.LANCZOS)
 

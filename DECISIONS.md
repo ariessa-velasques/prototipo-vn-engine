@@ -1818,7 +1818,7 @@ exportar, abrir o jogo com a ferramenta aberta, jogar e salvar.
 ## ADR-0056: Ícone do aplicativo (2026-12-24)
 
 **Decisão:** o ícone padrão do Electron dá lugar a um próprio: um balão de
-fala com carinha, bochechas coradas e laço, em fundo rosa.
+fala com carinha e bochechas coradas, em fundo rosa.
 
 - É desenhado em código por `ferramentas/arte/icone.py`, como o resto da arte
   embutida. Até 32 pixels, perde os corações e a sombra e o rosto cresce, para
